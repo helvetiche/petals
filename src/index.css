@@ -1,0 +1,100 @@
+/* Poppins for body + Newsreader (fancy) for display */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-serif: "Newsreader", ui-serif, serif;
+
+  --color-blush-50: #FFF7F8;
+  --color-blush-100: #FDF2F4;
+  --color-blush-200: #FCE7EA;
+  --color-blush-300: #F2D5D9;
+  --color-blush-400: #E8B4B8;
+  --color-blush-500: #E0A0A6;
+
+  --color-sage-50: #F2F5F1;
+  --color-sage-100: #E8EDE7;
+  --color-sage-200: #D6E0D4;
+  --color-sage-300: #B8C9B5;
+  --color-sage-400: #9CAF88;
+  --color-sage-500: #8FA98B;
+  --color-sage-600: #7A9676;
+  --color-sage-700: #6B8470;
+  --color-sage-800: #5A7060;
+  --color-sage-900: #485A4D;
+
+  --color-ink-900: #1A1E1D;
+  --color-ink-700: #2E3432;
+  --color-ink-500: #5C6562;
+  --color-ink-300: #8A9490;
+  --color-ink-100: #E7EAE9;
+
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}
+
+:root {
+  --background: #FFF7F8;
+  --foreground: #1A1E1D;
+  --card: #FFFFFF;
+  --card-foreground: #1A1E1D;
+  --muted: #FDF2F4;
+  --muted-foreground: #8A9490;
+  --border: #F2D5D9;
+  --border-soft: #FCE7EA;
+  --primary: #8FA98B;
+  --primary-foreground: #FFFFFF;
+  --accent: #FDF2F4;
+  --ring: #8FA98B;
+  --radius: 16px;
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  background: var(--background);
+}
+body {
+  font-family: var(--font-sans);
+  background: transparent;
+  color: var(--foreground);
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FFF7F8;
+}
+::-webkit-scrollbar-thumb {
+  background: #E8B4B8;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D9A0A6;
+}
+
+/* focus */
+:focus-visible {
+  outline: 2px solid #8FA98B;
+  outline-offset: 2px;
+}
+
+/* selection */
+::selection {
+  background: #D6E0D4;
+}
