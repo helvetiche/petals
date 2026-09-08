@@ -659,6 +659,15 @@ export default function App() {
         <div className="absolute bottom-[-6%] right-[-4%] h-[640px] w-[720px] rounded-full bg-gradient-to-tl from-sage-300/28 via-sage-200/18 to-transparent blur-[80px]" />
         <div className="absolute bottom-0 right-0 h-[520px] w-[520px] rounded-full bg-sage-400/14 blur-[65px]" />
         <div className="absolute bottom-[4%] right-[10%] h-[380px] w-[420px] rounded-full bg-sage-200/20 blur-[55px]" />
+        {/* palette-aware grid — 2x bigger, dashed */}
+        <div
+          className="absolute inset-0 opacity-[0.16]"
+          style={{
+            color: "var(--color-blush-400)",
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='240' height='240' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M 240 0 V 240 M 0 240 H 240' stroke='currentColor' stroke-width='2.5' stroke-dasharray='10 10' stroke-linecap='round' fill='none'/%3E%3C/svg%3E")`,
+            backgroundSize: "240px 240px",
+          }}
+        />
         {/* ultra-subtle dot grid */}
         <div
           className="absolute inset-0 opacity-[0.022]"
@@ -747,7 +756,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <aside className="fixed left-0 top-0 z-30 hidden h-dvh w-[260px] flex-col border-r border-blush-200 bg-white/90 backdrop-blur-xl lg:flex">
+      <aside className="fixed left-0 top-0 z-30 hidden h-dvh w-[300px] flex-col border-r border-blush-200 bg-white/90 backdrop-blur-xl lg:flex">
         <div className="h-[68px] w-full border-b border-blush-100" />
         <div className="flex-1 overflow-y-auto px-3 py-6">
           <p className="mb-3 px-3 text-[11px] font-medium tracking-widest text-ink-400">MENU</p>
@@ -798,7 +807,7 @@ export default function App() {
         </div>
       </aside>
 
-      <div className="lg:pl-[260px]">
+      <div className="lg:pl-[300px]">
         <header className="sticky top-0 z-20 border-b border-blush-200/70 bg-blush-50/70 backdrop-blur-xl">
           <div className="mx-auto flex h-[64px] max-w-[1280px] items-center gap-4 px-4 lg:h-[68px] lg:px-8">
             <div className="flex items-center gap-3 lg:hidden">
@@ -828,10 +837,10 @@ export default function App() {
 
         </header>
 
-                <main className="mx-auto max-w-[1280px] px-4 py-6 lg:px-8 lg:py-7">
+                <main className="mx-auto max-w-[1280px] px-4 py-4 lg:px-6 lg:py-5">
           {activeNav === "Settings" && (
             <div>
-              <div className="mb-6 flex items-center gap-4">
+              <div className="mb-4 flex items-center gap-4">
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sage-700 text-white shadow-sm">
                   <Palette size={22} weight="fill" />
                 </span>
@@ -945,7 +954,7 @@ export default function App() {
             initial={reduce ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6 flex items-center gap-4"
+            className="mb-4 flex items-center gap-4"
           >
             <div className="relative shrink-0 self-stretch flex items-center">
               <img
@@ -963,7 +972,7 @@ export default function App() {
           </motion.div>
 
           {/* search — directly under greeting as requested */}
-          <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
             <div className="relative flex-1">
               <MagnifyingGlass size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
               <input
@@ -1044,7 +1053,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="grid grid-cols-12 gap-4 lg:gap-5">
+          <div className="grid grid-cols-12 gap-3 lg:gap-4">
             <motion.article
               initial={reduce ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1054,7 +1063,7 @@ export default function App() {
               className="col-span-12 overflow-hidden rounded-[20px] border border-blush-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-12"
             >
               <div className="grid h-full lg:grid-cols-[1.15fr_0.85fr]">
-                <section className="flex flex-col p-4 lg:p-5 lg:py-4">
+                <section className="flex flex-col p-4">
                   <header>
                     <div className="mb-2 flex items-center gap-2 text-xs text-ink-500">
                       <span className="inline-flex items-center gap-1 rounded-full bg-sage-700 px-2 py-0.5 text-[10px] font-medium tracking-wide text-white">
@@ -1114,13 +1123,13 @@ export default function App() {
             </motion.article>
           </div>
 
-          <div className="mt-4 grid grid-cols-12 gap-4">
+          <div className="mt-3 grid grid-cols-12 gap-3">
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.08 }}
-              className="col-span-12 overflow-hidden rounded-[20px] border border-blush-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-8"
+              className="col-span-12 overflow-hidden rounded-[20px] border border-blush-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-8"
             >
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-3">
@@ -1251,7 +1260,7 @@ export default function App() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="col-span-12 overflow-hidden rounded-[20px] border border-blush-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-4"
+              className="col-span-12 overflow-hidden rounded-[20px] border border-blush-200 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-4"
             >
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-700 text-white shadow-sm">
@@ -1288,7 +1297,7 @@ export default function App() {
             </motion.div>
           </div>
 
-          <div className="mt-8">
+          <div className="mt-6">
             <div className="mb-4 flex items-end justify-between">
               <div className="flex items-center gap-3">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-700 text-white shadow-sm">
@@ -1322,7 +1331,7 @@ export default function App() {
                         <Play size={12} weight="fill" className="ml-0.5" />
                       </span>
                     </div>
-                    <div className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-1 flex-col p-4">
                       <div className="flex items-center gap-2.5">
                         <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl ring-1", c.iconWrap)}>
                           <Icon size={18} weight="regular" />
@@ -1365,7 +1374,7 @@ export default function App() {
             </div>
           </div>
 
-          <p className={cn("mx-auto mt-10 max-w-[65ch] text-center text-xs leading-relaxed", isDark ? "text-white/40" : "text-ink-300")}>Petals Learn · Purely educational workspace</p>
+          <p className={cn("mx-auto mt-6 max-w-[65ch] text-center text-xs leading-relaxed", isDark ? "text-white/40" : "text-ink-300")}>Petals Learn · Purely educational workspace</p>
         
 
             </>
