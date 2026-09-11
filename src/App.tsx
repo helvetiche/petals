@@ -1451,15 +1451,6 @@ function CoursesView({ isDark, reduce, setActiveNav }: { isDark: boolean; reduce
   const totalProgress = Math.round(courses.reduce((acc, c) => acc + c.progress, 0) / courses.length);
   const featured = sorted[0] ?? courses[0];
 
-  const bentoSpans = [
-    "lg:col-span-7",
-    "lg:col-span-5",
-    "lg:col-span-5",
-    "lg:col-span-7",
-    "lg:col-span-4",
-    "lg:col-span-8",
-  ];
-
   return (
     <div className="space-y-6">
       {/* Header — asymmetric split, 1 eyebrow only for entire page */}
@@ -1654,18 +1645,16 @@ function CoursesView({ isDark, reduce, setActiveNav }: { isDark: boolean; reduce
         </div>
       </m.div>
 
-      {/* Bento catalog — asymmetric, varied spans */}
+      {/* Catalog — symmetrical equal grid */}
       <div>
         <div className="mb-4 flex items-end justify-between">
           <h3 className={cn("text-[18px] font-medium tracking-tight", isDark ? "text-white" : "text-ink-900")}>All courses</h3>
           <span className="rounded-full border border-blush-200 bg-white px-3 py-1 text-xs font-medium text-ink-600">{sorted.length} courses</span>
         </div>
 
-        <div className="grid grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {sorted.map((c, i) => {
             const Icon = c.icon;
-            const span = bentoSpans[i % bentoSpans.length];
-            const isWide = i % 6 === 0 || i % 6 === 3 || i % 6 === 5;
             return (
               <m.div
                 key={c.id}
@@ -1673,13 +1662,9 @@ function CoursesView({ isDark, reduce, setActiveNav }: { isDark: boolean; reduce
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: i * 0.05 }}
-                className={cn(
-                  "group flex flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(90,112,96,0.08)]",
-                  "col-span-12 md:col-span-6",
-                  span
-                )}
+                className="group flex flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(90,112,96,0.08)]"
               >
-                <div className={cn("relative overflow-hidden bg-blush-50", isWide ? "h-[190px]" : "h-[168px]")}>
+                <div className="relative h-[172px] overflow-hidden bg-blush-50">
                   <img src={c.img} alt={c.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
                   <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-ink-700 shadow-sm ring-1 ring-black/5">{c.tag}</span>
@@ -1725,7 +1710,7 @@ function CoursesView({ isDark, reduce, setActiveNav }: { isDark: boolean; reduce
             );
           })}
           {sorted.length === 0 && (
-            <div className="col-span-12 rounded-[20px] border border-dashed border-blush-300 bg-white px-6 py-14 text-center">
+            <div className="col-span-1 rounded-[20px] border border-dashed border-blush-300 bg-white px-6 py-14 text-center md:col-span-2 lg:col-span-3">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-50 text-ink-400">
                 <MagnifyingGlass size={20} />
               </div>
