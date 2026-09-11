@@ -28,6 +28,11 @@ import {
   Palette,
   PaintRoller,
   ArrowCounterClockwise,
+  Clock,
+  ArrowRight,
+  Sparkle,
+  Users,
+  Eye,
 } from "@phosphor-icons/react";
 
 const courses = [
@@ -39,10 +44,13 @@ const courses = [
     lessons: "8/12",
     time: "4.2h left",
     tag: "In progress",
-    img: "https://picsum.photos/seed/biology-cells/400/240",
+    img: "https://picsum.photos/seed/biology-cells/600/400",
     icon: Dna,
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
     description: "Visual guide through ER, Golgi and vesicles — with your bookmarked diagrams and past-paper practice.",
+    instructor: "Ms. Hart",
+    level: "Core",
+    students: 124,
   },
   {
     id: 2,
@@ -52,10 +60,13 @@ const courses = [
     lessons: "4/9",
     time: "6h left",
     tag: "New",
-    img: "https://picsum.photos/seed/math-quad/400/240",
+    img: "https://picsum.photos/seed/math-quad/600/400",
     icon: Calculator,
     iconWrap: "bg-blush-50 text-ink-700 ring-blush-200",
     description: "Factor intuitively — split the middle term, complete the square, and check with quick drills.",
+    instructor: "Mr. Chen",
+    level: "Core",
+    students: 98,
   },
   {
     id: 3,
@@ -65,10 +76,61 @@ const courses = [
     lessons: "7/8",
     time: "0.5h left",
     tag: "Almost done",
-    img: "https://picsum.photos/seed/literature-write/400/240",
+    img: "https://picsum.photos/seed/literature-write/600/400",
     icon: BookOpen,
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
     description: "Unpack unreliable narration in The Yellow Wallpaper and shape your thesis with evidence prompts.",
+    instructor: "Ms. Alvarez",
+    level: "Workshop",
+    students: 76,
+  },
+  {
+    id: 4,
+    title: "Genetics & Inheritance",
+    meta: "Biology · 10 lessons",
+    progress: 24,
+    lessons: "2/10",
+    time: "7h left",
+    tag: "New",
+    img: "https://picsum.photos/seed/genetics-dna/600/400",
+    icon: Dna,
+    iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
+    description: "Mendel to modern sequencing — Punnett squares, pedigrees, and real case studies.",
+    instructor: "Dr. Wu",
+    level: "Core",
+    students: 112,
+  },
+  {
+    id: 5,
+    title: "Calculus Foundations",
+    meta: "Mathematics · 14 lessons",
+    progress: 56,
+    lessons: "8/14",
+    time: "5h left",
+    tag: "In progress",
+    img: "https://picsum.photos/seed/calculus-graph/600/400",
+    icon: Calculator,
+    iconWrap: "bg-blush-50 text-ink-700 ring-blush-200",
+    description: "Limits and derivatives made visual — motion, slopes, and the intuition behind the notation.",
+    instructor: "Mr. Chen",
+    level: "Advanced",
+    students: 88,
+  },
+  {
+    id: 6,
+    title: "Poetry & Close Reading",
+    meta: "Literature · 6 lessons",
+    progress: 12,
+    lessons: "1/6",
+    time: "3h left",
+    tag: "New",
+    img: "https://picsum.photos/seed/poetry-close/600/400",
+    icon: BookOpen,
+    iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
+    description: "Six poems, six lenses — imagery, meter, and voice with guided annotations.",
+    instructor: "Ms. Alvarez",
+    level: "Seminar",
+    students: 64,
   },
 ];
 
@@ -1298,7 +1360,7 @@ function CoursesGrid({
           </span>
           <div>
             <h3 className={cn("text-[19px] font-medium leading-none tracking-tight", isDark ? "text-white" : "text-ink-900")}>Your courses</h3>
-            <p className={cn("mt-1 text-xs leading-none", isDark ? "text-white/60" : "text-ink-500")}>Continue learning — 3 active this semester</p>
+            <p className={cn("mt-1 text-xs leading-none", isDark ? "text-white/60" : "text-ink-500")}>Continue learning — {courses.length} active this semester</p>
           </div>
         </div>
         <span className="hidden rounded-full border border-blush-200 bg-white px-3 py-1 text-xs font-medium text-ink-600 sm:inline-flex">{filtered.length} of {courses.length}</span>
@@ -1364,6 +1426,374 @@ function CoursesGrid({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+function CoursesView({ isDark, reduce, setActiveNav }: { isDark: boolean; reduce: boolean | null; setActiveNav: (v: string) => void }) {
+  const [query, setQuery] = useState("");
+  const [activeCat, setActiveCat] = useState("All");
+  const [sortBy, setSortBy] = useState<"Progress" | "Newest" | "Lessons">("Progress");
+  const categories = ["All", "Biology", "Mathematics", "Literature"] as const;
+
+  const filtered = courses.filter((c) => {
+    const matchesSearch = [c.title, c.meta, c.description, c.tag, c.instructor].join(" ").toLowerCase().includes(query.toLowerCase());
+    const matchesCat = activeCat === "All" || c.meta.toLowerCase().includes(activeCat.toLowerCase());
+    return matchesSearch && matchesCat;
+  });
+
+  const sorted = [...filtered].sort((a, b) => {
+    if (sortBy === "Progress") return b.progress - a.progress;
+    if (sortBy === "Newest") return b.id - a.id;
+    return parseInt(a.lessons.split("/")[0]) - parseInt(b.lessons.split("/")[0]);
+  });
+
+  const totalProgress = Math.round(courses.reduce((acc, c) => acc + c.progress, 0) / courses.length);
+  const featured = sorted[0] ?? courses[0];
+
+  const bentoSpans = [
+    "lg:col-span-7",
+    "lg:col-span-5",
+    "lg:col-span-5",
+    "lg:col-span-7",
+    "lg:col-span-4",
+    "lg:col-span-8",
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* Header — asymmetric split, 1 eyebrow only for entire page */}
+      <m.div
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="overflow-hidden rounded-[24px] border border-blush-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      >
+        <div className="grid lg:grid-cols-[1.35fr_0.65fr]">
+          {/* Left: headline + search */}
+          <div className="p-6 lg:p-8">
+            <p className="text-[11px] font-medium tracking-[0.18em] text-sage-700">SEMESTER 2 · 2026</p>
+            <h1 className={cn("mt-3 text-[30px] font-medium leading-[0.95] tracking-[-0.03em] lg:text-[40px]", isDark ? "text-ink-900" : "text-ink-900")}>
+              Courses shaped <span className="font-serif italic font-normal tracking-tight text-sage-700">around you</span>
+            </h1>
+            <p className="mt-3 max-w-[46ch] text-sm leading-relaxed text-ink-500">Six active courses in one calm space — pick up where you left off or start something new.</p>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <div className="relative flex-1">
+                <MagnifyingGlass size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300" />
+                <label htmlFor="courses-search" className="sr-only">Search courses</label>
+                <input
+                  id="courses-search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search courses — try Biology, Equations, Poetry …"
+                  className="h-[44px] w-full rounded-xl border border-blush-200 bg-blush-50/50 pl-10 pr-10 text-sm placeholder:text-ink-300 focus:border-sage-300 focus:bg-white focus:outline-none focus:ring-4 focus:ring-sage-100"
+                />
+                {query && (
+                  <button
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-white p-1.5 text-ink-500 ring-1 ring-blush-200 hover:bg-blush-50"
+                  >
+                    <X size={14} weight="bold" />
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <label htmlFor="sort-select" className="sr-only">Sort courses</label>
+                <div className="flex h-[44px] items-center gap-2 rounded-xl border border-blush-200 bg-white px-3 shadow-sm">
+                  <FunnelSimple size={14} className="text-ink-400" />
+                  <select
+                    id="sort-select"
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                    className="bg-transparent pr-6 text-sm font-medium text-ink-700 focus:outline-none"
+                  >
+                    <option value="Progress">Most progress</option>
+                    <option value="Newest">Newest</option>
+                    <option value="Lessons">Fewest lessons left</option>
+                  </select>
+                  <CaretDown size={12} weight="bold" className="pointer-events-none -ml-4 text-ink-400" />
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {categories.map((cat) => {
+                const active = activeCat === cat;
+                return (
+                  <button
+                    key={cat}
+                    onClick={() => setActiveCat(cat)}
+                    className={cn(
+                      "rounded-full px-4 py-1.5 text-sm font-medium transition-colors",
+                      active ? "bg-sage-700 text-white shadow-sm" : "border border-blush-200 bg-white text-ink-600 hover:bg-blush-50 hover:text-ink-900"
+                    )}
+                  >
+                    {cat}
+                  </button>
+                );
+              })}
+              <span className="ml-1 inline-flex items-center rounded-full bg-blush-50 px-3 py-1 text-xs font-medium text-ink-500">
+                {sorted.length} of {courses.length} shown
+              </span>
+            </div>
+          </div>
+
+          {/* Right: stats — tinted, editorial */}
+          <div className="relative flex flex-col justify-between border-t border-blush-100 bg-gradient-to-br from-sage-50 via-blush-50/60 to-white p-6 lg:border-l lg:border-t-0 lg:p-8">
+            <div className="absolute right-6 top-6 hidden h-16 w-16 items-center justify-center rounded-2xl bg-white/80 text-sage-700 shadow-sm ring-1 ring-blush-200 backdrop-blur lg:flex">
+              <GraduationCap size={22} weight="fill" />
+            </div>
+            <div>
+              <p className="text-sm font-medium leading-none tracking-tight text-ink-900">Your progress</p>
+              <p className="mt-1 text-xs leading-none text-ink-500">Across all courses</p>
+              <div className="mt-5 flex items-end gap-3">
+                <p className="font-serif text-[42px] font-medium leading-none tracking-[-0.03em] text-sage-800">{totalProgress}%</p>
+                <p className="mb-1 text-xs font-medium leading-none text-sage-700">avg. completion</p>
+              </div>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-white p-1 ring-1 ring-blush-200">
+                <div className="h-full rounded-full bg-sage-700" style={{ width: `${totalProgress}%` }} />
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-3">
+                <div className="rounded-2xl bg-white p-3 ring-1 ring-blush-200">
+                  <p className="flex items-center gap-1 font-mono text-sm font-medium leading-none"><Clock size={12} weight="bold" className="text-sage-700" /> 19.7h</p>
+                  <p className="mt-1 text-[11px] leading-none text-ink-500">left to finish</p>
+                </div>
+                <div className="rounded-2xl bg-white p-3 ring-1 ring-blush-200">
+                  <p className="flex items-center gap-1 font-mono text-sm font-medium leading-none"><BookOpen size={12} weight="bold" className="text-sage-700" /> 6</p>
+                  <p className="mt-1 text-[11px] leading-none text-ink-500">active courses</p>
+                </div>
+                <div className="rounded-2xl bg-white p-3 ring-1 ring-blush-200">
+                  <p className="flex items-center gap-1 font-mono text-sm font-medium leading-none"><Fire size={12} weight="fill" className="text-sage-700" /> 12d</p>
+                  <p className="mt-1 text-[11px] leading-none text-ink-500">current streak</p>
+                </div>
+              </div>
+            </div>
+            <div className="mt-6 flex items-center gap-2 rounded-2xl border border-white bg-white/70 p-3 backdrop-blur">
+              <img src="https://picsum.photos/seed/amara/80/80" alt="Amara" className="h-8 w-8 rounded-full object-cover ring-1 ring-blush-200" />
+              <div className="flex-1 leading-none">
+                <p className="text-xs font-medium">Next up: {featured?.title}</p>
+                <p className="mt-1 text-[11px] text-ink-500">{featured?.instructor} · {featured?.lessons} · {featured?.time}</p>
+              </div>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-sage-700 text-white">
+                <Play size={12} weight="fill" className="ml-0.5" />
+              </span>
+            </div>
+          </div>
+        </div>
+      </m.div>
+
+      {/* Featured — editorial split, distinct from header */}
+      <m.div
+        initial={reduce ? false : { opacity: 0, y: 14 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.5, delay: 0.05 }}
+        className="overflow-hidden rounded-[24px] border border-blush-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      >
+        <div className="grid lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="relative overflow-hidden bg-blush-50 lg:order-2">
+            <img src={featured.img} alt={featured.title} className="h-[260px] w-full object-cover lg:h-full lg:min-h-[360px]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-transparent" />
+            <div className="absolute left-4 top-4 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink-700 shadow-sm ring-1 ring-black/5">
+                <Sparkle size={12} weight="fill" className="text-sage-700" /> Featured — continue
+              </span>
+            </div>
+            <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/90 p-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] backdrop-blur">
+              <img src={`https://picsum.photos/seed/${featured.instructor.replace(/\W/g, "")}/80/80`} alt={featured.instructor} className="h-9 w-9 rounded-full object-cover ring-1 ring-blush-200" />
+              <div className="flex-1 leading-none">
+                <p className="text-sm font-medium">{featured.instructor}</p>
+                <p className="mt-1 text-xs text-ink-500">{featured.level} · {featured.students} students</p>
+              </div>
+              <span className="rounded-full bg-sage-50 px-2.5 py-1 text-xs font-medium text-sage-700 ring-1 ring-sage-200">{featured.tag}</span>
+            </div>
+          </div>
+          <div className="flex flex-col p-6 lg:p-8">
+            <div className="flex items-center gap-2 text-xs text-ink-500">
+              <span className={cn("flex h-7 w-7 items-center justify-center rounded-xl ring-1", featured.iconWrap)}>
+                <featured.icon size={14} weight="regular" />
+              </span>
+              <span className="text-[12px] font-medium tracking-wide text-ink-500">{featured.meta}</span>
+              <span className="h-1 w-1 rounded-full bg-ink-300" />
+              <span className="inline-flex items-center gap-1 text-[12px]"><Clock size={12} /> {featured.time}</span>
+            </div>
+            <h2 className="mt-4 text-[24px] font-medium leading-[1.15] tracking-[-0.02em] lg:text-[26px]">{featured.title}</h2>
+            <p className="mt-3 max-w-[48ch] text-sm leading-relaxed text-ink-500">{featured.description} — tactile diagrams, checkpoint quizzes, and a calm recap at the end of each lesson.</p>
+            <div className="mt-6">
+              <div className="flex items-center justify-between text-xs font-medium">
+                <span className="text-ink-500">Progress</span>
+                <span className="font-mono text-sage-700">{featured.progress}% · {featured.lessons}</span>
+              </div>
+              <div className="mt-2 relative flex h-[18px] items-center overflow-hidden rounded-full bg-blush-100 p-1 ring-1 ring-black/[0.04]">
+                <div className="relative h-full overflow-hidden rounded-full bg-sage-700" style={{ width: `${featured.progress}%` }}>
+                  <div className="absolute inset-0 bg-gradient-to-r from-sage-700 via-sage-600 to-sage-700" />
+                  <div className="absolute inset-0 opacity-[0.1]" style={{ backgroundImage: `repeating-linear-gradient(-45deg, transparent 0 6px, white 6px 7px)` }} />
+                </div>
+                <div className="pointer-events-none absolute top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow ring-1 ring-sage-200" style={{ left: `calc(${featured.progress}% - 10px)` }}>
+                  <Star size={10} weight="fill" className="text-sage-700" />
+                </div>
+              </div>
+            </div>
+            <div className="mt-auto flex flex-wrap items-center gap-3 pt-6">
+              <button className="inline-flex h-[40px] items-center gap-2 rounded-xl bg-sage-700 px-5 text-sm font-medium text-white hover:bg-sage-800 active:scale-[0.98]">
+                <Play size={14} weight="fill" /> Continue
+              </button>
+              <button
+                onClick={() => setActiveNav("Library")}
+                className="inline-flex h-[40px] items-center gap-2 rounded-xl border border-blush-200 bg-white px-4 text-sm font-medium text-ink-700 hover:bg-blush-50"
+              >
+                <Eye size={14} /> View details
+              </button>
+              <span className="hidden items-center gap-1.5 text-xs text-ink-500 lg:inline-flex">
+                <Users size={14} /> {featured.students} enrolled · {featured.level}
+              </span>
+            </div>
+          </div>
+        </div>
+      </m.div>
+
+      {/* Bento catalog — asymmetric, varied spans */}
+      <div>
+        <div className="mb-4 flex items-end justify-between">
+          <h3 className={cn("text-[18px] font-medium tracking-tight", isDark ? "text-white" : "text-ink-900")}>All courses</h3>
+          <span className="rounded-full border border-blush-200 bg-white px-3 py-1 text-xs font-medium text-ink-600">{sorted.length} courses</span>
+        </div>
+
+        <div className="grid grid-cols-12 gap-4">
+          {sorted.map((c, i) => {
+            const Icon = c.icon;
+            const span = bentoSpans[i % bentoSpans.length];
+            const isWide = i % 6 === 0 || i % 6 === 3 || i % 6 === 5;
+            return (
+              <m.div
+                key={c.id}
+                initial={reduce ? false : { opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: i * 0.05 }}
+                className={cn(
+                  "group flex flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] hover:shadow-[0_12px_28px_rgba(90,112,96,0.08)]",
+                  "col-span-12 md:col-span-6",
+                  span
+                )}
+              >
+                <div className={cn("relative overflow-hidden bg-blush-50", isWide ? "h-[190px]" : "h-[168px]")}>
+                  <img src={c.img} alt={c.title} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent" />
+                  <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-ink-700 shadow-sm ring-1 ring-black/5">{c.tag}</span>
+                  <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-medium text-ink-700 shadow-sm backdrop-blur">
+                    <Clock size={11} weight="bold" /> {c.time}
+                  </span>
+                  <span className="absolute bottom-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-ink-700 shadow-sm backdrop-blur">
+                    <Play size={12} weight="fill" className="ml-0.5" />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="flex items-center gap-2">
+                    <span className={cn("flex h-8 w-8 items-center justify-center rounded-xl ring-1", c.iconWrap)}>
+                      <Icon size={16} weight="regular" />
+                    </span>
+                    <div className="min-w-0 flex-1 leading-none">
+                      <p className="truncate text-[11px] font-medium tracking-wide text-ink-500">{c.meta}</p>
+                      <p className="mt-1 text-xs text-ink-500">{c.instructor} · {c.level}</p>
+                    </div>
+                    <span className="hidden items-center gap-1 rounded-full bg-blush-50 px-2 py-1 text-[11px] font-medium text-ink-600 md:inline-flex">
+                      <Users size={11} /> {c.students}
+                    </span>
+                  </div>
+                  <h4 className="mt-3 line-clamp-1 text-[16px] font-medium leading-tight tracking-tight">{c.title}</h4>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-500">{c.description}</p>
+                  <div className="mt-4 flex items-center gap-2">
+                    <span className="rounded-full bg-blush-50 px-2.5 py-1 text-xs font-medium text-ink-600">{c.lessons}</span>
+                    <span className="text-xs text-ink-400">·</span>
+                    <span className="text-xs font-medium text-sage-700">{c.progress}% complete</span>
+                  </div>
+                  <div className="mt-3 flex items-center gap-3">
+                    <div className="relative flex h-[10px] flex-1 items-center overflow-hidden rounded-full bg-blush-100 p-1 ring-1 ring-black/[0.04]">
+                      <div className="h-full rounded-full bg-sage-700" style={{ width: `${c.progress}%` }} />
+                    </div>
+                    <span className="font-mono text-xs font-medium">{c.progress}%</span>
+                  </div>
+                  <div className="mt-4 flex items-center gap-1.5 border-t border-blush-100 pt-3 text-xs font-medium text-sage-700">
+                    <span>Continue</span>
+                    <ArrowRight size={12} weight="bold" />
+                  </div>
+                </div>
+              </m.div>
+            );
+          })}
+          {sorted.length === 0 && (
+            <div className="col-span-12 rounded-[20px] border border-dashed border-blush-300 bg-white px-6 py-14 text-center">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blush-50 text-ink-400">
+                <MagnifyingGlass size={20} />
+              </div>
+              <p className="mt-3 text-sm font-medium">No courses match</p>
+              <p className="mt-1 text-sm text-ink-500">Try a different search or category — or clear filters.</p>
+              <button
+                onClick={() => {
+                  setQuery("");
+                  setActiveCat("All");
+                }}
+                className="mt-4 rounded-xl bg-sage-700 px-4 py-2 text-sm font-medium text-white hover:bg-sage-800"
+              >
+                Clear filters
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Learning paths — different layout family: minimal rows, not image cards */}
+      <m.div
+        initial={reduce ? false : { opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="overflow-hidden rounded-[20px] border border-blush-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+      >
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-700 text-white">
+              <Sparkle size={16} weight="fill" />
+            </span>
+            <div>
+              <p className="text-sm font-medium leading-none">Learning paths</p>
+              <p className="mt-1 text-xs leading-none text-ink-500">Curated sequences — follow the thread, not just single lessons</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setActiveNav("Library")}
+            className="hidden items-center gap-1.5 rounded-full border border-blush-200 bg-white px-3 py-1.5 text-xs font-medium text-ink-600 hover:bg-blush-50 sm:inline-flex"
+          >
+            Browse Library <ArrowRight size={12} weight="bold" />
+          </button>
+        </div>
+        <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+          {[
+            { title: "Biology Core", count: "3 courses · 32 lessons", desc: "Cells → genetics → systems", accent: "bg-sage-50 ring-sage-200", dot: "bg-sage-700" },
+            { title: "Math Foundations", count: "2 courses · 23 lessons", desc: "Algebra → calculus, step by step", accent: "bg-blush-50 ring-blush-200", dot: "bg-ink-700" },
+            { title: "Literary Craft", count: "2 courses · 14 lessons", desc: "Narrative → close reading & voice", accent: "bg-white ring-blush-200", dot: "bg-sage-700" },
+          ].map((p) => (
+            <div key={p.title} className={cn("flex items-center gap-4 rounded-2xl border p-4", p.accent)}>
+              <span className={cn("h-2 w-2 shrink-0 rounded-full", p.dot)} />
+              <div className="flex-1">
+                <p className="text-sm font-medium leading-none">{p.title}</p>
+                <p className="mt-1 text-xs font-medium leading-none text-ink-500">{p.count}</p>
+                <p className="mt-1 text-xs leading-none text-ink-400">{p.desc}</p>
+              </div>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-ink-600 ring-1 ring-black/5">
+                <ArrowRight size={14} weight="bold" />
+              </span>
+            </div>
+          ))}
+        </div>
+      </m.div>
+
+      <p className={cn("mx-auto max-w-[60ch] text-center text-xs leading-relaxed", isDark ? "text-white/40" : "text-ink-300")}>
+        Petals Learn · Courses update as you progress — your streak and analytics live on the Dashboard
+      </p>
     </div>
   );
 }
@@ -1486,10 +1916,12 @@ export default function App() {
           <main className="mx-auto max-w-[1280px] px-4 py-4 lg:px-6 lg:py-5">
             {activeNav === "Settings" ? (
               <SettingsView paletteId={paletteId} setPaletteId={setPaletteId} isDark={isDark} />
-            ) : activeNav !== "Dashboard" ? (
-              <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />
-            ) : (
+            ) : activeNav === "Courses" ? (
+              <CoursesView isDark={isDark} reduce={reduce} setActiveNav={setActiveNav} />
+            ) : activeNav === "Dashboard" ? (
               <DashboardView isDark={isDark} reduce={reduce} />
+            ) : (
+              <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />
             )}
           </main>
         </div>
