@@ -26,8 +26,8 @@ export function AppShell({ activeNav, setActiveNav, mobileOpen, setMobileOpen, c
       />
       <DesktopSidebar activeNav={activeNav} setActiveNav={setActiveNav} navItems={NAV_ITEMS} />
       <div className="lg:pl-[300px]">
-        <AppHeader onOpenMenu={() => setMobileOpen(true)} />
-        <main className="w-full px-4 py-4 lg:px-6 lg:py-5">{children}</main>
+        <AppHeader activeNav={activeNav} onOpenMenu={() => setMobileOpen(true)} />
+        <main className="w-full px-5 py-8 lg:px-10 lg:py-10">{children}</main>
       </div>
       <NoiseOverlay />
     </div>

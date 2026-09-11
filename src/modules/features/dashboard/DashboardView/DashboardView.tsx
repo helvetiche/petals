@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { GreetingHeader } from "@/modules/features/dashboard/GreetingHeader";
 import { SearchBar } from "@/modules/features/dashboard/SearchBar";
 import { ContinueCard } from "@/modules/features/dashboard/ContinueCard";
 import { StreakSection } from "@/modules/features/dashboard/StreakSection";
@@ -21,12 +20,13 @@ export function DashboardView({ isDark, reduce }: Props) {
 
   return (
     <>
-      <GreetingHeader isDark={isDark} reduce={reduce} />
-      <SearchBar query={query} setQuery={setQuery} filterOpen={filterOpen} setFilterOpen={setFilterOpen} filtered={filtered} activeFilter={activeFilter} />
-      <div className="grid grid-cols-12 gap-3 lg:gap-4">
+      <div className="mb-8">
+        <SearchBar query={query} setQuery={setQuery} filterOpen={filterOpen} setFilterOpen={setFilterOpen} filtered={filtered} activeFilter={activeFilter} />
+      </div>
+      <div className="grid grid-cols-12 gap-4 lg:gap-6">
         <ContinueCard reduce={reduce} />
       </div>
-      <div className="mt-3 grid grid-cols-12 gap-3">
+      <div className="mt-6 grid grid-cols-12 gap-4 lg:gap-6">
         <StreakSection
           reduce={reduce}
           streakData={streakData}
@@ -37,8 +37,10 @@ export function DashboardView({ isDark, reduce }: Props) {
         />
         <AnalyticsCard reduce={reduce} selectedYear={selectedYear} />
       </div>
-      <CoursesGrid filtered={filtered} reduce={reduce} setQuery={setQuery} isDark={isDark} />
-      <p className={cn("mx-auto mt-6 max-w-[65ch] text-center text-xs leading-relaxed", isDark ? "text-white/40" : "text-ink-300")}>
+      <div className="mt-6">
+        <CoursesGrid filtered={filtered} reduce={reduce} setQuery={setQuery} isDark={isDark} />
+      </div>
+      <p className={cn("mx-auto mt-10 max-w-[65ch] text-center text-xs leading-relaxed", isDark ? "text-white/40" : "text-ink-300")}>
         Petals Learn · Purely educational workspace
       </p>
     </>

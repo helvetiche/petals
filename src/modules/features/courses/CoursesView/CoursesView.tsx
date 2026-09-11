@@ -1,42 +1,37 @@
 // Reading this as: in-app course catalog for students, calm minimalist language, leaning toward editorial whitespace + Tailwind + restrained motion.
 "use client";
-import { MagnifyingGlass, X } from "@phosphor-icons/react";
+import { useState } from "react";
+import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
+import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { useCourseFilter } from "@/modules/hooks/useCourses";
 
 type Props = {
-  isDark: boolean;
+  isDark?: boolean;
   reduce: boolean | null;
-  setActiveNav: (v: string) => void;
+  setActiveNav?: (v: string) => void;
 };
 
-export function CoursesView({ isDark, reduce, setActiveNav }: Props) {
+export function CoursesView({ reduce }: Props) {
   const { query, setQuery, category, setCategory, sorted, total } = useCourseFilter();
   const categories = ["All", "Biology", "Mathematics", "Literature"] as const;
+  const [catOpen, setCatOpen] = useState(false);
 
   return (
     <div className="w-full">
-      {/* ── Header: editorial, airy ── */}
+      {/* ── Toolbar — minimalist filter as button + dropdown ── */}
       <m.div
         initial={reduce ? false : { opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
         className="pb-8"
       >
-        <h1 className="text-[32px] font-medium leading-[0.95] tracking-[-0.03em] text-ink-900 lg:text-[40px]">
-          Courses shaped{" "}
-          <span className="font-serif italic font-normal tracking-tight text-sage-700">around you</span>
-        </h1>
-        <p className="mt-3 max-w-[48ch] text-[14px] leading-relaxed text-ink-500">
-          Six courses, one quiet place. Pick up where you left off.
-        </p>
-
-        <div className="mt-8 flex flex-col gap-4">
-          <div className="relative max-w-[520px]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative w-full sm:max-w-[420px] sm:flex-none flex-1">
             <MagnifyingGlass
               size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-300"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300"
             />
             <label htmlFor="courses-search-card" className="sr-only">
               Search courses
@@ -46,52 +41,123 @@ export function CoursesView({ isDark, reduce, setActiveNav }: Props) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search courses"
-              className="h-11 w-full rounded-full border border-blush-200 bg-white pl-10 pr-10 text-sm placeholder:text-ink-300 focus:border-sage-300 focus:outline-none focus:ring-4 focus:ring-sage-100"
+              className="h-[42px] w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[14px] placeholder:text-ink-300 focus:border-black/15 focus:outline-none focus:ring-4 focus:ring-black/[0.04]"
             />
             {query && (
               <button
                 onClick={() => setQuery("")}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-blush-50 p-1.5 text-ink-500 hover:bg-blush-100"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/[0.04] p-1.5 text-ink-500 hover:bg-black/[0.06]"
               >
                 <X size={14} weight="bold" />
               </button>
             )}
           </div>
 
-          {/* Filters — underline indicator, shape-locked */}
-          <div className="flex flex-wrap items-center gap-1 border-b border-blush-100">
-            {categories.map((cat) => {
-              const active = category === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setCategory(cat)}
+          <div className="flex items-center gap-3">
+            {/* Filter — button triggers custom dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setCatOpen((o) => !o)}
+                aria-haspopup="menu"
+                aria-expanded={catOpen}
+                className={cn(
+                  "inline-flex h-[42px] items-center gap-2.5 rounded-full border bg-white px-5 text-[13.5px] font-medium tracking-[-0.01em] transition",
+                  catOpen || category !== "All"
+                    ? "border-ink-900 bg-ink-900 text-white"
+                    : "border-black/[0.08] text-ink-700 hover:border-black/15 hover:bg-black/[0.02]"
+                )}
+              >
+                <FunnelSimple
+                  size={14}
+                  weight="regular"
+                  className={cn(catOpen || category !== "All" ? "text-white/80" : "text-ink-400")}
+                />
+                <span>{category}</span>
+                <CaretDown
+                  size={12}
+                  weight="bold"
                   className={cn(
-                    "relative px-3 py-2.5 text-sm transition-colors",
-                    active ? "font-medium text-ink-900" : "text-ink-500 hover:text-ink-700"
+                    "ml-0.5 transition-transform duration-200",
+                    catOpen ? "rotate-180" : "rotate-0",
+                    catOpen || category !== "All" ? "text-white/60" : "text-ink-300"
                   )}
-                >
-                  {cat}
-                  {active && <span className="absolute inset-x-3 bottom-0 h-[2px] bg-sage-700" />}
-                </button>
-              );
-            })}
-            <span className="ml-auto hidden pb-2 text-xs text-ink-400 sm:inline">
-              {sorted.length} of {total}
-            </span>
-            <span className="ml-auto pb-2 text-xs text-ink-400 sm:hidden">
-              {sorted.length}/{total}
+                />
+              </button>
+
+              {catOpen && (
+                <button
+                  className="fixed inset-0 z-10 cursor-default"
+                  onClick={() => setCatOpen(false)}
+                  aria-label="Close filter menu"
+                  tabIndex={-1}
+                />
+              )}
+
+              <AnimatePresence>
+                {catOpen && (
+                  <m.div
+                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute left-0 z-20 mt-3 w-[200px] overflow-hidden rounded-[20px] border border-black/[0.06] bg-white p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
+                    role="menu"
+                  >
+                    <div className="px-3 pb-1.5 pt-2">
+                      <p className="text-[11px] font-medium tracking-[0.08em] text-ink-400">FILTER</p>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      {categories.map((cat) => {
+                        const active = category === cat;
+                        return (
+                          <button
+                            key={cat}
+                            role="menuitem"
+                            onClick={() => {
+                              setCategory(cat);
+                              setCatOpen(false);
+                            }}
+                            className={cn(
+                              "flex w-full items-center justify-between rounded-full px-3.5 py-2.5 text-left text-[13.5px] transition",
+                              active
+                                ? "bg-ink-900 text-white"
+                                : "text-ink-600 hover:bg-black/[0.04] hover:text-ink-900"
+                            )}
+                          >
+                            <span className={cn(active ? "font-medium" : "font-normal")}>{cat}</span>
+                            {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="mt-1.5 border-t border-black/[0.06] px-3 py-2">
+                      <p className="text-center text-[11px] font-light tracking-wide text-ink-400">
+                        {sorted.length} of {total} courses
+                      </p>
+                    </div>
+                  </m.div>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <span className="hidden text-xs font-light tracking-wide text-ink-400 sm:inline">
+              {sorted.length} / {total}
             </span>
           </div>
         </div>
+
+        {/* Count on mobile — subtle */}
+        <p className="mt-3 text-xs font-light tracking-wide text-ink-400 sm:hidden">
+          {sorted.length} of {total} courses · {category}
+        </p>
       </m.div>
 
       {/* ── Card grid: responsive — 3 cols at lg, 4 at 2xl, fluid with w-full container ── */}
       {sorted.length === 0 ? (
-        <div className="rounded-[20px] border border-dashed border-blush-200 bg-white px-6 py-16 text-center">
-          <p className="text-sm font-medium text-ink-900">No courses match</p>
-          <p className="mx-auto mt-1 max-w-[32ch] text-sm leading-relaxed text-ink-500">
+        <div className="rounded-[24px] border border-dashed border-black/10 bg-white px-6 py-16 text-center">
+          <p className="text-sm font-medium tracking-[-0.01em] text-ink-900">No courses match</p>
+          <p className="mx-auto mt-1 max-w-[32ch] text-sm font-light leading-relaxed text-ink-500">
             Try a different search or category.
           </p>
           <button
@@ -105,7 +171,7 @@ export function CoursesView({ isDark, reduce, setActiveNav }: Props) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {sorted.map((c, i) => (
             <m.div
               key={c.id}
@@ -113,7 +179,7 @@ export function CoursesView({ isDark, reduce, setActiveNav }: Props) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.4, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
-              className="group flex flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white transition-all hover:border-blush-300 hover:shadow-[0_8px_24px_rgba(90,112,96,0.08)]"
+              className="group flex flex-col overflow-hidden rounded-[20px] border border-black/[0.06] bg-white transition-all hover:border-black/10 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
             >
               <div className="relative h-[172px] overflow-hidden bg-blush-50">
                 <img
@@ -131,16 +197,16 @@ export function CoursesView({ isDark, reduce, setActiveNav }: Props) {
                 <h3 className="mt-1.5 text-[16px] font-medium leading-tight tracking-tight text-ink-900">
                   {c.title}
                 </h3>
-                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-500">{c.description}</p>
+                <p className="mt-2 line-clamp-2 text-sm font-light leading-relaxed text-ink-500">{c.description}</p>
 
                 <div className="mt-4 flex items-center gap-3">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-blush-100">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
                     <div className="h-full rounded-full bg-sage-700" style={{ width: `${c.progress}%` }} />
                   </div>
                   <span className="font-mono text-xs font-medium text-ink-600">{c.progress}%</span>
                 </div>
-                <div className="mt-3 flex items-center justify-between border-t border-blush-100 pt-3">
-                  <span className="text-xs text-ink-500">
+                <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] pt-3">
+                  <span className="text-xs font-light text-ink-500">
                     {c.lessons} · {c.time} left
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-sage-700">
@@ -152,8 +218,6 @@ export function CoursesView({ isDark, reduce, setActiveNav }: Props) {
           ))}
         </div>
       )}
-
-
     </div>
   );
 }

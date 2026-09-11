@@ -1,31 +1,20 @@
-import { ArrowCounterClockwise, BookOpen, Check, PaintRoller, Palette } from "@phosphor-icons/react";
+import { ArrowCounterClockwise, BookOpen, Check, PaintRoller } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { PALETTES } from "@/modules/core/constants/palettes";
 
 type Props = {
   paletteId: string;
   setPaletteId: (v: string) => void;
-  isDark: boolean;
+  isDark?: boolean;
 };
 
-export function SettingsView({ paletteId, setPaletteId, isDark }: Props) {
+export function SettingsView({ paletteId, setPaletteId }: Props) {
   return (
     <div>
-      <div className="mb-4 flex items-center gap-4">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sage-700 text-white shadow-sm">
-          <Palette size={22} weight="fill" />
-        </span>
-        <div>
-          <h1 className={cn("text-[24px] font-medium leading-none tracking-[-0.02em] lg:text-[28px]", isDark ? "text-white" : "text-ink-900")}>
-            Settings
-          </h1>
-          <p className={cn("mt-1 text-sm", isDark ? "text-white/60" : "text-ink-500")}>
-            Manage appearance and color palette — changes apply instantly
-          </p>
-        </div>
+      <div className="mb-4 flex justify-end">
         <button
           onClick={() => setPaletteId("blush-sage")}
-          className="ml-auto hidden items-center gap-1.5 rounded-xl border border-blush-200 bg-white px-4 py-2 text-sm font-medium text-ink-700 hover:bg-blush-50 sm:inline-flex"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-blush-200 bg-white px-4 py-2 text-sm font-medium text-ink-700 shadow-sm hover:bg-blush-50 active:scale-[0.98]"
         >
           <ArrowCounterClockwise size={14} weight="bold" /> Reset to default
         </button>
