@@ -179,7 +179,7 @@ export function CoursesView({ reduce }: Props) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.4, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
-              className="group flex flex-col overflow-hidden rounded-[20px] border border-black/[0.06] bg-white transition-all hover:border-black/10 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
+              className="group flex flex-col overflow-hidden rounded-[20px] border border-black/[0.06] bg-white transition-colors transition-shadow hover:border-black/10 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
             >
               <div className="relative h-[172px] overflow-hidden bg-blush-50">
                 <img

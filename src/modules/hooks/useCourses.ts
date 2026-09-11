@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { COURSES } from "@/modules/core/data/courses";
 import type { Course } from "@/modules/core/types";
 
@@ -11,18 +11,16 @@ export function useCourseFilter(initialQuery = "", initialCategory = "All") {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
 
-  const filtered = useMemo(() => {
-    const q = query.toLowerCase();
-    return COURSES.filter((c: Course) => {
-      const matchesSearch = [c.title, c.meta, c.description].join(" ").toLowerCase().includes(q);
-      const matchesCat = category === "All" || c.meta.toLowerCase().includes(category.toLowerCase());
-      return matchesSearch && matchesCat;
-    });
-  }, [query, category]);
+  const q = query.toLowerCase();
+  const filtered = COURSES.filter((c: Course) => {
+    const matchesSearch = [c.title, c.meta, c.description].join(" ").toLowerCase().includes(q);
+    const matchesCat = category === "All" || c.meta.toLowerCase().includes(category.toLowerCase());
+    return matchesSearch && matchesCat;
+  });
 
-  const sorted = useMemo(() => [...filtered].sort((a, b) => b.progress - a.progress), [filtered]);
+  const sorted = filtered.toSorted((a, b) => b.progress - a.progress);
 
-  const featured = useMemo(() => sorted[0] ?? COURSES[0], [sorted]);
+  const featured = sorted[0] ?? COURSES[0];
 
   return {
     query,
@@ -43,18 +41,16 @@ export function useCourseFilter(initialQuery = "", initialCategory = "All") {
 export function useDashboardCourseFilter() {
   const [query, setQuery] = useState("");
 
-  const filtered = useMemo(() => {
-    const q = query.toLowerCase();
-    return COURSES.filter((c) =>
-      [c.title, c.meta, c.description, c.tag].join(" ").toLowerCase().includes(q)
-    );
-  }, [query]);
+  const q = query.toLowerCase();
+  const filtered = COURSES.filter((c) =>
+    [c.title, c.meta, c.description, c.tag].join(" ").toLowerCase().includes(q)
+  );
 
-  const activeFilter = useMemo(() => {
+  const activeFilter = (() => {
     if (query === "") return "All";
     const found = ["Biology", "Mathematics", "Literature"].find((f) => query.toLowerCase() === f.toLowerCase());
     return found ?? "Custom";
-  }, [query]);
+  })();
 
   return { query, setQuery, filtered, activeFilter };
 }

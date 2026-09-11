@@ -14,7 +14,7 @@ export function ProgressBar({ value, size = "md", showThumb, className }: Progre
   if (size === "sm") {
     return (
       <div className={cn("overflow-hidden rounded-full bg-blush-100", height, className)}>
-        <div className="h-full rounded-full bg-sage-700 transition-all duration-700" style={{ width: `${clamped}%` }} />
+        <div className="h-full rounded-full bg-sage-700 transition-[width] duration-700" style={{ width: `${clamped}%` }} />
       </div>
     );
   }
