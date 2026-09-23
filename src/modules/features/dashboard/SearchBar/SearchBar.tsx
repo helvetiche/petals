@@ -54,10 +54,10 @@ export function SearchBar({ query, setQuery, filterOpen, setFilterOpen, filtered
           aria-haspopup="menu"
           aria-expanded={filterOpen}
           className={cn(
-            "inline-flex h-[42px] items-center gap-2.5 rounded-full border bg-white px-5 text-[13.5px] font-medium tracking-[-0.01em] transition",
+            "inline-flex h-[42px] items-center gap-2.5 rounded-full border px-5 text-[13.5px] font-medium tracking-[-0.01em] transition",
             filterOpen || isFiltered
               ? "border-ink-900 bg-ink-900 text-white"
-              : "border-black/[0.08] text-ink-700 hover:border-black/15 hover:bg-black/[0.02]"
+              : "border-black/[0.08] bg-white text-ink-700 hover:border-black/15 hover:bg-black/[0.02]"
           )}
         >
           <FunnelSimple

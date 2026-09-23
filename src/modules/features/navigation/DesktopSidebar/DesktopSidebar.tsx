@@ -11,13 +11,7 @@ type Props = {
 export function DesktopSidebar({ activeNav, setActiveNav, navItems }: Props) {
   return (
     <aside className="fixed left-0 top-0 z-30 hidden h-dvh w-[300px] flex-col border-r border-black/[0.06] bg-white lg:flex">
-      <div className="flex h-[88px] shrink-0 items-center gap-3 px-8">
-        <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-ink-900 text-white">
-          <span className="text-[11px] font-semibold">◈</span>
-        </div>
-        <span className="text-[16px] font-semibold tracking-[-0.02em] text-ink-900">petals</span>
-        <span className="ml-auto text-[11px] font-light tracking-wide text-ink-400">Learn</span>
-      </div>
+      <div className="h-[88px] shrink-0" aria-hidden="true" />
       <div className="flex-1 overflow-y-auto px-4 py-10">
         <p className="mb-4 px-3 text-[11px] font-medium tracking-[0.14em] text-ink-300">MENU</p>
         <nav className="flex flex-col gap-1.5">
