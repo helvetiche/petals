@@ -17,6 +17,7 @@ import { useDynamicFavicon } from "@/modules/hooks/useDynamicFavicon";
 import { NAV_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
+import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
 
 const DashboardView = lazy(() =>
   import("@/modules/features/dashboard/DashboardView").then((m) => ({
@@ -43,18 +44,6 @@ const PlaceholderView = lazy(() =>
     default: m.PlaceholderView,
   })),
 );
-
-function ViewFallback() {
-  return (
-    <div
-      aria-busy="true"
-      aria-label="Loading view"
-      className="grid min-h-[40vh] place-items-center"
-    >
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink-100 border-t-sage-500" />
-    </div>
-  );
-}
 
 /**
  * App — thin orchestrator (reliability pattern: "smart shell, dumb features").
@@ -134,7 +123,7 @@ export default function App() {
         stargaze={stargaze}
       >
         <ErrorBoundary label={activeNav} key={activeNav}>
-          <Suspense fallback={<ViewFallback />}>
+          <Suspense fallback={<ViewSkeleton view={activeNav} />}>
             {activeNav === "Settings" ? (
               <SettingsView
                 paletteId={paletteId}

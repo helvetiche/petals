@@ -2,29 +2,21 @@
 // leaning into the existing sage, blush, and editorial visual system.
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
-  BookOpenText,
   BookmarkSimple,
   Books,
-  CaretDown,
-  ChalkboardTeacher,
-  Check,
-  Dna,
-  FunnelSimple,
   MagnifyingGlass,
-  MathOperations,
   X,
 } from "@phosphor-icons/react";
-import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { cn } from "@/lib/utils";
 import {
   CURRENT_LIBRARY_RESOURCE,
-  LIBRARY_CATEGORIES,
   LIBRARY_RESOURCES,
 } from "@/modules/core/data/library";
 import type { LibraryCategory } from "@/modules/core/types";
+import { SubjectFilter } from "./SubjectFilter";
+import { LIBRARY_CATEGORY_ICONS } from "./libraryCategoryIcons";
 
 type Props = {
   reduce: boolean | null;
@@ -34,36 +26,14 @@ const INITIAL_SAVED_IDS = LIBRARY_RESOURCES.filter(
   (resource) => resource.id !== CURRENT_LIBRARY_RESOURCE.id,
 ).map((resource) => resource.id);
 
-const CATEGORY_ICONS = {
-  All: Books,
-  Biology: Dna,
-  Mathematics: MathOperations,
-  Literature: BookOpenText,
-  "Study skills": ChalkboardTeacher,
-};
-
 export function LibraryView({ reduce }: Props) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<LibraryCategory>("All");
-  const [filterOpen, setFilterOpen] = useState(false);
   const [savedIds, setSavedIds] = useState<Set<string>>(
     () => new Set(INITIAL_SAVED_IDS),
   );
-  const filterButtonRef = useRef<HTMLButtonElement>(null);
-  const CurrentSubjectIcon = CATEGORY_ICONS[CURRENT_LIBRARY_RESOURCE.subject];
-
-  useEffect(() => {
-    if (!filterOpen) return;
-
-    function closeOnEscape(event: KeyboardEvent) {
-      if (event.key !== "Escape") return;
-      setFilterOpen(false);
-      filterButtonRef.current?.focus();
-    }
-
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [filterOpen]);
+  const CurrentSubjectIcon =
+    LIBRARY_CATEGORY_ICONS[CURRENT_LIBRARY_RESOURCE.subject];
 
   const filteredResources = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -101,16 +71,9 @@ export function LibraryView({ reduce }: Props) {
     setSavedIds(new Set(INITIAL_SAVED_IDS));
   }
 
-  function selectCategory(nextCategory: LibraryCategory) {
-    setCategory(nextCategory);
-    setFilterOpen(false);
-    filterButtonRef.current?.focus();
-  }
-
   function clearFilters() {
     setQuery("");
     setCategory("All");
-    setFilterOpen(false);
   }
 
   return (
@@ -229,112 +192,11 @@ export function LibraryView({ reduce }: Props) {
             )}
           </div>
 
-          <div className="relative self-end">
-            <button
-              ref={filterButtonRef}
-              id="library-filter-trigger"
-              type="button"
-              aria-haspopup="menu"
-              aria-expanded={filterOpen}
-              aria-controls="library-filter-menu"
-              onClick={() => setFilterOpen((open) => !open)}
-              className={cn(
-                "inline-flex h-11 items-center gap-2.5 rounded-full border px-4 text-sm font-medium transition-colors active:scale-[0.98]",
-                filterOpen || category !== "All"
-                  ? "border-sage-700 bg-sage-700 text-white"
-                  : "border-black/[0.08] bg-white text-ink-700 hover:border-black/15 hover:bg-blush-50",
-              )}
-            >
-              <FunnelSimple
-                size={15}
-                weight="regular"
-                aria-hidden="true"
-                className={cn(
-                  filterOpen || category !== "All"
-                    ? "text-white/75"
-                    : "text-ink-500",
-                )}
-              />
-              <span>{category === "All" ? "Filter" : category}</span>
-              <CaretDown
-                size={12}
-                weight="bold"
-                aria-hidden="true"
-                className={cn(
-                  "transition-transform duration-200",
-                  filterOpen ? "rotate-180" : "rotate-0",
-                  filterOpen || category !== "All"
-                    ? "text-white/65"
-                    : "text-ink-300",
-                )}
-              />
-            </button>
-
-            {filterOpen && (
-              <button
-                type="button"
-                className="fixed inset-0 z-10 cursor-default"
-                onClick={() => setFilterOpen(false)}
-                aria-label="Close subject filter"
-                tabIndex={-1}
-              />
-            )}
-
-            <AnimatePresence>
-              {filterOpen && (
-                <m.div
-                  id="library-filter-menu"
-                  role="menu"
-                  aria-labelledby="library-filter-trigger"
-                  initial={reduce ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduce ? 0 : 0.18 }}
-                  className="absolute right-0 z-20 mt-2 w-60 overflow-hidden rounded-[20px] border border-black/[0.08] bg-white p-1.5 shadow-[0_16px_40px_rgba(26,30,29,0.10)]"
-                >
-                  <p className="px-3 pb-1.5 pt-2 text-xs font-medium text-ink-500">
-                    Filter by subject
-                  </p>
-                  <div className="flex flex-col gap-0.5">
-                    {LIBRARY_CATEGORIES.map((item) => {
-                      const active = item === category;
-                      const CategoryIcon = CATEGORY_ICONS[item];
-
-                      return (
-                        <button
-                          key={item}
-                          type="button"
-                          role="menuitemradio"
-                          aria-checked={active}
-                          onClick={() => selectCategory(item)}
-                          className={cn(
-                            "flex w-full items-center justify-between rounded-full px-3 py-2.5 text-left text-sm transition-colors active:scale-[0.98]",
-                            active
-                              ? "bg-sage-700 text-white"
-                              : "text-ink-700 hover:bg-blush-50",
-                          )}
-                        >
-                          <span className="flex min-w-0 items-center gap-2.5">
-                            <CategoryIcon
-                              size={15}
-                              weight="regular"
-                              aria-hidden="true"
-                              className={cn(
-                                "shrink-0",
-                                active ? "text-white/75" : "text-ink-500",
-                              )}
-                            />
-                            <span>{item}</span>
-                          </span>
-                          {active && <Check size={14} weight="bold" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </m.div>
-              )}
-            </AnimatePresence>
-          </div>
+          <SubjectFilter
+            value={category}
+            onChange={setCategory}
+            reduce={reduce}
+          />
         </div>
       </section>
 
@@ -365,7 +227,7 @@ export function LibraryView({ reduce }: Props) {
         {filteredResources.length > 0 ? (
           <ul className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {filteredResources.map((resource, index) => {
-              const SubjectIcon = CATEGORY_ICONS[resource.subject];
+              const SubjectIcon = LIBRARY_CATEGORY_ICONS[resource.subject];
 
               return (
                 <m.li

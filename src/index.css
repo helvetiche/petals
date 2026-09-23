@@ -247,6 +247,32 @@ html.stargaze {
   outline-color: var(--stargaze-glow, #8fa98b);
 }
 
+/* ── Loading skeleton motion ──
+   A quiet opacity pulse communicates activity without introducing another
+   focal point. It animates only while a lazy view is resolving and becomes a
+   static, readable placeholder when reduced motion is requested. */
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+.skeleton-loading {
+  animation: skeleton-breathe 1.8s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-loading {
+    animation: none;
+    opacity: 0.76;
+  }
+}
+
 /* ── Theme-swap transitions ──
    Every component eases between palettes / day-night instead of snapping.
    Color-only properties (never transform/opacity) so motion/react entrance
