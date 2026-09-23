@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useLayoutEffect, useState } from "react";
 import {
   STARGAZE_DEFAULT_DEPTH,
   applyStargazeVars,
@@ -32,7 +32,9 @@ export function useStargaze(paletteId: string) {
     setDepthState(Math.min(100, Math.max(0, Math.round(d))));
   }, []);
 
-  useEffect(() => {
+  // Layout effect: re-apply night tokens before paint so the pre-paint
+  // inline script in index.html is never visibly clobbered on mount.
+  useLayoutEffect(() => {
     if (typeof document === "undefined") return;
     const palette = getPaletteById(paletteId);
     document.documentElement.classList.toggle("stargaze", stargaze);

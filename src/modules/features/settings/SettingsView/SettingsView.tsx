@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   Check,
   MoonStars,
   PaintRoller,
@@ -199,7 +198,7 @@ export function SettingsView({
         onDepthChange={onDepthChange}
       />
       <div className="grid grid-cols-12 gap-5">
-        <div className="col-span-12 lg:col-span-8">
+        <div className="col-span-12">
           <div className="rounded-[20px] border border-blush-200 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <div className="flex items-center gap-2.5">
               <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-blush-50 text-sage-700 ring-1 ring-blush-200">
@@ -213,11 +212,8 @@ export function SettingsView({
                   Blush is canvas, sage is accent — pick a preset
                 </p>
               </div>
-              <span className="ml-auto hidden rounded-full bg-sage-700 px-2.5 py-1 text-[11px] font-medium text-white sm:inline-flex">
-                Live preview
-              </span>
             </div>
-            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {PALETTES.map((pal) => {
                 const active = pal.id === paletteId;
                 return (
@@ -286,42 +282,6 @@ export function SettingsView({
                 );
               })}
             </div>
-          </div>
-        </div>
-        <div className="col-span-12 lg:col-span-4">
-          <div className="sticky top-6 rounded-[20px] border border-blush-200 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-            <p className="text-xs font-medium tracking-wide text-ink-500">
-              LIVE PREVIEW
-            </p>
-            <div className="mt-4 overflow-hidden rounded-2xl border border-blush-200">
-              <div className="h-20 bg-gradient-to-br from-blush-50 to-sage-50 p-4">
-                <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-sage-700 text-white">
-                  <BookOpen size={14} weight="fill" />
-                </div>
-              </div>
-              <div className="bg-white p-4">
-                <p className="text-[11px] font-medium tracking-wide text-ink-500">
-                  Biology · 12 lessons
-                </p>
-                <p className="mt-1 text-sm font-medium leading-tight">
-                  Cell Structure Preview
-                </p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-blush-100">
-                  <div className="h-full w-[68%] rounded-full bg-sage-700" />
-                </div>
-                <button className="mt-3 w-full rounded-xl bg-sage-700 py-2 text-xs font-medium text-white">
-                  Sage button
-                </button>
-                <div className="mt-3 h-8 rounded-xl border border-blush-200 bg-blush-50" />
-              </div>
-            </div>
-            <p className="mt-3 text-center text-xs text-ink-500">
-              Palette:{" "}
-              <span className="font-medium text-ink-700">
-                {PALETTES.find((p) => p.id === paletteId)?.name}
-              </span>{" "}
-              · persists via localStorage
-            </p>
           </div>
         </div>
       </div>

@@ -1,4 +1,3 @@
-export { SearchBar } from "./SearchBar";
 export { ContinueCard } from "./ContinueCard";
 export { StreakSection } from "./StreakSection";
 export { AnalyticsCard } from "./AnalyticsCard";

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import {
   PALETTES,
   DEFAULT_PALETTE_ID,
@@ -39,7 +39,8 @@ export function usePalette() {
 
   const reset = () => setPaletteId(DEFAULT_PALETTE_ID);
 
-  useEffect(() => {
+  // Layout effect: apply vars before paint so palette swaps never flash.
+  useLayoutEffect(() => {
     if (!palette) return;
     applyPaletteVars(palette);
     persistPaletteId(paletteId);

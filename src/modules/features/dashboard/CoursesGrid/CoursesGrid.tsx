@@ -1,18 +1,14 @@
 // Card form — responsive 3-col at xl, 4-col at 2xl, fluid with w-full container
-import { MagnifyingGlass } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { COURSES } from "@/modules/core/data/courses";
-import type { Course } from "@/modules/core/types";
 
 type Props = {
-  filtered: Course[];
   reduce: boolean | null;
-  setQuery: (v: string) => void;
   isDark: boolean;
 };
 
-export function CoursesGrid({ filtered, reduce, setQuery, isDark }: Props) {
+export function CoursesGrid({ reduce, isDark }: Props) {
   return (
     <div className="mt-10">
       <div className="flex items-baseline justify-between border-b border-blush-100 pb-3">
@@ -34,32 +30,10 @@ export function CoursesGrid({ filtered, reduce, setQuery, isDark }: Props) {
             {COURSES.length} active this semester
           </p>
         </div>
-        <span className="hidden text-xs text-ink-400 sm:inline">
-          {filtered.length} of {COURSES.length}
-        </span>
       </div>
 
-      {filtered.length === 0 ? (
-        <div className="mt-5 flex flex-col items-center rounded-[20px] border border-dashed border-blush-200 bg-white px-6 py-12 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blush-50 text-ink-400">
-            <MagnifyingGlass size={18} />
-          </div>
-          <p className="mt-3 text-sm font-medium text-ink-900">
-            No learning material found
-          </p>
-          <p className="mt-1 max-w-[32ch] text-sm leading-relaxed text-ink-500">
-            Try “Biology”, “Math” or “Literature” — or clear the search.
-          </p>
-          <button
-            onClick={() => setQuery("")}
-            className="mt-4 rounded-full bg-sage-700 px-5 py-2 text-sm font-medium text-white hover:bg-sage-800 active:scale-[0.98]"
-          >
-            Clear search
-          </button>
-        </div>
-      ) : (
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-          {filtered.map((c, i) => (
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {COURSES.map((c, i) => (
             <m.div
               key={c.id}
               initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -118,8 +92,7 @@ export function CoursesGrid({ filtered, reduce, setQuery, isDark }: Props) {
               </div>
             </m.div>
           ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -1,10 +1,13 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 
 // ── Modular imports — each domain owns its slice ──────────────────────
+import { useActiveNav } from "@/modules/hooks/useActiveNav";
 import { usePalette } from "@/modules/hooks/usePalette";
 import { useStargaze } from "@/modules/hooks/useStargaze";
+import { useDynamicFavicon } from "@/modules/hooks/useDynamicFavicon";
+import { NAV_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell";
 import { DashboardView } from "@/modules/features/dashboard/DashboardView";
 import { CoursesView } from "@/modules/features/courses/CoursesView";
@@ -24,8 +27,30 @@ import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
  * Each feature module is independently testable and replaceable.
  */
 export default function App() {
-  const [activeNav, setActiveNav] = useState("Dashboard");
+  // Stable identity so hash/storage listeners don't resubscribe per render.
+  const validLabels = useMemo(
+    () => [...NAV_ITEMS.map((n) => n.label), "Settings"],
+    [],
+  );
+  // Hash-routed nav: URL hash is source of truth, localStorage is fallback.
+  const [activeNav, setActiveNavState] = useActiveNav(validLabels, "Dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  // Click navigation also dismisses the mobile drawer.
+  const setActiveNav = useCallback(
+    (v: string) => {
+      setMobileOpen(false);
+      setActiveNavState(v);
+    },
+    [setActiveNavState],
+  );
+
+  // Back/forward (hashchange) should never leave the drawer stranded open.
+  useEffect(() => {
+    const close = () => setMobileOpen(false);
+    window.addEventListener("hashchange", close);
+    return () => window.removeEventListener("hashchange", close);
+  }, []);
   const { paletteId, isDark, setPaletteId } = usePalette();
   // Declared after usePalette so its effect re-applies night tokens last.
   const {
@@ -36,6 +61,9 @@ export default function App() {
   } = useStargaze(paletteId);
   const reduce = useReducedMotion();
   const night = isDark || stargaze;
+
+  // Tab icon follows the theme: petal = primary / night glow.
+  useDynamicFavicon(paletteId, stargaze, nightDepth);
 
   return (
     <LazyMotion features={domAnimation}>

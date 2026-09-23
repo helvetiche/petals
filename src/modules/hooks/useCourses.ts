@@ -39,25 +39,3 @@ export function useCourseFilter(initialQuery = "", initialCategory = "All") {
     allCourses: COURSES,
   };
 }
-
-/**
- * Simple query-only filter (used by Dashboard).
- */
-export function useDashboardCourseFilter() {
-  const [query, setQuery] = useState("");
-
-  const q = query.toLowerCase();
-  const filtered = COURSES.filter((c) =>
-    [c.title, c.meta, c.description, c.tag].join(" ").toLowerCase().includes(q),
-  );
-
-  const activeFilter = (() => {
-    if (query === "") return "All";
-    const found = ["Biology", "Mathematics", "Literature"].find(
-      (f) => query.toLowerCase() === f.toLowerCase(),
-    );
-    return found ?? "Custom";
-  })();
-
-  return { query, setQuery, filtered, activeFilter };
-}

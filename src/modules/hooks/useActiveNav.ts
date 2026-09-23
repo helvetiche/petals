@@ -1,0 +1,107 @@
+import { useCallback, useEffect, useState } from "react";
+import {
+  NAV_STORAGE_KEY,
+  getStoredNav,
+  hashForNav,
+  parseHashToNav,
+  persistNav,
+} from "@/modules/core/utils/navigation";
+
+function readHash(validLabels: string[]): string | null {
+  if (typeof window === "undefined") return null;
+  return parseHashToNav(window.location.hash, validLabels);
+}
+
+/**
+ * useActiveNav — hash-routed nav state with localStorage fallback.
+ *
+ * Source of truth priority: URL hash > localStorage > fallback.
+ * - Shareable/bookmarkable (`#/courses`), back/forward works via hashchange
+ * - Reload restores even with empty hash via localStorage
+ * - Cross-tab sync via storage event
+ * - Invalid hashes revert to the current page (never blank)
+ */
+export function useActiveNav(
+  validLabels: string[],
+  fallback = "Dashboard",
+): [string, (v: string) => void] {
+  const [activeNav, setActiveNavState] = useState<string>(() => {
+    if (typeof window === "undefined") return fallback;
+    return readHash(validLabels) ?? getStoredNav(fallback, validLabels);
+  });
+
+  const setActiveNav = useCallback(
+    (label: string) => {
+      if (!validLabels.includes(label)) return;
+      setActiveNavState((prev) => {
+        if (prev === label) return prev;
+        persistNav(label);
+        if (typeof window !== "undefined") {
+          const target = hashForNav(label);
+          if (window.location.hash !== target) window.location.hash = target;
+          window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+        }
+        return label;
+      });
+    },
+    [validLabels],
+  );
+
+  // On mount: make URL shareable when it arrived empty but storage had a page.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!window.location.hash && activeNav !== fallback) {
+      window.history.replaceState(null, "", hashForNav(activeNav));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Back/forward + manual hash edits.
+  useEffect(() => {
+    const onHashChange = () => {
+      const parsed = readHash(validLabels);
+      if (!parsed) {
+        // Revert invalid hash to current page instead of blanking.
+        const target = hashForNav(activeNav);
+        if (window.location.hash !== target) {
+          window.history.replaceState(null, "", target);
+        }
+        return;
+      }
+      setActiveNavState((prev) => {
+        if (prev === parsed) return prev;
+        persistNav(parsed);
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+        return parsed;
+      });
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [activeNav, validLabels]);
+
+  // Cross-tab: another tab changed the page.
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== NAV_STORAGE_KEY || !e.newValue) return;
+      if (!validLabels.includes(e.newValue)) return;
+      setActiveNavState((prev) => {
+        if (prev === e.newValue) return prev as string;
+        const target = hashForNav(e.newValue as string);
+        if (window.location.hash !== target) window.location.hash = target;
+        return e.newValue as string;
+      });
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [validLabels]);
+
+  // Keep tab title in sync — cheap orientation cue.
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.title =
+        activeNav === "Dashboard" ? "Petals Learn" : `${activeNav} · Petals Learn`;
+    }
+  }, [activeNav]);
+
+  return [activeNav, setActiveNav];
+}

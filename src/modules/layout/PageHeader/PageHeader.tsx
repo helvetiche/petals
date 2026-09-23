@@ -12,7 +12,7 @@ type Props = {
 /**
  * PageHeader — left-aligned page title. Nothing else: no deck, no icon.
  * Newsreader semibold keeps it elegant while carrying real weight.
- * Dashboard gets a butterfly perched at the word's top-right.
+ * Every page gets a butterfly perched at the word's top-right.
  * Remounts per route (key) so each page gets the entrance.
  */
 export function PageHeader({ activeNav, isDark = false }: Props) {
@@ -31,11 +31,9 @@ export function PageHeader({ activeNav, isDark = false }: Props) {
         )}
       >
         {title}
-        {activeNav === "Dashboard" && (
-          <span className="pointer-events-none absolute -right-8 -top-5 sm:-right-10 sm:-top-6">
-            <Butterfly reduce={reduce} />
-          </span>
-        )}
+        <span className="pointer-events-none absolute -right-8 -top-5 sm:-right-10 sm:-top-6">
+          <Butterfly reduce={reduce} />
+        </span>
       </m.h1>
     </m.header>
   );
