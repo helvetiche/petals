@@ -1,4 +1,9 @@
 export type { Course, CourseCategory } from "./course";
+export type {
+  LibraryCategory,
+  LibraryResource,
+  LibrarySubject,
+} from "./library";
 export type { Palette, PalettePreview, PaletteId } from "./palette";
 export type { NavItem, ActiveNav } from "./navigation";
 export type { PageMeta } from "./page";

@@ -1,0 +1,17 @@
+{
+  "name": "Petals Learn",
+  "short_name": "Petals",
+  "description": "A calm, themeable learning space.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF7F8",
+  "theme_color": "#FFF7F8",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

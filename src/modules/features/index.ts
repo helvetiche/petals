@@ -6,5 +6,6 @@
 export * as Navigation from "./navigation";
 export * as Dashboard from "./dashboard";
 export * as Courses from "./courses";
+export * as Library from "./library";
 export * as Settings from "./settings";
 export * as Placeholder from "./placeholder";

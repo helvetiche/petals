@@ -1,5 +1,5 @@
 import {
-  House,
+  Sparkle,
   Books,
   BookmarkSimple,
   ClipboardText,
@@ -7,7 +7,7 @@ import {
 import type { NavItem } from "@/modules/core/types";
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: "Dashboard", icon: House },
+  { label: "Bloom Space", icon: Sparkle },
   { label: "Courses", icon: Books },
   { label: "Library", icon: BookmarkSimple },
   { label: "Assessments", icon: ClipboardText },

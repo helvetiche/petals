@@ -16,14 +16,14 @@ export function PlaceholderView({ activeNav, setActiveNav }: Props) {
       </p>
       <p className="mx-auto mt-3 max-w-[38ch] text-sm leading-relaxed text-ink-500">
         <span className="font-medium text-ink-700">{activeNav}</span> is on the
-        way — for now, your learning lives on the Dashboard and Courses. Jump
-        back to continue.
+        way — for now, your learning lives in Bloom Space and Courses. Jump back
+        to continue.
       </p>
       <button
-        onClick={() => setActiveNav("Dashboard")}
+        onClick={() => setActiveNav("Bloom Space")}
         className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-sage-700 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-sage-800 active:scale-[0.98]"
       >
-        Back to Dashboard <span aria-hidden>→</span>
+        Back to Bloom Space <span aria-hidden>→</span>
       </button>
     </div>
   );

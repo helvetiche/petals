@@ -6,4 +6,4 @@ export interface NavItem {
 }
 
 export type ActiveNav =
-  "Dashboard" | "Courses" | "Library" | "Assessments" | "Settings" | string;
+  "Bloom Space" | "Courses" | "Library" | "Assessments" | "Settings" | string;

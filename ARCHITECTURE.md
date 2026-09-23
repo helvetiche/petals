@@ -4,26 +4,27 @@ Refactored from a 1,756-line monolithic `App.tsx` into a **strictly layered, dom
 
 ## Why this helps reliability & maintainability
 
-- **Single responsibility per file** — each module < 250 lines, one reason to change
+- **Single responsibility per file** — most modules < 250 lines, one reason to change (data tables excepted)
 - **Zero circular deps** — `core → hooks → ui → layout → features → App`, App never imports internals
-- **Error isolation** — `ErrorBoundary` per feature prevents cascade failures
-- **Pure core** — data/constants/utils have no side-effects, 100% testable
-- **Typed contracts** — `Palette`, `Course`, `StreakCell` enforced across boundaries
-- **Path alias `@/*`** — enforced via `vite.config.ts:14` + `tsconfig.app.json:9-12`, no relative spaghetti
+- **Error isolation** — `ErrorBoundary` per feature + root boundary prevents cascade failures
+- **Pure core** — data/constants/utils have no side-effects, covered by vitest
+- **Typed contracts** — `Palette`, `Course`, `StreakCell` enforced across boundaries, `strict: true`
+- **Path alias `@/*`** — enforced via `vite.config.ts:14` + `tsconfig.app.json:12`, no relative spaghetti
 
 ## Layers
 
 ```
 src/
 ├── lib/utils.ts                # cn() — one shared utility
-├── App.tsx                     # 48-line orchestrator (was 1756)
-│   └── composes: hooks + layout + features + ErrorBoundary
+├── App.tsx                     # ~150-line orchestrator with React.lazy routes (was 1756)
+│   └── composes: hooks + layout + features + ErrorBoundary + Suspense
 ├── modules/
 │   ├── core/                   # PURE, no React
 │   │   ├── types/              # Course, Palette, NavItem, StreakCell
+│   │   ├── config/env          # validated VITE_* frontend env
 │   │   ├── constants/palettes  # 18 palettes, DEFAULT_PALETTE_ID, getPaletteById
 │   │   ├── data/               # COURSES, NAV_ITEMS, PAGE_HEADERS, STREAK_YEAR_DATA (deterministic)
-│   │   └── utils/              # cn re-export, palette DOM helpers (storage-safe)
+│   │   └── utils/              # palette/nav/favicon/logger/webVitals (storage-safe, tested)
 │   ├── hooks/                  # Stateful logic over core
 │   │   ├── usePalette          # persistence + DOM vars, storage try/catch
 │   │   ├── useCourses          # useCourseFilter + useDashboardCourseFilter (memoized)
@@ -61,13 +62,30 @@ src/
 ## Verification
 
 ```bash
-npm run build   # tsc -b + vite build — must be green
-npm run lint    # oxlint — zero warnings
-npm run dev     # visual parity check vs original
+npm run typecheck   # tsc -b --pretty — strict, must be green
+npm run lint        # oxlint — zero warnings
+npm run format:check # prettier — must pass
+npm run test        # vitest run — 23 tests across core utils/constants/config
+npm run build       # tsc -b + vite build — must be green
+npm run dev         # visual check
 ```
+
+CI (`.github/workflows/ci.yml`) runs all five gates on every PR.
+
+## Production hardening (frontend, no backend)
+
+- `src/main.tsx:1` — root `ErrorBoundary` + `window.onerror`/`unhandledrejection` → `logger`
+- `src/modules/core/utils/logger.ts:1` — leveled logger respecting `VITE_LOG_LEVEL`, single sink for future Sentry
+- `src/modules/core/utils/webVitals.ts:1` — LCP/CLS/INP via `PerformanceObserver`, no dep
+- `src/App.tsx:1` — route-level `React.lazy` + `Suspense` fallback, skip-link, focus to `#main-content` on nav
+- `vite.config.ts:1` — `vendor`/`motion` manual chunks, no sourcemaps, security headers for dev/preview
+- `index.html:1` — SEO/OG/Twitter meta, preconnect fonts, manifest, apple-touch icon
+- `public/` — `manifest.webmanifest`, `robots.txt`, `sitemap.xml`
+- `.env.example:1` + `src/modules/core/config/env.ts:1` — validated frontend env
+- `vercel.json:1`, `netlify.toml:1` — security headers + immutable asset caching
 
 ## Before → After
 
 - **Before:** 1 file, 1756 lines, mixed concerns, untestable, risky edits
-- **After:** ~45 modules, avg 60 lines, typed boundaries, isolated errors, `App.tsx` 48 lines (97% smaller)
-- Build: `✓ 5007 modules transformed`, `dist/assets/index-*.js 421 kB`
+- **After:** ~83 TS/TSX modules, typed boundaries, isolated errors, `App.tsx` ~150 lines with lazy routes (91% smaller)
+- Build: `✓ 5017 modules transformed`, split chunks — `vendor ~190 kB`, `motion ~62 kB`, views lazy-loaded

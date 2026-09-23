@@ -49,7 +49,10 @@ export function AppShell({
         >
           <List size={18} weight="regular" />
         </button>
-        <main className="w-full px-5 pb-8 pt-[72px] lg:px-10 lg:py-10">
+        <main
+          id="main-content"
+          className="w-full px-5 pb-8 pt-[72px] lg:px-10 lg:py-10"
+        >
           <PageHeader activeNav={activeNav} isDark={isDark} />
           {children}
         </main>

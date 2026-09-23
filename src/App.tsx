@@ -1,5 +1,12 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 
 // ── Modular imports — each domain owns its slice ──────────────────────
@@ -9,11 +16,45 @@ import { useStargaze } from "@/modules/hooks/useStargaze";
 import { useDynamicFavicon } from "@/modules/hooks/useDynamicFavicon";
 import { NAV_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell";
-import { DashboardView } from "@/modules/features/dashboard/DashboardView";
-import { CoursesView } from "@/modules/features/courses/CoursesView";
-import { SettingsView } from "@/modules/features/settings/SettingsView";
-import { PlaceholderView } from "@/modules/features/placeholder/PlaceholderView";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
+
+const DashboardView = lazy(() =>
+  import("@/modules/features/dashboard/DashboardView").then((m) => ({
+    default: m.DashboardView,
+  })),
+);
+const CoursesView = lazy(() =>
+  import("@/modules/features/courses/CoursesView").then((m) => ({
+    default: m.CoursesView,
+  })),
+);
+const LibraryView = lazy(() =>
+  import("@/modules/features/library/LibraryView").then((m) => ({
+    default: m.LibraryView,
+  })),
+);
+const SettingsView = lazy(() =>
+  import("@/modules/features/settings/SettingsView").then((m) => ({
+    default: m.SettingsView,
+  })),
+);
+const PlaceholderView = lazy(() =>
+  import("@/modules/features/placeholder/PlaceholderView").then((m) => ({
+    default: m.PlaceholderView,
+  })),
+);
+
+function ViewFallback() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading view"
+      className="grid min-h-[40vh] place-items-center"
+    >
+      <div className="h-8 w-8 animate-spin rounded-full border-2 border-ink-100 border-t-sage-500" />
+    </div>
+  );
+}
 
 /**
  * App — thin orchestrator (reliability pattern: "smart shell, dumb features").
@@ -33,7 +74,10 @@ export default function App() {
     [],
   );
   // Hash-routed nav: URL hash is source of truth, localStorage is fallback.
-  const [activeNav, setActiveNavState] = useActiveNav(validLabels, "Dashboard");
+  const [activeNav, setActiveNavState] = useActiveNav(
+    validLabels,
+    "Bloom Space",
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
 
   // Click navigation also dismisses the mobile drawer.
@@ -51,6 +95,14 @@ export default function App() {
     window.addEventListener("hashchange", close);
     return () => window.removeEventListener("hashchange", close);
   }, []);
+
+  // Move focus to content on route change for screen-reader users.
+  useEffect(() => {
+    document.getElementById("main-content")?.setAttribute("tabIndex", "-1");
+    document.getElementById("main-content")?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0 });
+  }, [activeNav]);
+
   const { paletteId, isDark, setPaletteId } = usePalette();
   // Declared after usePalette so its effect re-applies night tokens last.
   const {
@@ -67,6 +119,12 @@ export default function App() {
 
   return (
     <LazyMotion features={domAnimation}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+      >
+        Skip to content
+      </a>
       <AppShell
         activeNav={activeNav}
         setActiveNav={setActiveNav}
@@ -76,30 +134,34 @@ export default function App() {
         stargaze={stargaze}
       >
         <ErrorBoundary label={activeNav} key={activeNav}>
-          {activeNav === "Settings" ? (
-            <SettingsView
-              paletteId={paletteId}
-              setPaletteId={setPaletteId}
-              isDark={night}
-              stargaze={stargaze}
-              onToggleStargaze={toggleStargaze}
-              nightDepth={nightDepth}
-              onDepthChange={setNightDepth}
-            />
-          ) : activeNav === "Courses" ? (
-            <CoursesView
-              isDark={night}
-              reduce={reduce}
-              setActiveNav={setActiveNav}
-            />
-          ) : activeNav === "Dashboard" ? (
-            <DashboardView isDark={night} reduce={reduce} />
-          ) : (
-            <PlaceholderView
-              activeNav={activeNav}
-              setActiveNav={setActiveNav}
-            />
-          )}
+          <Suspense fallback={<ViewFallback />}>
+            {activeNav === "Settings" ? (
+              <SettingsView
+                paletteId={paletteId}
+                setPaletteId={setPaletteId}
+                isDark={night}
+                stargaze={stargaze}
+                onToggleStargaze={toggleStargaze}
+                nightDepth={nightDepth}
+                onDepthChange={setNightDepth}
+              />
+            ) : activeNav === "Courses" ? (
+              <CoursesView
+                isDark={night}
+                reduce={reduce}
+                setActiveNav={setActiveNav}
+              />
+            ) : activeNav === "Library" ? (
+              <LibraryView reduce={reduce} />
+            ) : activeNav === "Bloom Space" ? (
+              <DashboardView isDark={night} reduce={reduce} />
+            ) : (
+              <PlaceholderView
+                activeNav={activeNav}
+                setActiveNav={setActiveNav}
+              />
+            )}
+          </Suspense>
         </ErrorBoundary>
       </AppShell>
     </LazyMotion>

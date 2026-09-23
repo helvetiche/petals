@@ -6,6 +6,22 @@
 
 export const NAV_STORAGE_KEY = "petals-active-nav";
 
+/**
+ * Legacy labels → canonical labels. Pre-rename sessions may carry
+ * "Dashboard" in localStorage or "#/dashboard" in the URL hash.
+ */
+export const LEGACY_NAV_ALIASES: Record<string, string> = {
+  dashboard: "Bloom Space",
+};
+
+/** Resolve a stored label through legacy aliases (exact + slug match). */
+export function resolveLegacyNav(label: string): string {
+  if (LEGACY_NAV_ALIASES[label]) return LEGACY_NAV_ALIASES[label];
+  const slug = navSlug(label);
+  if (LEGACY_NAV_ALIASES[slug]) return LEGACY_NAV_ALIASES[slug];
+  return label;
+}
+
 export function navSlug(label: string): string {
   return label.trim().toLowerCase();
 }
@@ -31,13 +47,21 @@ export function parseHashToNav(
     .trim()
     .toLowerCase();
   if (!slug) return null;
+  // Legacy hash (e.g. #/dashboard) → canonical label.
+  const aliased = LEGACY_NAV_ALIASES[slug];
+  if (aliased && validLabels.includes(aliased)) return aliased;
   return validLabels.find((l) => navSlug(l) === slug) ?? null;
 }
 
 export function getStoredNav(fallback: string, validLabels: string[]): string {
   try {
     const saved = localStorage.getItem(NAV_STORAGE_KEY);
-    if (saved && validLabels.includes(saved)) return saved;
+    if (saved) {
+      // Migrate pre-rename sessions ("Dashboard" → "Bloom Space").
+      const migrated = resolveLegacyNav(saved);
+      if (validLabels.includes(migrated)) return migrated;
+      if (validLabels.includes(saved)) return saved;
+    }
   } catch {
     // storage unavailable (SSR/private mode) — fall through
   }

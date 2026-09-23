@@ -1,35 +1,47 @@
-# React + TypeScript + Vite
+# Petals Learn
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A calm, themeable learning space — Bloom Space dashboard, courses catalog, streaks, analytics, 18 palettes + Stargaze night mode.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+React 19 + TypeScript (strict) + Vite 8 + Tailwind CSS 4. Hash routing (no server routes), local state + `localStorage`, no backend.
 
-## React Compiler
+## Quickstart
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cp .env.example .env
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Scripts
+
+| Script                                     | Purpose                 |
+| ------------------------------------------ | ----------------------- |
+| `npm run dev`                              | local dev               |
+| `npm run build`                            | `tsc -b` + `vite build` |
+| `npm run typecheck`                        | types only              |
+| `npm run lint`                             | oxlint                  |
+| `npm run test` / `test:watch` / `coverage` | vitest                  |
+| `npm run format` / `format:check`          | prettier                |
+| `npm run preview`                          | preview `dist/`         |
+| `npm run doctor`                           | react-doctor scan       |
+
+CI (`.github/workflows/ci.yml`) runs typecheck + lint + format:check + test + build on every PR.
+
+## Architecture
+
+See `ARCHITECTURE.md`. Layers: `core → hooks → ui → layout → features → App`. Path alias `@/*` → `src/*`. Each feature owns its slice; shared UI lives in `ui/primitives`.
+
+## Env
+
+Frontend-only. See `.env.example`:
+
+- `VITE_APP_NAME`, `VITE_DEFAULT_PALETTE`, `VITE_ENABLE_STARGAZE`, `VITE_LOG_LEVEL`
+- Validated in `src/modules/core/config/env.ts:1`
+
+## Production notes
+
+- Errors: per-view `ErrorBoundary` (`src/modules/ui/primitives/ErrorBoundary.tsx:1`) + root boundary in `src/main.tsx:1`, global `error`/`unhandledrejection` hooks, leveled `logger` (`src/modules/core/utils/logger.ts:1`).
+- Perf: route-level `React.lazy` + `Suspense` (`src/App.tsx:1`), `vendor`/`motion` manual chunks (`vite.config.ts:1`), Web Vitals reporter (`src/modules/core/utils/webVitals.ts:1`).
+- Shipping: SEO/OG meta + `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, security headers (`vercel.json:1`, `netlify.toml:1`).
