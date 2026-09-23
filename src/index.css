@@ -98,3 +98,31 @@ body {
 ::selection {
   background: #D6E0D4;
 }
+
+/* ── Frosted-glass surface (sidebar profile card) ──
+   Web glassmorphism approximation: layered translucent fill + backdrop blur,
+   1px refraction border, inner top highlight, tinted drop shadow.
+   Colour and grain come from an inline SVG texture inside the component. */
+.profile-glass {
+  background: linear-gradient(
+    157deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.45) 55%,
+    rgba(255, 255, 255, 0.55) 100%
+  );
+  backdrop-filter: blur(8px) saturate(145%);
+  -webkit-backdrop-filter: blur(8px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(26, 30, 29, 0.04),
+    0 14px 34px -20px rgba(26, 30, 29, 0.45);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .profile-glass {
+    background: #ffffff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

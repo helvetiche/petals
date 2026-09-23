@@ -81,7 +81,6 @@ export function MobileDrawer({ mobileOpen, setMobileOpen, activeNav, setActiveNa
                 <img src="https://picsum.photos/seed/amara/80/80" alt="Amara" className="h-9 w-9 rounded-full object-cover" />
                 <div className="flex-1">
                   <p className="text-sm font-medium leading-none">Amara Sato</p>
-                  <p className="text-xs text-ink-500">Grade 11 · STEM</p>
                 </div>
                 <GearSix size={18} className="text-ink-300" />
               </div>
