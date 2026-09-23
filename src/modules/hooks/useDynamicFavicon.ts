@@ -1,8 +1,5 @@
 import { useEffect } from "react";
-import {
-  getFaviconColors,
-  applyFavicon,
-} from "@/modules/core/utils/favicon";
+import { getFaviconColors, applyFavicon } from "@/modules/core/utils/favicon";
 
 /**
  * useDynamicFavicon — keeps the tab icon + theme-color in sync with theme.

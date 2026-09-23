@@ -15,66 +15,252 @@
       (function () {
         try {
           var SKIES = {
-            "blush-sage": { sky: "#0D1412", deep: "#070C0B", card: "#15201C", border: "rgba(143,169,139,0.22)", glow: "#8FA98B", glowSoft: "rgba(143,169,139,0.16)" },
-            "peach-moss": { sky: "#121410", deep: "#0A0C08", card: "#1A1E16", border: "rgba(224,160,112,0.22)", glow: "#E0A070", glowSoft: "rgba(224,160,112,0.15)" },
-            "sky-stone": { sky: "#0C1218", deep: "#070B0F", card: "#141D25", border: "rgba(138,154,179,0.24)", glow: "#8A9AB3", glowSoft: "rgba(138,154,179,0.16)" },
-            "lavender-clay": { sky: "#151114", deep: "#0D090B", card: "#201A1E", border: "rgba(194,160,184,0.22)", glow: "#C2A0B8", glowSoft: "rgba(194,160,184,0.15)" },
-            "deep-violet": { sky: "#100C22", deep: "#0A0716", card: "#1A1533", border: "rgba(155,122,196,0.26)", glow: "#9B7AC4", glowSoft: "rgba(155,122,196,0.18)" },
-            "plum-noir": { sky: "#170E14", deep: "#0F080D", card: "#23141C", border: "rgba(201,154,184,0.24)", glow: "#C99AB8", glowSoft: "rgba(201,154,184,0.16)" },
-            "midnight-indigo": { sky: "#0D1224", deep: "#080B17", card: "#161C36", border: "rgba(107,122,184,0.26)", glow: "#6B7AB8", glowSoft: "rgba(107,122,184,0.18)" },
-            "obsidian-violet": { sky: "#110E1F", deep: "#0A0813", card: "#1B1630", border: "rgba(176,152,208,0.26)", glow: "#B098D0", glowSoft: "rgba(176,152,208,0.17)" },
-            "arctic-frost": { sky: "#0A161E", deep: "#060E13", card: "#12222C", border: "rgba(138,176,200,0.24)", glow: "#8AB0C8", glowSoft: "rgba(138,176,200,0.16)" },
-            "forest-moss": { sky: "#0C130C", deep: "#070C07", card: "#141E13", border: "rgba(138,173,132,0.22)", glow: "#8AAD84", glowSoft: "rgba(138,173,132,0.15)" },
-            "sunset-coral": { sky: "#170F0B", deep: "#0F0806", card: "#231712", border: "rgba(232,168,138,0.24)", glow: "#E8A88A", glowSoft: "rgba(232,168,138,0.16)" },
-            "ocean-teal": { sky: "#0A1513", deep: "#060D0C", card: "#12211E", border: "rgba(107,176,160,0.24)", glow: "#6BB0A0", glowSoft: "rgba(107,176,160,0.16)" },
-            "berry-wine": { sky: "#150D12", deep: "#0D070A", card: "#20131B", border: "rgba(184,122,160,0.24)", glow: "#B87AA0", glowSoft: "rgba(184,122,160,0.16)" },
-            "desert-sand": { sky: "#14100C", deep: "#0C0806", card: "#1F1812", border: "rgba(201,184,160,0.22)", glow: "#C9B8A0", glowSoft: "rgba(201,184,160,0.15)" },
-            "lavender-dream": { sky: "#110D22", deep: "#0A0715", card: "#1C1535", border: "rgba(184,160,214,0.26)", glow: "#B8A0D6", glowSoft: "rgba(184,160,214,0.18)" },
-            "charcoal-mint": { sky: "#0B1311", deep: "#060C0B", card: "#13201D", border: "rgba(138,173,154,0.22)", glow: "#8AAD9A", glowSoft: "rgba(138,173,154,0.15)" },
-            "sunset-amber": { sky: "#151007", deep: "#0D0904", card: "#201809", border: "rgba(232,184,107,0.24)", glow: "#E8B86B", glowSoft: "rgba(232,184,107,0.16)" },
-            "nordic-slate": { sky: "#0D1216", deep: "#070A0D", card: "#151D23", border: "rgba(168,180,194,0.24)", glow: "#A8B4C2", glowSoft: "rgba(168,180,194,0.16)" }
+            "blush-sage": {
+              sky: "#0D1412",
+              deep: "#070C0B",
+              card: "#15201C",
+              border: "rgba(143,169,139,0.22)",
+              glow: "#8FA98B",
+              glowSoft: "rgba(143,169,139,0.16)",
+            },
+            "peach-moss": {
+              sky: "#121410",
+              deep: "#0A0C08",
+              card: "#1A1E16",
+              border: "rgba(224,160,112,0.22)",
+              glow: "#E0A070",
+              glowSoft: "rgba(224,160,112,0.15)",
+            },
+            "sky-stone": {
+              sky: "#0C1218",
+              deep: "#070B0F",
+              card: "#141D25",
+              border: "rgba(138,154,179,0.24)",
+              glow: "#8A9AB3",
+              glowSoft: "rgba(138,154,179,0.16)",
+            },
+            "lavender-clay": {
+              sky: "#151114",
+              deep: "#0D090B",
+              card: "#201A1E",
+              border: "rgba(194,160,184,0.22)",
+              glow: "#C2A0B8",
+              glowSoft: "rgba(194,160,184,0.15)",
+            },
+            "deep-violet": {
+              sky: "#100C22",
+              deep: "#0A0716",
+              card: "#1A1533",
+              border: "rgba(155,122,196,0.26)",
+              glow: "#9B7AC4",
+              glowSoft: "rgba(155,122,196,0.18)",
+            },
+            "plum-noir": {
+              sky: "#170E14",
+              deep: "#0F080D",
+              card: "#23141C",
+              border: "rgba(201,154,184,0.24)",
+              glow: "#C99AB8",
+              glowSoft: "rgba(201,154,184,0.16)",
+            },
+            "midnight-indigo": {
+              sky: "#0D1224",
+              deep: "#080B17",
+              card: "#161C36",
+              border: "rgba(107,122,184,0.26)",
+              glow: "#6B7AB8",
+              glowSoft: "rgba(107,122,184,0.18)",
+            },
+            "obsidian-violet": {
+              sky: "#110E1F",
+              deep: "#0A0813",
+              card: "#1B1630",
+              border: "rgba(176,152,208,0.26)",
+              glow: "#B098D0",
+              glowSoft: "rgba(176,152,208,0.17)",
+            },
+            "arctic-frost": {
+              sky: "#0A161E",
+              deep: "#060E13",
+              card: "#12222C",
+              border: "rgba(138,176,200,0.24)",
+              glow: "#8AB0C8",
+              glowSoft: "rgba(138,176,200,0.16)",
+            },
+            "forest-moss": {
+              sky: "#0C130C",
+              deep: "#070C07",
+              card: "#141E13",
+              border: "rgba(138,173,132,0.22)",
+              glow: "#8AAD84",
+              glowSoft: "rgba(138,173,132,0.15)",
+            },
+            "sunset-coral": {
+              sky: "#170F0B",
+              deep: "#0F0806",
+              card: "#231712",
+              border: "rgba(232,168,138,0.24)",
+              glow: "#E8A88A",
+              glowSoft: "rgba(232,168,138,0.16)",
+            },
+            "ocean-teal": {
+              sky: "#0A1513",
+              deep: "#060D0C",
+              card: "#12211E",
+              border: "rgba(107,176,160,0.24)",
+              glow: "#6BB0A0",
+              glowSoft: "rgba(107,176,160,0.16)",
+            },
+            "berry-wine": {
+              sky: "#150D12",
+              deep: "#0D070A",
+              card: "#20131B",
+              border: "rgba(184,122,160,0.24)",
+              glow: "#B87AA0",
+              glowSoft: "rgba(184,122,160,0.16)",
+            },
+            "desert-sand": {
+              sky: "#14100C",
+              deep: "#0C0806",
+              card: "#1F1812",
+              border: "rgba(201,184,160,0.22)",
+              glow: "#C9B8A0",
+              glowSoft: "rgba(201,184,160,0.15)",
+            },
+            "lavender-dream": {
+              sky: "#110D22",
+              deep: "#0A0715",
+              card: "#1C1535",
+              border: "rgba(184,160,214,0.26)",
+              glow: "#B8A0D6",
+              glowSoft: "rgba(184,160,214,0.18)",
+            },
+            "charcoal-mint": {
+              sky: "#0B1311",
+              deep: "#060C0B",
+              card: "#13201D",
+              border: "rgba(138,173,154,0.22)",
+              glow: "#8AAD9A",
+              glowSoft: "rgba(138,173,154,0.15)",
+            },
+            "sunset-amber": {
+              sky: "#151007",
+              deep: "#0D0904",
+              card: "#201809",
+              border: "rgba(232,184,107,0.24)",
+              glow: "#E8B86B",
+              glowSoft: "rgba(232,184,107,0.16)",
+            },
+            "nordic-slate": {
+              sky: "#0D1216",
+              deep: "#070A0D",
+              card: "#151D23",
+              border: "rgba(168,180,194,0.24)",
+              glow: "#A8B4C2",
+              glowSoft: "rgba(168,180,194,0.16)",
+            },
           };
           var PAL_BG = {
-            "blush-sage": "#FFF7F8", "peach-moss": "#FFFBF7", "sky-stone": "#F7F9FB",
-            "lavender-clay": "#F8F7FB", "deep-violet": "#F2EFF6", "plum-noir": "#FDF2F6",
-            "midnight-indigo": "#EFF2F9", "obsidian-violet": "#F1EFF6", "arctic-frost": "#F0F7FA",
-            "forest-moss": "#F2F6F0", "sunset-coral": "#FFF5F0", "ocean-teal": "#F0F9F8",
-            "berry-wine": "#FDF2F5", "desert-sand": "#FDF8F0", "lavender-dream": "#F5F0FA",
-            "charcoal-mint": "#F0F5F3", "sunset-amber": "#FFFBF0", "nordic-slate": "#F2F4F6"
+            "blush-sage": "#FFF7F8",
+            "peach-moss": "#FFFBF7",
+            "sky-stone": "#F7F9FB",
+            "lavender-clay": "#F8F7FB",
+            "deep-violet": "#F2EFF6",
+            "plum-noir": "#FDF2F6",
+            "midnight-indigo": "#EFF2F9",
+            "obsidian-violet": "#F1EFF6",
+            "arctic-frost": "#F0F7FA",
+            "forest-moss": "#F2F6F0",
+            "sunset-coral": "#FFF5F0",
+            "ocean-teal": "#F0F9F8",
+            "berry-wine": "#FDF2F5",
+            "desert-sand": "#FDF8F0",
+            "lavender-dream": "#F5F0FA",
+            "charcoal-mint": "#F0F5F3",
+            "sunset-amber": "#FFFBF0",
+            "nordic-slate": "#F2F4F6",
           };
           // Petal favicon colors — primary / sage-400 / border per palette.
           var FAV_PETAL = {
-            "blush-sage": "#6B8470", "peach-moss": "#5A755A", "sky-stone": "#4A5A68",
-            "lavender-clay": "#6B5552", "deep-violet": "#7A5AC4", "plum-noir": "#A86B8B",
-            "midnight-indigo": "#4A5A98", "obsidian-violet": "#8B6FC4", "arctic-frost": "#4A7A96",
-            "forest-moss": "#5A7A52", "sunset-coral": "#C47A5A", "ocean-teal": "#3A8A7A",
-            "berry-wine": "#8B4A6B", "desert-sand": "#8B735A", "lavender-dream": "#7A5AC4",
-            "charcoal-mint": "#4A7A6B", "sunset-amber": "#B87A3A", "nordic-slate": "#5A6B7A"
+            "blush-sage": "#6B8470",
+            "peach-moss": "#5A755A",
+            "sky-stone": "#4A5A68",
+            "lavender-clay": "#6B5552",
+            "deep-violet": "#7A5AC4",
+            "plum-noir": "#A86B8B",
+            "midnight-indigo": "#4A5A98",
+            "obsidian-violet": "#8B6FC4",
+            "arctic-frost": "#4A7A96",
+            "forest-moss": "#5A7A52",
+            "sunset-coral": "#C47A5A",
+            "ocean-teal": "#3A8A7A",
+            "berry-wine": "#8B4A6B",
+            "desert-sand": "#8B735A",
+            "lavender-dream": "#7A5AC4",
+            "charcoal-mint": "#4A7A6B",
+            "sunset-amber": "#B87A3A",
+            "nordic-slate": "#5A6B7A",
           };
           var FAV_LIGHT = {
-            "blush-sage": "#9CAF88", "peach-moss": "#8FA98B", "sky-stone": "#8A9AA8",
-            "lavender-clay": "#A88F8F", "deep-violet": "#9B7AC4", "plum-noir": "#B87AA0",
-            "midnight-indigo": "#A8B8CC", "obsidian-violet": "#B098D0", "arctic-frost": "#6B9AB8",
-            "forest-moss": "#7A9A72", "sunset-coral": "#D48A6B", "ocean-teal": "#6BB0A0",
-            "berry-wine": "#A87AA0", "desert-sand": "#A89078", "lavender-dream": "#9B7AC4",
-            "charcoal-mint": "#6B9A84", "sunset-amber": "#D4A05A", "nordic-slate": "#8A9AB3"
+            "blush-sage": "#9CAF88",
+            "peach-moss": "#8FA98B",
+            "sky-stone": "#8A9AA8",
+            "lavender-clay": "#A88F8F",
+            "deep-violet": "#9B7AC4",
+            "plum-noir": "#B87AA0",
+            "midnight-indigo": "#A8B8CC",
+            "obsidian-violet": "#B098D0",
+            "arctic-frost": "#6B9AB8",
+            "forest-moss": "#7A9A72",
+            "sunset-coral": "#D48A6B",
+            "ocean-teal": "#6BB0A0",
+            "berry-wine": "#A87AA0",
+            "desert-sand": "#A89078",
+            "lavender-dream": "#9B7AC4",
+            "charcoal-mint": "#6B9A84",
+            "sunset-amber": "#D4A05A",
+            "nordic-slate": "#8A9AB3",
           };
           var FAV_RING = {
-            "blush-sage": "#F2D5D9", "peach-moss": "#FFD8B8", "sky-stone": "#C8D6E5",
-            "lavender-clay": "#D9C2D6", "deep-violet": "#D5C2E6", "plum-noir": "#E2B8D0",
-            "midnight-indigo": "#C8D6E5", "obsidian-violet": "#C9B5E0", "arctic-frost": "#C8DDE6",
-            "forest-moss": "#C8D9C2", "sunset-coral": "#FFC9A8", "ocean-teal": "#C2DDD8",
-            "berry-wine": "#E2B8D0", "desert-sand": "#E2D5C2", "lavender-dream": "#D5C2E6",
-            "charcoal-mint": "#C2D9CC", "sunset-amber": "#FFD9A0", "nordic-slate": "#C8D0D8"
+            "blush-sage": "#F2D5D9",
+            "peach-moss": "#FFD8B8",
+            "sky-stone": "#C8D6E5",
+            "lavender-clay": "#D9C2D6",
+            "deep-violet": "#D5C2E6",
+            "plum-noir": "#E2B8D0",
+            "midnight-indigo": "#C8D6E5",
+            "obsidian-violet": "#C9B5E0",
+            "arctic-frost": "#C8DDE6",
+            "forest-moss": "#C8D9C2",
+            "sunset-coral": "#FFC9A8",
+            "ocean-teal": "#C2DDD8",
+            "berry-wine": "#E2B8D0",
+            "desert-sand": "#E2D5C2",
+            "lavender-dream": "#D5C2E6",
+            "charcoal-mint": "#C2D9CC",
+            "sunset-amber": "#FFD9A0",
+            "nordic-slate": "#C8D0D8",
           };
           // Flower center disc — blush-300 per palette.
           var FAV_CENTER = {
-            "blush-sage": "#F2D5D9", "peach-moss": "#FFD8B8", "sky-stone": "#C8D6E5",
-            "lavender-clay": "#D9C2D6", "deep-violet": "#D5C2E6", "plum-noir": "#E2B8D0",
-            "midnight-indigo": "#C8D6E5", "obsidian-violet": "#C9B5E0", "arctic-frost": "#C8DDE6",
-            "forest-moss": "#C8D9C2", "sunset-coral": "#FFC9A8", "ocean-teal": "#C2DDD8",
-            "berry-wine": "#E2B8D0", "desert-sand": "#E2D5C2", "lavender-dream": "#D5C2E6",
-            "charcoal-mint": "#C2D9CC", "sunset-amber": "#FFD9A0", "nordic-slate": "#C8D0D8"
+            "blush-sage": "#F2D5D9",
+            "peach-moss": "#FFD8B8",
+            "sky-stone": "#C8D6E5",
+            "lavender-clay": "#D9C2D6",
+            "deep-violet": "#D5C2E6",
+            "plum-noir": "#E2B8D0",
+            "midnight-indigo": "#C8D6E5",
+            "obsidian-violet": "#C9B5E0",
+            "arctic-frost": "#C8DDE6",
+            "forest-moss": "#C8D9C2",
+            "sunset-coral": "#FFC9A8",
+            "ocean-teal": "#C2DDD8",
+            "berry-wine": "#E2B8D0",
+            "desert-sand": "#E2D5C2",
+            "lavender-dream": "#D5C2E6",
+            "charcoal-mint": "#C2D9CC",
+            "sunset-amber": "#FFD9A0",
+            "nordic-slate": "#C8D0D8",
           };
           function mixHex(a, b, t) {
             var k = Math.min(1, Math.max(0, t));
@@ -82,28 +268,37 @@
             for (var i = 1; i < 6; i += 2) {
               var va = parseInt(a.slice(i, i + 2), 16);
               var vb = parseInt(b.slice(i, i + 2), 16);
-              out += Math.round(va + (vb - va) * k).toString(16).padStart(2, "0");
+              out += Math.round(va + (vb - va) * k)
+                .toString(16)
+                .padStart(2, "0");
             }
             return out;
           }
           var palette = null;
-          try { palette = localStorage.getItem("petals-palette"); } catch (e) {}
+          try {
+            palette = localStorage.getItem("petals-palette");
+          } catch (e) {}
           if (!palette || !SKIES[palette]) palette = "blush-sage";
           var stargaze = false;
-          try { stargaze = localStorage.getItem("petals-stargaze") === "1"; } catch (e) {}
+          try {
+            stargaze = localStorage.getItem("petals-stargaze") === "1";
+          } catch (e) {}
           var html = document.documentElement;
           // Freeze transitions/animations for the very first paint only, so the
           // 350ms theme-swap ease + 600ms theme-layer-in never animate light→dark.
           var blocker = document.createElement("style");
           blocker.id = "theme-init-block";
-          blocker.textContent = "*,*::before,*::after{transition:none!important;animation:none!important}";
+          blocker.textContent =
+            "*,*::before,*::after{transition:none!important;animation:none!important}";
           document.head.appendChild(blocker);
           var remove = function () {
             var el = document.getElementById("theme-init-block");
             if (el && el.parentNode) el.parentNode.removeChild(el);
           };
           if (window.requestAnimationFrame) {
-            requestAnimationFrame(function () { requestAnimationFrame(remove); });
+            requestAnimationFrame(function () {
+              requestAnimationFrame(remove);
+            });
           } else {
             window.addEventListener("load", remove);
           }
@@ -114,12 +309,15 @@
             try {
               var raw = localStorage.getItem("petals-stargaze-depth");
               var n = raw == null ? NaN : Number(raw);
-              if (isFinite(n)) depth = Math.min(100, Math.max(0, Math.round(n)));
+              if (isFinite(n))
+                depth = Math.min(100, Math.max(0, Math.round(n)));
             } catch (e) {}
             // Mirror getStargazeColors() so the pre-paint sky matches depth exactly.
             var duskSky = mixHex(base.glow, base.sky, 0.74);
             var ABYSS = "#050507";
-            var sky = base.sky, deep = base.deep, card = base.card;
+            var sky = base.sky,
+              deep = base.deep,
+              card = base.card;
             if (depth <= 70) {
               var k1 = (70 - depth) / 70;
               sky = mixHex(base.sky, duskSky, k1);
@@ -140,7 +338,10 @@
             html.style.setProperty("--stargaze-border", base.border);
             html.style.setProperty("--stargaze-glow", base.glow);
             html.style.setProperty("--stargaze-glow-soft", base.glowSoft);
-            html.style.setProperty("--stargaze-star-dim", String(0.45 + 0.55 * (depth / 100)));
+            html.style.setProperty(
+              "--stargaze-star-dim",
+              String(0.45 + 0.55 * (depth / 100)),
+            );
             html.style.setProperty("--background", sky);
             html.style.setProperty("--foreground", "#F3EFE7");
             html.style.setProperty("--card", card);
@@ -157,7 +358,7 @@
             var favBg, favPetal, favLight, favCenter, favRing, favTheme;
             if (stargaze) {
               var sBase = SKIES[palette] || SKIES["blush-sage"];
-              favBg = (typeof sky !== "undefined" && sky) ? sky : sBase.sky;
+              favBg = typeof sky !== "undefined" && sky ? sky : sBase.sky;
               favPetal = sBase.glow;
               favLight = mixHex(sBase.glow, "#FFFFFF", 0.35);
               favCenter = mixHex(sBase.glow, "#FFFFFF", 0.65);
@@ -174,11 +375,19 @@
             var svg =
               '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
               '<defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1">' +
-              '<stop offset="0" stop-color="' + favLight + '"/>' +
-              '<stop offset="1" stop-color="' + favPetal + '"/>' +
+              '<stop offset="0" stop-color="' +
+              favLight +
+              '"/>' +
+              '<stop offset="1" stop-color="' +
+              favPetal +
+              '"/>' +
               "</linearGradient></defs>" +
-              '<rect x="2" y="2" width="60" height="60" rx="14" fill="' + favBg + '"/>' +
-              '<rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="none" stroke="' + favRing + '" stroke-width="1"/>' +
+              '<rect x="2" y="2" width="60" height="60" rx="14" fill="' +
+              favBg +
+              '"/>' +
+              '<rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="none" stroke="' +
+              favRing +
+              '" stroke-width="1"/>' +
               '<g fill="url(#p)">' +
               '<ellipse cx="32" cy="18.5" rx="7.5" ry="11"/>' +
               '<ellipse cx="32" cy="18.5" rx="7.5" ry="11" transform="rotate(60 32 32)"/>' +
@@ -187,11 +396,16 @@
               '<ellipse cx="32" cy="18.5" rx="7.5" ry="11" transform="rotate(240 32 32)"/>' +
               '<ellipse cx="32" cy="18.5" rx="7.5" ry="11" transform="rotate(300 32 32)"/>' +
               "</g>" +
-              '<circle cx="32" cy="32" r="8.5" fill="' + favCenter + '" stroke="' + favPetal + '" stroke-width="1.5"/>' +
+              '<circle cx="32" cy="32" r="8.5" fill="' +
+              favCenter +
+              '" stroke="' +
+              favPetal +
+              '" stroke-width="1.5"/>' +
               '<circle cx="29.5" cy="29.5" r="2" fill="#FFFFFF" opacity="0.55"/>' +
               "</svg>";
             var link = document.querySelector('link[rel="icon"]');
-            if (link) link.href = "data:image/svg+xml," + encodeURIComponent(svg);
+            if (link)
+              link.href = "data:image/svg+xml," + encodeURIComponent(svg);
             var meta = document.querySelector('meta[name="theme-color"]');
             if (meta) meta.content = favTheme;
           } catch (e2) {}

@@ -34,10 +34,7 @@ export function parseHashToNav(
   return validLabels.find((l) => navSlug(l) === slug) ?? null;
 }
 
-export function getStoredNav(
-  fallback: string,
-  validLabels: string[],
-): string {
+export function getStoredNav(fallback: string, validLabels: string[]): string {
   try {
     const saved = localStorage.getItem(NAV_STORAGE_KEY);
     if (saved && validLabels.includes(saved)) return saved;

@@ -50,8 +50,7 @@ export function getFaviconColors(
   const vars = palette?.vars ?? {};
   const preview = (
     palette as unknown as
-      | { preview?: { bg?: string; sage?: string } }
-      | undefined
+      { preview?: { bg?: string; sage?: string } } | undefined
   )?.preview;
 
   const bg = vars["--background"] ?? preview?.bg ?? "#FFF7F8";

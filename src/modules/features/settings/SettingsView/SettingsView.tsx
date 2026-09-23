@@ -1,9 +1,4 @@
-import {
-  Check,
-  MoonStars,
-  PaintRoller,
-  Sun,
-} from "@phosphor-icons/react";
+import { Check, MoonStars, PaintRoller, Sun } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { PALETTES } from "@/modules/core/constants/palettes";
 import {

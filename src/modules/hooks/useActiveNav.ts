@@ -99,7 +99,9 @@ export function useActiveNav(
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.title =
-        activeNav === "Dashboard" ? "Petals Learn" : `${activeNav} · Petals Learn`;
+        activeNav === "Dashboard"
+          ? "Petals Learn"
+          : `${activeNav} · Petals Learn`;
     }
   }, [activeNav]);
 
