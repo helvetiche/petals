@@ -3,6 +3,7 @@
 Refactored from a 1,756-line monolithic `App.tsx` into a **strictly layered, domain-isolated** system.
 
 ## Why this helps reliability & maintainability
+
 - **Single responsibility per file** — each module < 250 lines, one reason to change
 - **Zero circular deps** — `core → hooks → ui → layout → features → App`, App never imports internals
 - **Error isolation** — `ErrorBoundary` per feature prevents cascade failures
@@ -43,6 +44,7 @@ src/
 ```
 
 ## Key decisions for reliability
+
 - `usePalette` isolates `localStorage` + `document.documentElement.style` — try/catch so private-mode never crashes
 - `StreakSection` receives `streakData` as prop, not generating inside — deterministic, testable
 - `CoursesGrid`/`CoursesView` use `useMemo` for filter/sort to avoid recompute on unrelated state
@@ -50,12 +52,14 @@ src/
 - `vite.config.ts:16` alias `@` + `tsconfig.app.json` paths ensure refactor-safe imports
 
 ## Adding a feature (example: Assessments)
+
 1. Create `src/modules/features/assessments/AssessmentsView/{AssessmentsView.tsx,index.ts}`
 2. Export via `src/modules/features/assessments/index.ts`
 3. Import in `App.tsx` and add branch in the `activeNav` switch — no other files touched
 4. Reuse `core/types`, `hooks`, `ui/primitives` — no duplication
 
 ## Verification
+
 ```bash
 npm run build   # tsc -b + vite build — must be green
 npm run lint    # oxlint — zero warnings
@@ -63,6 +67,7 @@ npm run dev     # visual parity check vs original
 ```
 
 ## Before → After
+
 - **Before:** 1 file, 1756 lines, mixed concerns, untestable, risky edits
 - **After:** ~45 modules, avg 60 lines, typed boundaries, isolated errors, `App.tsx` 48 lines (97% smaller)
 - Build: `✓ 5007 modules transformed`, `dist/assets/index-*.js 421 kB`

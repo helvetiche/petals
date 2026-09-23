@@ -21,10 +21,10 @@ import { applyPaletteVars } from "@/modules/core/utils/palette";
  */
 export function useStargaze(paletteId: string) {
   const [stargaze, setStargaze] = useState<boolean>(() =>
-    typeof window === "undefined" ? false : readStoredStargaze()
+    typeof window === "undefined" ? false : readStoredStargaze(),
   );
   const [depth, setDepthState] = useState<number>(() =>
-    typeof window === "undefined" ? STARGAZE_DEFAULT_DEPTH : readStoredDepth()
+    typeof window === "undefined" ? STARGAZE_DEFAULT_DEPTH : readStoredDepth(),
   );
 
   const toggle = useCallback(() => setStargaze((v) => !v), []);
@@ -36,7 +36,10 @@ export function useStargaze(paletteId: string) {
     if (typeof document === "undefined") return;
     const palette = getPaletteById(paletteId);
     document.documentElement.classList.toggle("stargaze", stargaze);
-    document.documentElement.style.setProperty("color-scheme", stargaze ? "dark" : "light");
+    document.documentElement.style.setProperty(
+      "color-scheme",
+      stargaze ? "dark" : "light",
+    );
     if (stargaze) {
       // Light tokens first (reset), then night overrides win.
       if (palette) applyPaletteVars(palette);

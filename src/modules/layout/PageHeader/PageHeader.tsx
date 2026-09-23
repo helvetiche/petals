@@ -27,7 +27,7 @@ export function PageHeader({ activeNav, isDark = false }: Props) {
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         className={cn(
           "relative inline-block font-serif text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[38px] lg:text-[44px]",
-          isDark ? "text-white" : "text-ink-900"
+          isDark ? "text-white" : "text-ink-900",
         )}
       >
         {title}

@@ -26,7 +26,12 @@ export function Butterfly({ reduce, size = 36, className }: Props) {
     >
       <m.div
         animate={reduce ? undefined : { y: [0, -5, 0] }}
-        transition={{ duration: 3.6, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+        transition={{
+          duration: 3.6,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: 0.5,
+        }}
       >
         <ButterflyGlyph size={size} weight="regular" />
       </m.div>

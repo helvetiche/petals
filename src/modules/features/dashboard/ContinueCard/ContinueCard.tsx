@@ -27,7 +27,10 @@ export function ContinueCard({ reduce }: Props) {
             <h2 className="text-[19px] font-medium leading-[1.3] tracking-[-0.01em] lg:text-[21px]">
               Cell Structure & Function: The Endomembrane System
             </h2>
-            <p className="mt-1 text-sm leading-[1.6] text-ink-500">ER, Golgi and vesicles as one shipping network — with your bookmarked diagrams.</p>
+            <p className="mt-1 text-sm leading-[1.6] text-ink-500">
+              ER, Golgi and vesicles as one shipping network — with your
+              bookmarked diagrams.
+            </p>
           </header>
           <div className="mt-auto pt-4">
             <div
@@ -39,7 +42,10 @@ export function ContinueCard({ reduce }: Props) {
               aria-label="Lesson progress 68%"
             >
               <div className="relative flex h-[22px] flex-1 items-center overflow-hidden rounded-full bg-blush-100 p-1 ring-1 ring-black/[0.04]">
-                <div className="relative h-full overflow-hidden rounded-full bg-sage-700" style={{ width: "68%" }}>
+                <div
+                  className="relative h-full overflow-hidden rounded-full bg-sage-700"
+                  style={{ width: "68%" }}
+                >
                   <div className="absolute inset-0 bg-gradient-to-r from-sage-700 via-sage-600 to-sage-700" />
                   <div
                     className="absolute inset-0 opacity-[0.12]"
@@ -56,7 +62,9 @@ export function ContinueCard({ reduce }: Props) {
                   <Star size={10} weight="fill" className="text-sage-700" />
                 </div>
               </div>
-              <span className="min-w-[40px] text-right font-mono text-sm font-medium tracking-tight">68%</span>
+              <span className="min-w-[40px] text-right font-mono text-sm font-medium tracking-tight">
+                68%
+              </span>
             </div>
             <footer className="mt-3 flex items-center gap-3">
               <button className="inline-flex h-8 items-center gap-1.5 rounded-xl bg-sage-700 px-3.5 text-[13px] font-medium text-white hover:bg-sage-800 active:scale-[0.98]">
@@ -82,7 +90,9 @@ export function ContinueCard({ reduce }: Props) {
             </div>
             <div className="flex-1">
               <p className="text-xs font-medium leading-none">Your bookmark</p>
-              <p className="mt-1 text-xs leading-none text-ink-500">“Golgi = post office” — p. 4</p>
+              <p className="mt-1 text-xs leading-none text-ink-500">
+                “Golgi = post office” — p. 4
+              </p>
             </div>
           </figcaption>
         </figure>

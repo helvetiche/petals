@@ -191,7 +191,11 @@ export function mixHex(a: string, b: string, t: number): string {
   return (
     "#" +
     pa
-      .map((v, i) => Math.round(v + (pb[i] - v) * k).toString(16).padStart(2, "0"))
+      .map((v, i) =>
+        Math.round(v + (pb[i] - v) * k)
+          .toString(16)
+          .padStart(2, "0"),
+      )
       .join("")
   );
 }
@@ -202,7 +206,7 @@ export function mixHex(a: string, b: string, t: number): string {
  */
 export function getStargazeColors(
   paletteId: string,
-  depth: number = STARGAZE_DEFAULT_DEPTH
+  depth: number = STARGAZE_DEFAULT_DEPTH,
 ): StargazeColors {
   const base = getStargazeSky(paletteId);
   const d = Math.min(100, Math.max(0, depth));
@@ -272,7 +276,10 @@ const INK_NIGHT: Record<string, string> = {
  * MUST run after applyPaletteVars so night values win (inline vs inline
  * = last write wins). Toggling off = re-run applyPaletteVars alone.
  */
-export function applyStargazeVars(paletteId: string, depth: number = STARGAZE_DEFAULT_DEPTH): void {
+export function applyStargazeVars(
+  paletteId: string,
+  depth: number = STARGAZE_DEFAULT_DEPTH,
+): void {
   if (typeof document === "undefined") return;
   const sky = getStargazeColors(paletteId, depth);
   const root = document.documentElement.style;
@@ -299,16 +306,34 @@ export function applyStargazeVars(paletteId: string, depth: number = STARGAZE_DE
   for (const [k, v] of Object.entries(INK_NIGHT)) root.setProperty(k, v);
 
   // Canvas tints → glow-washed dark chips (so bg-blush-*/bg-sage-* stay on-theme)
-  root.setProperty("--color-blush-50", `color-mix(in srgb, ${sky.glow} 13%, ${sky.card})`);
-  root.setProperty("--color-blush-100", `color-mix(in srgb, ${sky.glow} 18%, ${sky.card})`);
+  root.setProperty(
+    "--color-blush-50",
+    `color-mix(in srgb, ${sky.glow} 13%, ${sky.card})`,
+  );
+  root.setProperty(
+    "--color-blush-100",
+    `color-mix(in srgb, ${sky.glow} 18%, ${sky.card})`,
+  );
   root.setProperty("--color-blush-200", sky.border);
-  root.setProperty("--color-blush-300", `color-mix(in srgb, ${sky.glow} 48%, ${sky.card})`);
+  root.setProperty(
+    "--color-blush-300",
+    `color-mix(in srgb, ${sky.glow} 48%, ${sky.card})`,
+  );
   root.setProperty("--color-blush-400", sky.glow);
   root.setProperty("--color-blush-500", sky.glow);
-  root.setProperty("--color-sage-50", `color-mix(in srgb, ${sky.glow} 12%, ${sky.card})`);
-  root.setProperty("--color-sage-100", `color-mix(in srgb, ${sky.glow} 17%, ${sky.card})`);
+  root.setProperty(
+    "--color-sage-50",
+    `color-mix(in srgb, ${sky.glow} 12%, ${sky.card})`,
+  );
+  root.setProperty(
+    "--color-sage-100",
+    `color-mix(in srgb, ${sky.glow} 17%, ${sky.card})`,
+  );
   root.setProperty("--color-sage-200", sky.border);
-  root.setProperty("--color-sage-300", `color-mix(in srgb, ${sky.glow} 52%, ${sky.card})`);
+  root.setProperty(
+    "--color-sage-300",
+    `color-mix(in srgb, ${sky.glow} 52%, ${sky.card})`,
+  );
   root.setProperty("--color-sage-400", sky.glow);
 }
 
@@ -350,7 +375,8 @@ export function clearStargazeVars(): void {
   for (const k of STARGAZE_OWN_KEYS) style.removeProperty(k);
 }
 
-export function readStoredStargaze(): boolean {  try {
+export function readStoredStargaze(): boolean {
+  try {
     return localStorage.getItem(STARGAZE_STORAGE_KEY) === "1";
   } catch {
     return false;

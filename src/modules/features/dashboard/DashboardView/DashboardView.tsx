@@ -15,13 +15,22 @@ type Props = {
 
 export function DashboardView({ isDark, reduce }: Props) {
   const [filterOpen, setFilterOpen] = useState(false);
-  const { query, setQuery, filtered, activeFilter } = useDashboardCourseFilter();
-  const { selectedYear, setSelectedYear, yearOpen, setYearOpen, streakData } = useStreakData();
+  const { query, setQuery, filtered, activeFilter } =
+    useDashboardCourseFilter();
+  const { selectedYear, setSelectedYear, yearOpen, setYearOpen, streakData } =
+    useStreakData();
 
   return (
     <>
       <div className="mb-8">
-        <SearchBar query={query} setQuery={setQuery} filterOpen={filterOpen} setFilterOpen={setFilterOpen} filtered={filtered} activeFilter={activeFilter} />
+        <SearchBar
+          query={query}
+          setQuery={setQuery}
+          filterOpen={filterOpen}
+          setFilterOpen={setFilterOpen}
+          filtered={filtered}
+          activeFilter={activeFilter}
+        />
       </div>
       <div className="grid grid-cols-12 gap-4 lg:gap-6">
         <ContinueCard reduce={reduce} />
@@ -38,9 +47,19 @@ export function DashboardView({ isDark, reduce }: Props) {
         <AnalyticsCard reduce={reduce} selectedYear={selectedYear} />
       </div>
       <div className="mt-6">
-        <CoursesGrid filtered={filtered} reduce={reduce} setQuery={setQuery} isDark={isDark} />
+        <CoursesGrid
+          filtered={filtered}
+          reduce={reduce}
+          setQuery={setQuery}
+          isDark={isDark}
+        />
       </div>
-      <p className={cn("mx-auto mt-10 max-w-[65ch] text-center text-xs leading-relaxed", isDark ? "text-white/40" : "text-ink-300")}>
+      <p
+        className={cn(
+          "mx-auto mt-10 max-w-[65ch] text-center text-xs leading-relaxed",
+          isDark ? "text-white/40" : "text-ink-300",
+        )}
+      >
         Petals Learn · Purely educational workspace
       </p>
     </>

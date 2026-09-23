@@ -17,10 +17,20 @@ export function CoursesGrid({ filtered, reduce, setQuery, isDark }: Props) {
     <div className="mt-10">
       <div className="flex items-baseline justify-between border-b border-blush-100 pb-3">
         <div>
-          <h3 className={cn("text-[17px] font-medium tracking-tight", isDark ? "text-white" : "text-ink-900")}>
+          <h3
+            className={cn(
+              "text-[17px] font-medium tracking-tight",
+              isDark ? "text-white" : "text-ink-900",
+            )}
+          >
             Your courses
           </h3>
-          <p className={cn("mt-1 text-xs", isDark ? "text-white/60" : "text-ink-500")}>
+          <p
+            className={cn(
+              "mt-1 text-xs",
+              isDark ? "text-white/60" : "text-ink-500",
+            )}
+          >
             {COURSES.length} active this semester
           </p>
         </div>
@@ -34,7 +44,9 @@ export function CoursesGrid({ filtered, reduce, setQuery, isDark }: Props) {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blush-50 text-ink-400">
             <MagnifyingGlass size={18} />
           </div>
-          <p className="mt-3 text-sm font-medium text-ink-900">No learning material found</p>
+          <p className="mt-3 text-sm font-medium text-ink-900">
+            No learning material found
+          </p>
           <p className="mt-1 max-w-[32ch] text-sm leading-relaxed text-ink-500">
             Try “Biology”, “Math” or “Literature” — or clear the search.
           </p>
@@ -53,7 +65,11 @@ export function CoursesGrid({ filtered, reduce, setQuery, isDark }: Props) {
               initial={reduce ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.4, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: 0.4,
+                delay: i * 0.04,
+                ease: [0.16, 1, 0.3, 1],
+              }}
               className="group flex flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white transition-colors transition-shadow hover:border-blush-300 hover:shadow-[0_8px_24px_rgba(90,112,96,0.08)]"
             >
               <div className="relative h-[148px] overflow-hidden bg-blush-50">
@@ -68,23 +84,35 @@ export function CoursesGrid({ filtered, reduce, setQuery, isDark }: Props) {
                 </span>
               </div>
               <div className="flex flex-1 flex-col p-4">
-                <p className="text-[11px] font-medium tracking-wide text-ink-400">{c.meta}</p>
+                <p className="text-[11px] font-medium tracking-wide text-ink-400">
+                  {c.meta}
+                </p>
                 <h4 className="mt-1 text-[15px] font-medium leading-tight tracking-tight text-ink-900">
                   {c.title}
                 </h4>
-                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-500">{c.description}</p>
+                <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-500">
+                  {c.description}
+                </p>
                 <div className="mt-3 flex items-center gap-3">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-blush-100">
-                    <div className="h-full rounded-full bg-sage-700" style={{ width: `${c.progress}%` }} />
+                    <div
+                      className="h-full rounded-full bg-sage-700"
+                      style={{ width: `${c.progress}%` }}
+                    />
                   </div>
-                  <span className="font-mono text-xs font-medium text-ink-600">{c.progress}%</span>
+                  <span className="font-mono text-xs font-medium text-ink-600">
+                    {c.progress}%
+                  </span>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-blush-100 pt-3">
                   <span className="text-xs text-ink-500">
                     {c.lessons} · {c.time}
                   </span>
                   <span className="text-xs font-medium text-sage-700">
-                    Continue <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                    Continue{" "}
+                    <span className="transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
                   </span>
                 </div>
               </div>

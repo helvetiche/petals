@@ -64,7 +64,8 @@ export const COURSES: Course[] = [
     img: "https://picsum.photos/seed/genetics-dna/600/400",
     icon: Dna,
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
-    description: "Mendel to modern sequencing — Punnett squares, pedigrees, and real case studies.",
+    description:
+      "Mendel to modern sequencing — Punnett squares, pedigrees, and real case studies.",
     instructor: "Dr. Wu",
     level: "Core",
     students: 112,
@@ -97,7 +98,8 @@ export const COURSES: Course[] = [
     img: "https://picsum.photos/seed/poetry-close/600/400",
     icon: BookOpen,
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
-    description: "Six poems, six lenses — imagery, meter, and voice with guided annotations.",
+    description:
+      "Six poems, six lenses — imagery, meter, and voice with guided annotations.",
     instructor: "Ms. Alvarez",
     level: "Seminar",
     students: 64,

@@ -38,7 +38,34 @@ function generateYear2025(): StreakCell[] {
 
 function generateYear2026(): StreakCell[] {
   const raw: number[] = [
-    1, 2, 0, 3, 2, 1, 0, 2, 3, 3, 2, 1, 0, 3, 3, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2,
+    1,
+    2,
+    0,
+    3,
+    2,
+    1,
+    0,
+    2,
+    3,
+    3,
+    2,
+    1,
+    0,
+    3,
+    3,
+    2,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    2,
     ...Array(343)
       .fill(0)
       .map((_, i) => {
@@ -59,5 +86,9 @@ export const STREAK_YEAR_DATA: Record<number, StreakCell[]> = {
   2026: generateYear2026(),
 };
 
-export const BEST_BY_YEAR: Record<number, number> = { 2024: 22, 2025: 16, 2026: 18 };
+export const BEST_BY_YEAR: Record<number, number> = {
+  2024: 22,
+  2025: 16,
+  2026: 18,
+};
 export const CURRENT_STREAK = 12;

@@ -12,7 +12,13 @@ type Props = {
   navItems: NavItem[];
 };
 
-export function MobileDrawer({ mobileOpen, setMobileOpen, activeNav, setActiveNav, navItems }: Props) {
+export function MobileDrawer({
+  mobileOpen,
+  setMobileOpen,
+  activeNav,
+  setActiveNav,
+  navItems,
+}: Props) {
   return (
     <AnimatePresence>
       {mobileOpen && (
@@ -24,7 +30,8 @@ export function MobileDrawer({ mobileOpen, setMobileOpen, activeNav, setActiveNa
             className="fixed inset-0 z-40 bg-ink-900/20 backdrop-blur-sm lg:hidden"
             onClick={() => setMobileOpen(false)}
             onKeyDown={(e) => {
-              if (e.key === "Escape" || e.key === "Enter" || e.key === " ") setMobileOpen(false);
+              if (e.key === "Escape" || e.key === "Enter" || e.key === " ")
+                setMobileOpen(false);
             }}
             role="button"
             tabIndex={0}
@@ -39,9 +46,15 @@ export function MobileDrawer({ mobileOpen, setMobileOpen, activeNav, setActiveNa
           >
             <div className="flex items-center justify-between px-6 py-6">
               <div className="flex items-center gap-3">
-                <span className="text-[15px] font-medium tracking-tight">petals</span>
+                <span className="text-[15px] font-medium tracking-tight">
+                  petals
+                </span>
               </div>
-              <button onClick={() => setMobileOpen(false)} aria-label="Close navigation menu" className="rounded-full p-2 hover:bg-blush-50">
+              <button
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="rounded-full p-2 hover:bg-blush-50"
+              >
                 <X size={18} />
               </button>
             </div>
@@ -55,10 +68,15 @@ export function MobileDrawer({ mobileOpen, setMobileOpen, activeNav, setActiveNa
                   }}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
-                    activeNav === n.label ? "bg-sage-700 text-white" : "text-ink-500 hover:bg-blush-50 hover:text-ink-900"
+                    activeNav === n.label
+                      ? "bg-sage-700 text-white"
+                      : "text-ink-500 hover:bg-blush-50 hover:text-ink-900",
                   )}
                 >
-                  <n.icon size={20} weight={activeNav === n.label ? "fill" : "regular"} />
+                  <n.icon
+                    size={20}
+                    weight={activeNav === n.label ? "fill" : "regular"}
+                  />
                   {n.label}
                 </button>
               ))}
@@ -69,16 +87,25 @@ export function MobileDrawer({ mobileOpen, setMobileOpen, activeNav, setActiveNa
                 }}
                 className={cn(
                   "mt-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-colors",
-                  activeNav === "Settings" ? "bg-sage-700 text-white" : "text-ink-500 hover:bg-blush-50 hover:text-ink-900"
+                  activeNav === "Settings"
+                    ? "bg-sage-700 text-white"
+                    : "text-ink-500 hover:bg-blush-50 hover:text-ink-900",
                 )}
               >
-                <GearSix size={20} weight={activeNav === "Settings" ? "fill" : "regular"} />
+                <GearSix
+                  size={20}
+                  weight={activeNav === "Settings" ? "fill" : "regular"}
+                />
                 Settings
               </button>
             </nav>
             <div className="border-t border-blush-100 p-4">
               <div className="flex items-center gap-3 rounded-2xl bg-blush-50 p-3">
-                <img src="https://picsum.photos/seed/amara/80/80" alt="Amara" className="h-9 w-9 rounded-full object-cover" />
+                <img
+                  src="https://picsum.photos/seed/amara/80/80"
+                  alt="Amara"
+                  className="h-9 w-9 rounded-full object-cover"
+                />
                 <div className="flex-1">
                   <p className="text-sm font-medium leading-none">Amara Sato</p>
                 </div>

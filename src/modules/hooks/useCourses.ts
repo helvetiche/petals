@@ -13,8 +13,13 @@ export function useCourseFilter(initialQuery = "", initialCategory = "All") {
 
   const q = query.toLowerCase();
   const filtered = COURSES.filter((c: Course) => {
-    const matchesSearch = [c.title, c.meta, c.description].join(" ").toLowerCase().includes(q);
-    const matchesCat = category === "All" || c.meta.toLowerCase().includes(category.toLowerCase());
+    const matchesSearch = [c.title, c.meta, c.description]
+      .join(" ")
+      .toLowerCase()
+      .includes(q);
+    const matchesCat =
+      category === "All" ||
+      c.meta.toLowerCase().includes(category.toLowerCase());
     return matchesSearch && matchesCat;
   });
 
@@ -43,12 +48,14 @@ export function useDashboardCourseFilter() {
 
   const q = query.toLowerCase();
   const filtered = COURSES.filter((c) =>
-    [c.title, c.meta, c.description, c.tag].join(" ").toLowerCase().includes(q)
+    [c.title, c.meta, c.description, c.tag].join(" ").toLowerCase().includes(q),
   );
 
   const activeFilter = (() => {
     if (query === "") return "All";
-    const found = ["Biology", "Mathematics", "Literature"].find((f) => query.toLowerCase() === f.toLowerCase());
+    const found = ["Biology", "Mathematics", "Literature"].find(
+      (f) => query.toLowerCase() === f.toLowerCase(),
+    );
     return found ?? "Custom";
   })();
 

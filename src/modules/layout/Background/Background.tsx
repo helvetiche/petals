@@ -52,7 +52,8 @@ function StargazeSky() {
       <div
         className="absolute inset-0"
         style={{
-          background: "linear-gradient(180deg, var(--stargaze-sky) 0%, var(--stargaze-deep) 62%, var(--stargaze-sky) 100%)",
+          background:
+            "linear-gradient(180deg, var(--stargaze-sky) 0%, var(--stargaze-deep) 62%, var(--stargaze-sky) 100%)",
         }}
       />
       {/* Nebula washes in the palette's glow */}
@@ -62,7 +63,10 @@ function StargazeSky() {
       />
       <div
         className="stargaze-nebula absolute right-[-12%] top-[30%] h-[620px] w-[640px] rounded-full blur-[110px]"
-        style={{ background: "var(--stargaze-glow-soft)", animationDelay: "-13s" }}
+        style={{
+          background: "var(--stargaze-glow-soft)",
+          animationDelay: "-13s",
+        }}
       />
       <div
         className="absolute inset-x-0 bottom-0 h-[36vh]"
@@ -100,7 +104,8 @@ function StargazeSky() {
             ["--star-base" as string]: 0.95,
             ["--twinkle-dur" as string]: s.dur,
             ["--twinkle-delay" as string]: s.delay,
-            background: "radial-gradient(circle, #FFFFFF 0%, var(--stargaze-glow) 55%, transparent 75%)",
+            background:
+              "radial-gradient(circle, #FFFFFF 0%, var(--stargaze-glow) 55%, transparent 75%)",
             boxShadow: "0 0 12px 1px var(--stargaze-glow-soft)",
           }}
         />

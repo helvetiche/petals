@@ -1,6 +1,14 @@
 import { useEffect, useState } from "react";
-import { PALETTES, DEFAULT_PALETTE_ID, getPaletteById } from "@/modules/core/constants/palettes";
-import { applyPaletteVars, persistPaletteId, getStoredPaletteId } from "@/modules/core/utils/palette";
+import {
+  PALETTES,
+  DEFAULT_PALETTE_ID,
+  getPaletteById,
+} from "@/modules/core/constants/palettes";
+import {
+  applyPaletteVars,
+  persistPaletteId,
+  getStoredPaletteId,
+} from "@/modules/core/utils/palette";
 import type { Palette } from "@/modules/core/types";
 
 const VALID_IDS = PALETTES.map((p) => p.id);
@@ -14,7 +22,10 @@ export function usePalette() {
 
   const [paletteId, setPaletteId] = useState<string>(() => {
     if (typeof window === "undefined") return DEFAULT_PALETTE_ID;
-    return getStoredPaletteId(DEFAULT_PALETTE_ID, validIds as unknown as string[]);
+    return getStoredPaletteId(
+      DEFAULT_PALETTE_ID,
+      validIds as unknown as string[],
+    );
   });
 
   const palette: Palette | undefined = getPaletteById(paletteId);

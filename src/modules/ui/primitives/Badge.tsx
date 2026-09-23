@@ -7,7 +7,11 @@ type BadgeProps = {
   className?: string;
 };
 
-export function Badge({ children, variant = "default", className }: BadgeProps) {
+export function Badge({
+  children,
+  variant = "default",
+  className,
+}: BadgeProps) {
   const variants = {
     default: "bg-white text-ink-700 shadow-sm ring-1 ring-black/5",
     sage: "bg-sage-700 text-white",
@@ -16,7 +20,13 @@ export function Badge({ children, variant = "default", className }: BadgeProps) 
   } as const;
 
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium", variants[variant], className)}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium",
+        variants[variant],
+        className,
+      )}
+    >
       {children}
     </span>
   );

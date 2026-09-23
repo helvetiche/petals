@@ -6,7 +6,10 @@ const STORAGE_KEY = "petals-palette";
  * Palette utilities — pure, testable, single responsibility.
  * Keeps DOM side-effects isolated for reliability.
  */
-export function getStoredPaletteId(fallback: string, validIds: string[]): string {
+export function getStoredPaletteId(
+  fallback: string,
+  validIds: string[],
+): string {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && validIds.includes(saved)) return saved;
@@ -30,6 +33,9 @@ export function applyPaletteVars(palette: Palette): void {
   });
   // canonical background alias
   if (palette.vars["--background"]) {
-    document.documentElement.style.setProperty("--background", palette.vars["--background"]);
+    document.documentElement.style.setProperty(
+      "--background",
+      palette.vars["--background"],
+    );
   }
 }

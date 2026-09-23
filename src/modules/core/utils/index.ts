@@ -1,2 +1,6 @@
-export { getStoredPaletteId, persistPaletteId, applyPaletteVars } from "./palette";
+export {
+  getStoredPaletteId,
+  persistPaletteId,
+  applyPaletteVars,
+} from "./palette";
 export { cn } from "./cn";

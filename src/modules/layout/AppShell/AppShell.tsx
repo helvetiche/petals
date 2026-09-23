@@ -16,7 +16,15 @@ type Props = {
   children: ReactNode;
 };
 
-export function AppShell({ activeNav, setActiveNav, mobileOpen, setMobileOpen, isDark = false, stargaze = false, children }: Props) {
+export function AppShell({
+  activeNav,
+  setActiveNav,
+  mobileOpen,
+  setMobileOpen,
+  isDark = false,
+  stargaze = false,
+  children,
+}: Props) {
   return (
     <div className="relative min-h-screen text-ink-900 selection:bg-sage-200">
       <Background stargaze={stargaze} />
@@ -27,7 +35,11 @@ export function AppShell({ activeNav, setActiveNav, mobileOpen, setMobileOpen, i
         setActiveNav={setActiveNav}
         navItems={NAV_ITEMS}
       />
-      <DesktopSidebar activeNav={activeNav} setActiveNav={setActiveNav} navItems={NAV_ITEMS} />
+      <DesktopSidebar
+        activeNav={activeNav}
+        setActiveNav={setActiveNav}
+        navItems={NAV_ITEMS}
+      />
       <div className="lg:pl-[300px]">
         {/* Mobile menu trigger — floats so the top bar can stay gone */}
         <button

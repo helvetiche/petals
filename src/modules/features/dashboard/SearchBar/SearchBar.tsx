@@ -1,4 +1,9 @@
-import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
+import {
+  CaretDown,
+  FunnelSimple,
+  MagnifyingGlass,
+  X,
+} from "@phosphor-icons/react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
@@ -14,14 +19,25 @@ type Props = {
   activeFilter: string;
 };
 
-export function SearchBar({ query, setQuery, filterOpen, setFilterOpen, filtered, activeFilter }: Props) {
-  const normalizedActive = activeFilter === "Custom" ? `“${query}”` : activeFilter;
+export function SearchBar({
+  query,
+  setQuery,
+  filterOpen,
+  setFilterOpen,
+  filtered,
+  activeFilter,
+}: Props) {
+  const normalizedActive =
+    activeFilter === "Custom" ? `“${query}”` : activeFilter;
   const isFiltered = query !== "";
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
       <div className="relative w-full flex-1 sm:max-w-[420px] sm:flex-none">
-        <MagnifyingGlass size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300" />
+        <MagnifyingGlass
+          size={16}
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300"
+        />
         <label htmlFor="search-learning" className="sr-only">
           Search learning material
         </label>
@@ -57,13 +73,15 @@ export function SearchBar({ query, setQuery, filterOpen, setFilterOpen, filtered
             "inline-flex h-[42px] items-center gap-2.5 rounded-full border px-5 text-[13.5px] font-medium tracking-[-0.01em] transition",
             filterOpen || isFiltered
               ? "border-ink-900 bg-ink-900 text-white"
-              : "border-black/[0.08] bg-white text-ink-700 hover:border-black/15 hover:bg-black/[0.02]"
+              : "border-black/[0.08] bg-white text-ink-700 hover:border-black/15 hover:bg-black/[0.02]",
           )}
         >
           <FunnelSimple
             size={14}
             weight="regular"
-            className={cn(filterOpen || isFiltered ? "text-white/80" : "text-ink-400")}
+            className={cn(
+              filterOpen || isFiltered ? "text-white/80" : "text-ink-400",
+            )}
           />
           <span className="max-w-[14ch] truncate">{normalizedActive}</span>
           <CaretDown
@@ -72,7 +90,7 @@ export function SearchBar({ query, setQuery, filterOpen, setFilterOpen, filtered
             className={cn(
               "ml-0.5 transition-transform duration-200",
               filterOpen ? "rotate-180" : "rotate-0",
-              filterOpen || isFiltered ? "text-white/60" : "text-ink-300"
+              filterOpen || isFiltered ? "text-white/60" : "text-ink-300",
             )}
           />
         </button>
@@ -97,7 +115,9 @@ export function SearchBar({ query, setQuery, filterOpen, setFilterOpen, filtered
               role="menu"
             >
               <div className="px-3 pb-1.5 pt-2">
-                <p className="text-[11px] font-medium tracking-[0.08em] text-ink-400">FILTER</p>
+                <p className="text-[11px] font-medium tracking-[0.08em] text-ink-400">
+                  FILTER
+                </p>
               </div>
               <div className="flex flex-col gap-0.5">
                 {[
@@ -106,7 +126,10 @@ export function SearchBar({ query, setQuery, filterOpen, setFilterOpen, filtered
                   { label: "Mathematics", value: "Mathematics" },
                   { label: "Literature", value: "Literature" },
                 ].map((f) => {
-                  const active = f.value === "All" ? query === "" : query.toLowerCase() === f.value.toLowerCase();
+                  const active =
+                    f.value === "All"
+                      ? query === ""
+                      : query.toLowerCase() === f.value.toLowerCase();
                   return (
                     <button
                       key={f.value}
@@ -117,11 +140,19 @@ export function SearchBar({ query, setQuery, filterOpen, setFilterOpen, filtered
                       }}
                       className={cn(
                         "flex w-full items-center justify-between rounded-full px-3.5 py-2.5 text-left text-[13.5px] transition",
-                        active ? "bg-ink-900 text-white" : "text-ink-600 hover:bg-black/[0.04] hover:text-ink-900"
+                        active
+                          ? "bg-ink-900 text-white"
+                          : "text-ink-600 hover:bg-black/[0.04] hover:text-ink-900",
                       )}
                     >
-                      <span className={cn(active ? "font-medium" : "font-normal")}>{f.label}</span>
-                      {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                      <span
+                        className={cn(active ? "font-medium" : "font-normal")}
+                      >
+                        {f.label}
+                      </span>
+                      {active && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                      )}
                     </button>
                   );
                 })}

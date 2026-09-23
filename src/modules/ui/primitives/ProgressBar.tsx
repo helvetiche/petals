@@ -7,14 +7,28 @@ type ProgressBarProps = {
   className?: string;
 };
 
-export function ProgressBar({ value, size = "md", showThumb, className }: ProgressBarProps) {
+export function ProgressBar({
+  value,
+  size = "md",
+  showThumb,
+  className,
+}: ProgressBarProps) {
   const clamped = Math.max(0, Math.min(100, value));
   const height = size === "sm" ? "h-1.5" : "h-[16px]";
 
   if (size === "sm") {
     return (
-      <div className={cn("overflow-hidden rounded-full bg-blush-100", height, className)}>
-        <div className="h-full rounded-full bg-sage-700 transition-[width] duration-700" style={{ width: `${clamped}%` }} />
+      <div
+        className={cn(
+          "overflow-hidden rounded-full bg-blush-100",
+          height,
+          className,
+        )}
+      >
+        <div
+          className="h-full rounded-full bg-sage-700 transition-[width] duration-700"
+          style={{ width: `${clamped}%` }}
+        />
       </div>
     );
   }
@@ -24,14 +38,17 @@ export function ProgressBar({ value, size = "md", showThumb, className }: Progre
       className={cn(
         "relative flex flex-1 items-center overflow-hidden rounded-full bg-blush-100 p-1 ring-1 ring-black/[0.04]",
         "h-[16px]",
-        className
+        className,
       )}
       role="progressbar"
       aria-valuenow={clamped}
       aria-valuemin={0}
       aria-valuemax={100}
     >
-      <div className="relative h-full overflow-hidden rounded-full bg-sage-700" style={{ width: `${clamped}%` }}>
+      <div
+        className="relative h-full overflow-hidden rounded-full bg-sage-700"
+        style={{ width: `${clamped}%` }}
+      >
         <div className="absolute inset-0 bg-gradient-to-r from-sage-700 via-sage-600 to-sage-700 opacity-90" />
       </div>
       {showThumb && (

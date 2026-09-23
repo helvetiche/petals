@@ -1,7 +1,12 @@
 // Reading this as: in-app course catalog for students, calm minimalist language, leaning toward editorial whitespace + Tailwind + restrained motion.
 "use client";
 import { useState } from "react";
-import { CaretDown, FunnelSimple, MagnifyingGlass, X } from "@phosphor-icons/react";
+import {
+  CaretDown,
+  FunnelSimple,
+  MagnifyingGlass,
+  X,
+} from "@phosphor-icons/react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
@@ -14,7 +19,8 @@ type Props = {
 };
 
 export function CoursesView({ reduce }: Props) {
-  const { query, setQuery, category, setCategory, sorted, total } = useCourseFilter();
+  const { query, setQuery, category, setCategory, sorted, total } =
+    useCourseFilter();
   const categories = ["All", "Biology", "Mathematics", "Literature"] as const;
   const [catOpen, setCatOpen] = useState(false);
 
@@ -65,13 +71,17 @@ export function CoursesView({ reduce }: Props) {
                   "inline-flex h-[42px] items-center gap-2.5 rounded-full border px-5 text-[13.5px] font-medium tracking-[-0.01em] transition",
                   catOpen || category !== "All"
                     ? "border-ink-900 bg-ink-900 text-white"
-                    : "border-black/[0.08] bg-white text-ink-700 hover:border-black/15 hover:bg-black/[0.02]"
+                    : "border-black/[0.08] bg-white text-ink-700 hover:border-black/15 hover:bg-black/[0.02]",
                 )}
               >
                 <FunnelSimple
                   size={14}
                   weight="regular"
-                  className={cn(catOpen || category !== "All" ? "text-white/80" : "text-ink-400")}
+                  className={cn(
+                    catOpen || category !== "All"
+                      ? "text-white/80"
+                      : "text-ink-400",
+                  )}
                 />
                 <span>{category}</span>
                 <CaretDown
@@ -80,7 +90,9 @@ export function CoursesView({ reduce }: Props) {
                   className={cn(
                     "ml-0.5 transition-transform duration-200",
                     catOpen ? "rotate-180" : "rotate-0",
-                    catOpen || category !== "All" ? "text-white/60" : "text-ink-300"
+                    catOpen || category !== "All"
+                      ? "text-white/60"
+                      : "text-ink-300",
                   )}
                 />
               </button>
@@ -97,15 +109,25 @@ export function CoursesView({ reduce }: Props) {
               <AnimatePresence>
                 {catOpen && (
                   <m.div
-                    initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+                    initial={
+                      reduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 8, scale: 0.96 }
+                    }
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+                    exit={
+                      reduce
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 8, scale: 0.96 }
+                    }
                     transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                     className="absolute left-0 z-20 mt-3 w-[200px] overflow-hidden rounded-[20px] border border-black/[0.06] bg-white p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
                     role="menu"
                   >
                     <div className="px-3 pb-1.5 pt-2">
-                      <p className="text-[11px] font-medium tracking-[0.08em] text-ink-400">FILTER</p>
+                      <p className="text-[11px] font-medium tracking-[0.08em] text-ink-400">
+                        FILTER
+                      </p>
                     </div>
                     <div className="flex flex-col gap-0.5">
                       {categories.map((cat) => {
@@ -122,11 +144,19 @@ export function CoursesView({ reduce }: Props) {
                               "flex w-full items-center justify-between rounded-full px-3.5 py-2.5 text-left text-[13.5px] transition",
                               active
                                 ? "bg-ink-900 text-white"
-                                : "text-ink-600 hover:bg-black/[0.04] hover:text-ink-900"
+                                : "text-ink-600 hover:bg-black/[0.04] hover:text-ink-900",
                             )}
                           >
-                            <span className={cn(active ? "font-medium" : "font-normal")}>{cat}</span>
-                            {active && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                            <span
+                              className={cn(
+                                active ? "font-medium" : "font-normal",
+                              )}
+                            >
+                              {cat}
+                            </span>
+                            {active && (
+                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                            )}
                           </button>
                         );
                       })}
@@ -156,7 +186,9 @@ export function CoursesView({ reduce }: Props) {
       {/* ── Card grid: responsive — 3 cols at lg, 4 at 2xl, fluid with w-full container ── */}
       {sorted.length === 0 ? (
         <div className="rounded-[24px] border border-dashed border-black/10 bg-white px-6 py-16 text-center">
-          <p className="text-sm font-medium tracking-[-0.01em] text-ink-900">No courses match</p>
+          <p className="text-sm font-medium tracking-[-0.01em] text-ink-900">
+            No courses match
+          </p>
           <p className="mx-auto mt-1 max-w-[32ch] text-sm font-light leading-relaxed text-ink-500">
             Try a different search or category.
           </p>
@@ -178,7 +210,11 @@ export function CoursesView({ reduce }: Props) {
               initial={reduce ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.4, delay: i * 0.04, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: 0.4,
+                delay: i * 0.04,
+                ease: [0.16, 1, 0.3, 1],
+              }}
               className="group flex flex-col overflow-hidden rounded-[20px] border border-black/[0.06] bg-white transition-colors transition-shadow hover:border-black/10 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
             >
               <div className="relative h-[172px] overflow-hidden bg-blush-50">
@@ -193,24 +229,36 @@ export function CoursesView({ reduce }: Props) {
                 </span>
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <p className="text-[11px] font-medium tracking-wide text-ink-400">{c.meta}</p>
+                <p className="text-[11px] font-medium tracking-wide text-ink-400">
+                  {c.meta}
+                </p>
                 <h3 className="mt-1.5 text-[16px] font-medium leading-tight tracking-tight text-ink-900">
                   {c.title}
                 </h3>
-                <p className="mt-2 line-clamp-2 text-sm font-light leading-relaxed text-ink-500">{c.description}</p>
+                <p className="mt-2 line-clamp-2 text-sm font-light leading-relaxed text-ink-500">
+                  {c.description}
+                </p>
 
                 <div className="mt-4 flex items-center gap-3">
                   <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-black/[0.06]">
-                    <div className="h-full rounded-full bg-sage-700" style={{ width: `${c.progress}%` }} />
+                    <div
+                      className="h-full rounded-full bg-sage-700"
+                      style={{ width: `${c.progress}%` }}
+                    />
                   </div>
-                  <span className="font-mono text-xs font-medium text-ink-600">{c.progress}%</span>
+                  <span className="font-mono text-xs font-medium text-ink-600">
+                    {c.progress}%
+                  </span>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] pt-3">
                   <span className="text-xs font-light text-ink-500">
                     {c.lessons} · {c.time} left
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-medium text-sage-700">
-                    Continue <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                    Continue{" "}
+                    <span className="transition-transform group-hover:translate-x-0.5">
+                      →
+                    </span>
                   </span>
                 </div>
               </div>

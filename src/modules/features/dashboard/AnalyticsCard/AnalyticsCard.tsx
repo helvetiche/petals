@@ -21,7 +21,9 @@ export function AnalyticsCard({ reduce, selectedYear }: Props) {
         </span>
         <div>
           <p className="text-sm font-medium leading-none">Weekly analytics</p>
-          <p className="mt-1 text-xs leading-none text-ink-500">Avg. 18h / week · {selectedYear}</p>
+          <p className="mt-1 text-xs leading-none text-ink-500">
+            Avg. 18h / week · {selectedYear}
+          </p>
         </div>
         <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-sage-700 px-2.5 py-1 text-[11px] font-medium text-white">
           <TrendUp size={12} weight="bold" /> +12%
@@ -29,9 +31,15 @@ export function AnalyticsCard({ reduce, selectedYear }: Props) {
       </div>
       <div className="mt-5 flex h-[84px] items-end gap-2">
         {[12, 18, 9, 22, 15, 19, 11, 16].map((v, i) => (
-          <div key={`week-${i}-${v}`} className="flex flex-1 flex-col items-center gap-1.5">
+          <div
+            key={`week-${i}-${v}`}
+            className="flex flex-1 flex-col items-center gap-1.5"
+          >
             <div className="flex h-[84px] w-full items-end justify-center">
-              <div className="w-full max-w-[36px] rounded-full bg-sage-700" style={{ height: `${(v / 22) * 100}%` }} />
+              <div
+                className="w-full max-w-[36px] rounded-full bg-sage-700"
+                style={{ height: `${(v / 22) * 100}%` }}
+              />
             </div>
             <span className="font-mono text-[10px] text-ink-400">W{i + 1}</span>
           </div>

@@ -6,7 +6,8 @@ export function useStreakData(initialYear = 2026) {
   const [selectedYear, setSelectedYear] = useState(initialYear);
   const [yearOpen, setYearOpen] = useState(false);
 
-  const streakData: StreakCell[] = STREAK_YEAR_DATA[selectedYear] ?? STREAK_YEAR_DATA[2026];
+  const streakData: StreakCell[] =
+    STREAK_YEAR_DATA[selectedYear] ?? STREAK_YEAR_DATA[2026];
 
   return {
     selectedYear,

@@ -14,7 +14,14 @@ type Props = {
   setYearOpen: (v: boolean | ((o: boolean) => boolean)) => void;
 };
 
-export function StreakSection({ reduce, streakData, selectedYear, setSelectedYear, yearOpen, setYearOpen }: Props) {
+export function StreakSection({
+  reduce,
+  streakData,
+  selectedYear,
+  setSelectedYear,
+  yearOpen,
+  setYearOpen,
+}: Props) {
   const streakCount = CURRENT_STREAK;
   const bestByYear = BEST_BY_YEAR;
 
@@ -39,13 +46,15 @@ export function StreakSection({ reduce, streakData, selectedYear, setSelectedYea
               </span>
             </p>
             <p className="mt-1 text-xs leading-none text-ink-500">
-              {bestByYear[selectedYear] - streakCount} days to beat your record — keep it alive!
+              {bestByYear[selectedYear] - streakCount} days to beat your record
+              — keep it alive!
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden items-center gap-1.5 rounded-full bg-blush-50 px-3 py-1.5 text-xs font-medium text-ink-600 sm:flex">
-            <span className="h-1.5 w-1.5 rounded-full bg-sage-700" /> {streakCount} days consistent
+            <span className="h-1.5 w-1.5 rounded-full bg-sage-700" />{" "}
+            {streakCount} days consistent
           </span>
           <div className="relative">
             <button
@@ -53,9 +62,19 @@ export function StreakSection({ reduce, streakData, selectedYear, setSelectedYea
               className="inline-flex h-9 items-center gap-2 rounded-xl border border-blush-200 bg-white px-3.5 text-sm font-medium text-ink-700 shadow-sm hover:bg-blush-50"
             >
               {selectedYear}
-              <CaretDown size={12} weight="bold" className={yearOpen ? "rotate-180" : ""} />
+              <CaretDown
+                size={12}
+                weight="bold"
+                className={yearOpen ? "rotate-180" : ""}
+              />
             </button>
-            {yearOpen && <button className="fixed inset-0 z-10" onClick={() => setYearOpen(false)} aria-label="Close year selector" />}
+            {yearOpen && (
+              <button
+                className="fixed inset-0 z-10"
+                onClick={() => setYearOpen(false)}
+                aria-label="Close year selector"
+              />
+            )}
             <AnimatePresence>
               {yearOpen && (
                 <m.div
@@ -127,9 +146,16 @@ export function StreakSection({ reduce, streakData, selectedYear, setSelectedYea
                       transition={{ duration: 0.2, delay: (i % 53) * 0.002 }}
                       className={cn(
                         "h-[11px] w-[11px] rounded-[3px] ring-1 ring-black/[0.03]",
-                        lvl === 0 ? "bg-sage-50" : lvl === 1 ? "bg-sage-200" : lvl === 2 ? "bg-sage-400" : "bg-sage-700",
+                        lvl === 0
+                          ? "bg-sage-50"
+                          : lvl === 1
+                            ? "bg-sage-200"
+                            : lvl === 2
+                              ? "bg-sage-400"
+                              : "bg-sage-700",
                         lvl === 3 && "shadow-[0_1px_2px_rgba(90,112,96,0.12)]",
-                        isToday && "ring-2 ring-sage-700 ring-offset-1 ring-offset-white"
+                        isToday &&
+                          "ring-2 ring-sage-700 ring-offset-1 ring-offset-white",
                       )}
                     />
                   );
@@ -141,7 +167,8 @@ export function StreakSection({ reduce, streakData, selectedYear, setSelectedYea
       </div>
       <div className="mt-4 flex flex-col gap-2 border-t border-dashed border-blush-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-xs text-ink-500">
-          {streakData.filter((item) => item.value > 0).length} active days in {selectedYear} · {streakCount} day streak
+          {streakData.filter((item) => item.value > 0).length} active days in{" "}
+          {selectedYear} · {streakCount} day streak
         </span>
         <div className="flex items-center gap-2 text-xs">
           <span className="text-ink-500">Less</span>

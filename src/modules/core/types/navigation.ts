@@ -5,4 +5,5 @@ export interface NavItem {
   icon: ElementType;
 }
 
-export type ActiveNav = "Dashboard" | "Courses" | "Library" | "Assessments" | "Settings" | string;
+export type ActiveNav =
+  "Dashboard" | "Courses" | "Library" | "Assessments" | "Settings" | string;
