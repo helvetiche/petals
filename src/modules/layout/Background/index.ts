@@ -1,1 +1,1 @@
-export { Background, NoiseOverlay } from "./Background";
+export { Background } from "./Background";

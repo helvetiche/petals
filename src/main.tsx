@@ -19,7 +19,11 @@ function installGlobalErrorHooks(): void {
 }
 
 installGlobalErrorHooks();
-reportWebVitals();
+const disposeWebVitals = reportWebVitals();
+window.addEventListener("pagehide", (event) => {
+  // Keep observers alive when the page enters the back/forward cache.
+  if (!event.persisted) disposeWebVitals();
+});
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

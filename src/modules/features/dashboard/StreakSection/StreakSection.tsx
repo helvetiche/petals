@@ -24,6 +24,10 @@ export function StreakSection({
 }: Props) {
   const streakCount = CURRENT_STREAK;
   const bestByYear = BEST_BY_YEAR;
+  const activeDayCount = streakData.reduce(
+    (count, item) => count + (item.value > 0 ? 1 : 0),
+    0,
+  );
 
   return (
     <m.div
@@ -137,13 +141,11 @@ export function StreakSection({
                 {streakData.map((item, i) => {
                   const lvl = item.value;
                   const isToday = selectedYear === 2026 && i === 370;
+                  // Keep the 371 cells static. The surrounding card owns the
+                  // single entrance animation, avoiding 371 Motion observers.
                   return (
-                    <m.div
-                      key={item.id}
-                      initial={reduce ? false : { opacity: 0, scale: 0.8 }}
-                      whileInView={{ opacity: 1, scale: 1 }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.2, delay: (i % 53) * 0.002 }}
+                    <div
+                      key={item.id.slice(item.id.indexOf("-") + 1)}
                       className={cn(
                         "h-[11px] w-[11px] rounded-[3px] ring-1 ring-black/[0.03]",
                         lvl === 0
@@ -167,8 +169,8 @@ export function StreakSection({
       </div>
       <div className="mt-4 flex flex-col gap-2 border-t border-dashed border-blush-200 pt-3 sm:flex-row sm:items-center sm:justify-between">
         <span className="text-xs text-ink-500">
-          {streakData.filter((item) => item.value > 0).length} active days in{" "}
-          {selectedYear} · {streakCount} day streak
+          {activeDayCount} active days in {selectedYear} · {streakCount} day
+          streak
         </span>
         <div className="flex items-center gap-2 text-xs">
           <span className="text-ink-500">Less</span>

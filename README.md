@@ -43,5 +43,5 @@ Frontend-only. See `.env.example`:
 ## Production notes
 
 - Errors: per-view `ErrorBoundary` (`src/modules/ui/primitives/ErrorBoundary.tsx:1`) + root boundary in `src/main.tsx:1`, global `error`/`unhandledrejection` hooks, leveled `logger` (`src/modules/core/utils/logger.ts:1`).
-- Perf: route-level `React.lazy` + `Suspense` (`src/App.tsx:1`), `vendor`/`motion` manual chunks (`vite.config.ts:1`), Web Vitals reporter (`src/modules/core/utils/webVitals.ts:1`).
+- Perf: eager default dashboard + lazy secondary routes (`src/App.tsx:1`), optimized local hero/sidebar artwork, non-blocking font loading, `vendor`/`motion` manual chunks (`vite.config.ts:1`), Web Vitals reporter (`src/modules/core/utils/webVitals.ts:1`).
 - Shipping: SEO/OG meta + `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, security headers (`vercel.json:1`, `netlify.toml:1`).

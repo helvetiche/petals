@@ -77,9 +77,9 @@ CI (`.github/workflows/ci.yml`) runs all five gates on every PR.
 - `src/main.tsx:1` — root `ErrorBoundary` + `window.onerror`/`unhandledrejection` → `logger`
 - `src/modules/core/utils/logger.ts:1` — leveled logger respecting `VITE_LOG_LEVEL`, single sink for future Sentry
 - `src/modules/core/utils/webVitals.ts:1` — LCP/CLS/INP via `PerformanceObserver`, no dep
-- `src/App.tsx:1` — route-level `React.lazy` + `Suspense` fallback, skip-link, focus to `#main-content` on nav
+- `src/App.tsx:1` — eager default dashboard + lazy secondary routes with `Suspense`, skip-link, focus to `#main-content` on nav
 - `vite.config.ts:1` — `vendor`/`motion` manual chunks, no sourcemaps, security headers for dev/preview
-- `index.html:1` — SEO/OG/Twitter meta, preconnect fonts, manifest, apple-touch icon
+- `index.html:1` — SEO/OG/Twitter meta, non-blocking font loading, manifest, apple-touch icon
 - `public/` — `manifest.webmanifest`, `robots.txt`, `sitemap.xml`
 - `.env.example:1` + `src/modules/core/config/env.ts:1` — validated frontend env
 - `vercel.json:1`, `netlify.toml:1` — security headers + immutable asset caching
@@ -87,5 +87,5 @@ CI (`.github/workflows/ci.yml`) runs all five gates on every PR.
 ## Before → After
 
 - **Before:** 1 file, 1756 lines, mixed concerns, untestable, risky edits
-- **After:** ~83 TS/TSX modules, typed boundaries, isolated errors, `App.tsx` ~150 lines with lazy routes (91% smaller)
-- Build: `✓ 5017 modules transformed`, split chunks — `vendor ~190 kB`, `motion ~62 kB`, views lazy-loaded
+- **After:** ~83 TS/TSX modules, typed boundaries, isolated errors, `App.tsx` ~150 lines with an eager default route and lazy secondary routes (91% smaller)
+- Build: split chunks keep secondary views lazy-loaded while the default dashboard stays in the initial route chunk for faster LCP

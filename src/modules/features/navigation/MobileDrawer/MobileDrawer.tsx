@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { GearSix, X } from "@phosphor-icons/react";
-import { AnimatePresence } from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/modules/core/types";
@@ -19,30 +20,48 @@ export function MobileDrawer({
   setActiveNav,
   navItems,
 }: Props) {
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (!mobileOpen || typeof document === "undefined") return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileOpen]);
+
   return (
     <AnimatePresence>
       {mobileOpen && (
         <>
           <m.div
-            initial={{ opacity: 0 }}
+            initial={reduce ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-ink-900/20 backdrop-blur-sm lg:hidden"
+            transition={{ duration: reduce ? 0 : 0.18 }}
+            className="fixed inset-0 z-40 bg-ink-900/30 lg:hidden"
             onClick={() => setMobileOpen(false)}
             onKeyDown={(e) => {
-              if (e.key === "Escape" || e.key === "Enter" || e.key === " ")
+              if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
                 setMobileOpen(false);
+              }
             }}
             role="button"
             tabIndex={0}
             aria-label="Close navigation menu"
           />
           <m.div
-            initial={{ x: -320 }}
-            animate={{ x: 0 }}
-            exit={{ x: -320 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed left-0 top-0 z-50 flex h-dvh w-[300px] flex-col border-r border-blush-200 bg-white lg:hidden"
+            initial={reduce ? false : { transform: "translateX(-320px)" }}
+            animate={{ transform: "translateX(0px)" }}
+            exit={{ transform: "translateX(-320px)" }}
+            transition={
+              reduce
+                ? { duration: 0 }
+                : { type: "spring", stiffness: 300, damping: 30 }
+            }
+            className="fixed left-0 top-0 z-50 flex h-dvh w-[300px] flex-col overscroll-contain border-r border-blush-200 bg-white lg:hidden"
           >
             <div className="flex items-center justify-between px-6 py-6">
               <div className="flex items-center gap-3">
@@ -105,6 +124,9 @@ export function MobileDrawer({
                   src="https://picsum.photos/seed/amara/80/80"
                   alt="Amara"
                   className="h-9 w-9 rounded-full object-cover"
+                  width={80}
+                  height={80}
+                  decoding="async"
                 />
                 <div className="flex-1">
                   <p className="text-sm font-medium leading-none">Amara Sato</p>

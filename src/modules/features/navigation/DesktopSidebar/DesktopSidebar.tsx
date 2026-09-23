@@ -1,7 +1,7 @@
 import { Fire, GearSix, Trophy } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/modules/core/types";
-import { USER_PROFILE } from "@/modules/core/data";
+import { USER_PROFILE } from "@/modules/core/data/profile";
 
 type Props = {
   activeNav: string;
@@ -32,7 +32,7 @@ export function DesktopSidebar({ activeNav, setActiveNav, navItems }: Props) {
           <div
             className="sidebar-mono-img absolute inset-0"
             style={{
-              backgroundImage: "url('/card.svg')",
+              backgroundImage: "url('/card.webp')",
               backgroundSize: "cover",
               backgroundPosition: "center",
             }}

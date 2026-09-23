@@ -1,5 +1,5 @@
 /* Poppins for body + Newsreader (fancy) for display */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&display=swap");
+/* Font CSS is loaded non-blocking from index.html; keep this bundle free of remote @imports. */
 @import "tailwindcss";
 
 @theme {
@@ -100,18 +100,10 @@ body {
 }
 
 /* ── Frosted-glass surface (sidebar profile card) ──
-   Web glassmorphism approximation: layered translucent fill + backdrop blur,
-   1px refraction border, inner top highlight, tinted drop shadow.
-   Colour and grain come from an inline SVG texture inside the component. */
+   A translucent surface keeps the depth and highlight without a persistent
+   backdrop-filter surface. */
 .profile-glass {
-  background: linear-gradient(
-    157deg,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(255, 255, 255, 0.45) 55%,
-    rgba(255, 255, 255, 0.55) 100%
-  );
-  backdrop-filter: blur(4px) saturate(145%);
-  -webkit-backdrop-filter: blur(4px) saturate(145%);
+  background: rgba(255, 255, 255, 0.78);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 0 rgba(26, 30, 29, 0.04),
@@ -121,21 +113,16 @@ body {
 @media (prefers-reduced-transparency: reduce) {
   .profile-glass {
     background: #ffffff;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
   }
 }
 
 /* ── Sidebar mono art — palette-reactive monochrome ──
-   Grayscale base keeps luminance, tint layer lends the palette hue
-   via `color` blend. Day uses --primary, night uses --stargaze-glow,
-   so theme/mode swaps re-tint without extra JS. */
+   A small alpha tint replaces a full-surface blend mode. */
 .sidebar-mono-img {
   filter: grayscale(1) contrast(1.12) brightness(0.98);
 }
 .sidebar-mono-tint {
-  background-color: var(--primary);
-  mix-blend-mode: color;
+  background-color: color-mix(in srgb, var(--primary) 18%, transparent);
 }
 .sidebar-mono-fade {
   background: linear-gradient(
@@ -148,7 +135,11 @@ body {
   filter: grayscale(1) contrast(1.05) brightness(0.82);
 }
 .stargaze .sidebar-mono-tint {
-  background-color: var(--stargaze-glow, #8fa98b);
+  background-color: color-mix(
+    in srgb,
+    var(--stargaze-glow, #8fa98b) 12%,
+    transparent
+  );
 }
 
 /* ── Stargaze (starry-night mode) — shadcn-style `.stargaze` on <html> ──
@@ -203,27 +194,18 @@ html.stargaze {
   color: rgba(243, 239, 231, 0.38);
 }
 
-/* Media: keep course art visible but night-settled. */
+/* Media: opacity is substantially cheaper than a full image filter. */
 .stargaze img {
-  filter: brightness(0.87) saturate(0.94);
+  opacity: 0.9;
 }
 
-/* Frosted glass goes nocturnal. */
+/* Translucent profile surface goes nocturnal. */
 .stargaze .profile-glass {
-  background: linear-gradient(
-    157deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.05) 55%,
-    rgba(255, 255, 255, 0.08) 100%
-  );
+  background: rgba(21, 32, 28, 0.82);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.25),
     0 14px 34px -20px rgba(0, 0, 0, 0.8);
-}
-.stargaze .stargaze-noise {
-  mix-blend-mode: overlay;
-  opacity: 0.07;
 }
 
 .stargaze ::-webkit-scrollbar-track {
@@ -248,105 +230,61 @@ html.stargaze {
 }
 
 /* ── Loading skeleton motion ──
-   A quiet opacity pulse communicates activity without introducing another
-   focal point. It animates only while a lazy view is resolving and becomes a
-   static, readable placeholder when reduced motion is requested. */
+   A small status mark pulses while the large skeleton subtree stays static,
+   avoiding promotion of every loading view to its own compositor layer. */
 @keyframes skeleton-breathe {
   0%,
   100% {
-    opacity: 0.58;
+    opacity: 0.35;
   }
   50% {
-    opacity: 0.96;
+    opacity: 0.9;
   }
 }
 
 .skeleton-loading {
+  position: relative;
+}
+
+.skeleton-status {
+  position: absolute;
+  left: 50%;
+  top: 0.5rem;
+  width: 2rem;
+  height: 2px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--color-sage-400);
   animation: skeleton-breathe 1.8s ease-in-out infinite;
-  will-change: opacity;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-loading {
+  .skeleton-status {
     animation: none;
-    opacity: 0.76;
+    opacity: 0.65;
   }
 }
 
-/* ── Theme-swap transitions ──
-   Every component eases between palettes / day-night instead of snapping.
-   Color-only properties (never transform/opacity) so motion/react entrance
-   and layout animations are untouched. Per-component Tailwind transition
-   utilities still win where present (higher specificity). Disabled entirely
-   for users who prefer reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  *,
-  *::before,
-  *::after {
-    transition-property:
-      background-color, border-color, color, fill, stroke, outline-color;
-    transition-duration: 350ms;
-    transition-timing-function: ease;
-  }
-}
-
-/* Background layers (day washes / night sky) fade in on swap. */
-@keyframes theme-layer-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.theme-layer-in {
-  animation: theme-layer-in 600ms ease both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .theme-layer-in {
-    animation: none;
-  }
-}
-
-/* ── Starfield motion ── */
+/* ── Starfield motion ──
+   Most stars are static. Only a small subset animates opacity, with no
+   permanent will-change hints or moving blurred surfaces. */
 @keyframes stargaze-twinkle {
   0%,
   100% {
     opacity: calc(var(--star-base, 0.7) * var(--stargaze-star-dim, 1));
-    transform: scale(1);
   }
   50% {
-    opacity: calc(0.15 * var(--stargaze-star-dim, 1));
-    transform: scale(0.82);
+    opacity: calc(0.3 * var(--stargaze-star-dim, 1));
   }
 }
 
-@keyframes stargaze-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(1.5%, -1%, 0);
-  }
-}
-
-.stargaze-star {
-  animation: stargaze-twinkle var(--twinkle-dur, 3.2s) ease-in-out infinite;
+.stargaze-star--twinkle {
+  animation: stargaze-twinkle var(--twinkle-dur, 6s) ease-in-out infinite;
   animation-delay: var(--twinkle-delay, 0s);
-  will-change: opacity, transform;
-}
-
-.stargaze-nebula {
-  animation: stargaze-drift 26s ease-in-out infinite;
-  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stargaze-star,
-  .stargaze-nebula {
+  .stargaze-star--twinkle {
     animation: none;
   }
 }

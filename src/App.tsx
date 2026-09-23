@@ -7,7 +7,12 @@ import {
   useMemo,
   useState,
 } from "react";
-import { LazyMotion, domAnimation, useReducedMotion } from "motion/react";
+import {
+  LazyMotion,
+  MotionConfig,
+  domAnimation,
+  useReducedMotion,
+} from "motion/react";
 
 // ── Modular imports — each domain owns its slice ──────────────────────
 import { useActiveNav } from "@/modules/hooks/useActiveNav";
@@ -18,12 +23,10 @@ import { NAV_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
 import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
+// The dashboard is the default route, so keep its critical view in the
+// initial chunk. Secondary views remain lazy below.
+import { DashboardView } from "@/modules/features/dashboard/DashboardView";
 
-const DashboardView = lazy(() =>
-  import("@/modules/features/dashboard/DashboardView").then((m) => ({
-    default: m.DashboardView,
-  })),
-);
 const CoursesView = lazy(() =>
   import("@/modules/features/courses/CoursesView").then((m) => ({
     default: m.CoursesView,
@@ -107,52 +110,54 @@ export default function App() {
   useDynamicFavicon(paletteId, stargaze, nightDepth);
 
   return (
-    <LazyMotion features={domAnimation}>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
-      >
-        Skip to content
-      </a>
-      <AppShell
-        activeNav={activeNav}
-        setActiveNav={setActiveNav}
-        mobileOpen={mobileOpen}
-        setMobileOpen={setMobileOpen}
-        isDark={night}
-        stargaze={stargaze}
-      >
-        <ErrorBoundary label={activeNav} key={activeNav}>
-          <Suspense fallback={<ViewSkeleton view={activeNav} />}>
-            {activeNav === "Settings" ? (
-              <SettingsView
-                paletteId={paletteId}
-                setPaletteId={setPaletteId}
-                isDark={night}
-                stargaze={stargaze}
-                onToggleStargaze={toggleStargaze}
-                nightDepth={nightDepth}
-                onDepthChange={setNightDepth}
-              />
-            ) : activeNav === "Courses" ? (
-              <CoursesView
-                isDark={night}
-                reduce={reduce}
-                setActiveNav={setActiveNav}
-              />
-            ) : activeNav === "Library" ? (
-              <LibraryView reduce={reduce} />
-            ) : activeNav === "Bloom Space" ? (
-              <DashboardView isDark={night} reduce={reduce} />
-            ) : (
-              <PlaceholderView
-                activeNav={activeNav}
-                setActiveNav={setActiveNav}
-              />
-            )}
-          </Suspense>
-        </ErrorBoundary>
-      </AppShell>
-    </LazyMotion>
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+        >
+          Skip to content
+        </a>
+        <AppShell
+          activeNav={activeNav}
+          setActiveNav={setActiveNav}
+          mobileOpen={mobileOpen}
+          setMobileOpen={setMobileOpen}
+          isDark={night}
+          stargaze={stargaze}
+        >
+          <ErrorBoundary label={activeNav} key={activeNav}>
+            <Suspense fallback={<ViewSkeleton view={activeNav} />}>
+              {activeNav === "Settings" ? (
+                <SettingsView
+                  paletteId={paletteId}
+                  setPaletteId={setPaletteId}
+                  isDark={night}
+                  stargaze={stargaze}
+                  onToggleStargaze={toggleStargaze}
+                  nightDepth={nightDepth}
+                  onDepthChange={setNightDepth}
+                />
+              ) : activeNav === "Courses" ? (
+                <CoursesView
+                  isDark={night}
+                  reduce={reduce}
+                  setActiveNav={setActiveNav}
+                />
+              ) : activeNav === "Library" ? (
+                <LibraryView reduce={reduce} />
+              ) : activeNav === "Bloom Space" ? (
+                <DashboardView isDark={night} reduce={reduce} />
+              ) : (
+                <PlaceholderView
+                  activeNav={activeNav}
+                  setActiveNav={setActiveNav}
+                />
+              )}
+            </Suspense>
+          </ErrorBoundary>
+        </AppShell>
+      </LazyMotion>
+    </MotionConfig>
   );
 }

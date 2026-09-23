@@ -126,12 +126,16 @@ function StargazeCard({
           aria-hidden="true"
         >
           <div
-            className="absolute -top-8 left-[12%] h-28 w-56 rounded-full blur-[28px]"
-            style={{ background: sky.glowSoft }}
+            className="absolute -top-8 left-[12%] h-28 w-56 rounded-full"
+            style={{
+              background: `radial-gradient(ellipse at center, ${sky.glowSoft} 0%, transparent 72%)`,
+            }}
           />
           <div
-            className="absolute bottom-[-30%] right-[8%] h-24 w-48 rounded-full blur-[26px]"
-            style={{ background: sky.glowSoft }}
+            className="absolute bottom-[-30%] right-[8%] h-24 w-48 rounded-full"
+            style={{
+              background: `radial-gradient(ellipse at center, ${sky.glowSoft} 0%, transparent 72%)`,
+            }}
           />
           {[
             [8, 22],

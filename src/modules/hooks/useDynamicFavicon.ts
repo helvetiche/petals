@@ -13,7 +13,12 @@ export function useDynamicFavicon(
   stargaze = false,
   depth?: number,
 ): void {
+  const effectiveDepth = stargaze ? depth : undefined;
+
   useEffect(() => {
-    applyFavicon(getFaviconColors(paletteId, stargaze, depth));
-  }, [paletteId, stargaze, depth]);
+    const frame = window.requestAnimationFrame(() => {
+      applyFavicon(getFaviconColors(paletteId, stargaze, effectiveDepth));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [paletteId, stargaze, effectiveDepth]);
 }

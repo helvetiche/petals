@@ -22,6 +22,12 @@ type Props = {
   reduce: boolean | null;
 };
 
+function unsplashImageSrcSet(url: string, widths: number[]): string {
+  return widths
+    .map((width) => `${url.replace(/w=\d+/, `w=${width}`)} ${width}w`)
+    .join(", ");
+}
+
 const INITIAL_SAVED_IDS = LIBRARY_RESOURCES.filter(
   (resource) => resource.id !== CURRENT_LIBRARY_RESOURCE.id,
 ).map((resource) => resource.id);
@@ -88,11 +94,18 @@ export function LibraryView({ reduce }: Props) {
         <div className="relative min-h-64 overflow-hidden bg-sage-50 md:min-h-[330px]">
           <img
             src={CURRENT_LIBRARY_RESOURCE.image}
+            srcSet={unsplashImageSrcSet(
+              CURRENT_LIBRARY_RESOURCE.image,
+              [480, 900, 1400],
+            )}
+            sizes="(min-width: 768px) 55vw, 100vw"
             alt="Biology study materials in a bright lab"
             className="absolute inset-0 object-cover"
+            loading="eager"
+            decoding="async"
           />
           <div className="absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent md:bg-linear-to-r md:from-transparent md:to-black/10" />
-          <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-medium text-ink-700 shadow-sm backdrop-blur-md">
+          <span className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-ink-700 shadow-sm">
             <span className="size-1.5 rounded-full bg-sage-600" />
             Currently reading
           </span>
@@ -244,9 +257,12 @@ export function LibraryView({ reduce }: Props) {
                     <div className="relative h-32 w-24 shrink-0 overflow-hidden rounded-[14px] bg-sage-50 sm:h-36 sm:w-28">
                       <img
                         src={resource.image}
+                        srcSet={unsplashImageSrcSet(resource.image, [360, 700])}
+                        sizes="(min-width: 640px) 112px, 96px"
                         alt=""
                         className="h-full w-full object-cover"
                         loading="lazy"
+                        decoding="async"
                       />
                     </div>
 

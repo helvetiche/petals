@@ -78,13 +78,21 @@ export function ContinueCard({ reduce }: Props) {
           </div>
         </section>
         <figure className="relative flex flex-col overflow-hidden border-t border-blush-100 bg-blush-50 lg:border-l lg:border-t-0">
-          <img
-            src="https://picsum.photos/seed/cell-diagram/600/600"
-            alt="Endomembrane system diagram showing ER, Golgi and vesicles"
-            className="h-[130px] w-full flex-1 object-cover lg:h-full lg:min-h-[160px]"
-          />
+          <picture className="contents">
+            <source srcSet="/cell-diagram.avif" type="image/avif" />
+            <img
+              src="/cell-diagram.jpg"
+              alt="Endomembrane system diagram showing ER, Golgi and vesicles"
+              className="h-[130px] w-full flex-1 object-cover lg:h-full lg:min-h-[160px]"
+              width={600}
+              height={600}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+            />
+          </picture>
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/25 to-transparent lg:bg-gradient-to-l" />
-          <figcaption className="absolute bottom-3 left-3 right-3 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/85 p-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] backdrop-blur-md lg:bottom-4 lg:left-4 lg:right-4">
+          <figcaption className="absolute bottom-3 left-3 right-3 flex items-center gap-3 rounded-2xl border border-white/60 bg-white/95 p-3 shadow-[0_8px_24px_rgba(0,0,0,0.08)] lg:bottom-4 lg:left-4 lg:right-4">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sage-700 text-white">
               <PencilSimple size={16} weight="bold" />
             </div>

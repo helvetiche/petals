@@ -1,12 +1,51 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const HEATMAP_CELLS = Array.from({ length: 126 }, (_, index) => index);
-const DASHBOARD_COURSES = Array.from({ length: 3 }, (_, index) => index);
-const COURSE_CARDS = Array.from({ length: 6 }, (_, index) => index);
-const SAVED_RESOURCES = Array.from({ length: 4 }, (_, index) => index);
-const PALETTE_CARDS = Array.from({ length: 6 }, (_, index) => index);
-const WEEK_HEIGHTS = [44, 68, 36, 84, 58, 76, 42, 64];
+const HEATMAP_CELLS = Array.from({ length: 126 }, (_, index) => ({
+  id: `heat-cell-${index}`,
+  index,
+}));
+const MONTH_MARKERS = Array.from(
+  { length: 6 },
+  (_, index) => `month-marker-${index}`,
+);
+const DASHBOARD_COURSES = [
+  "dashboard-course-1",
+  "dashboard-course-2",
+  "dashboard-course-3",
+] as const;
+const COURSE_CARDS = [
+  "catalog-course-1",
+  "catalog-course-2",
+  "catalog-course-3",
+  "catalog-course-4",
+  "catalog-course-5",
+  "catalog-course-6",
+] as const;
+const SAVED_RESOURCES = [
+  "saved-resource-1",
+  "saved-resource-2",
+  "saved-resource-3",
+  "saved-resource-4",
+] as const;
+const PALETTE_CARDS = [
+  "palette-1",
+  "palette-2",
+  "palette-3",
+  "palette-4",
+  "palette-5",
+  "palette-6",
+] as const;
+const WEEK_BARS = [
+  { id: "week-1", height: 44 },
+  { id: "week-2", height: 68 },
+  { id: "week-3", height: 36 },
+  { id: "week-4", height: 84 },
+  { id: "week-5", height: 58 },
+  { id: "week-6", height: 76 },
+  { id: "week-7", height: 42 },
+  { id: "week-8", height: 64 },
+] as const;
 
 type SkeletonBlockProps = {
   children?: ReactNode;
@@ -115,21 +154,24 @@ function DashboardSkeleton() {
 
           <div className="mt-5 overflow-hidden pb-2">
             <div className="mb-2 grid grid-cols-6 gap-8 pl-5 sm:grid-cols-8">
-              {Array.from({ length: 6 }, (_, index) => (
-                <SkeletonBlock key={index} className="h-2.5 w-5 rounded-full" />
+              {MONTH_MARKERS.map((marker) => (
+                <SkeletonBlock
+                  key={marker}
+                  className="h-2.5 w-5 rounded-full"
+                />
               ))}
             </div>
             <div className="grid grid-flow-col grid-rows-7 gap-[3px] pl-5">
               {HEATMAP_CELLS.map((cell) => (
                 <SkeletonBlock
-                  key={cell}
+                  key={cell.id}
                   className={cn(
                     "size-[11px] rounded-[3px]",
-                    cell % 13 === 0
+                    cell.index % 13 === 0
                       ? "bg-sage-400"
-                      : cell % 5 === 0
+                      : cell.index % 5 === 0
                         ? "bg-sage-200"
-                        : cell % 3 === 0
+                        : cell.index % 3 === 0
                           ? "bg-sage-100"
                           : "bg-ink-100",
                   )}
@@ -160,17 +202,17 @@ function DashboardSkeleton() {
             <SkeletonBlock className="ml-auto h-7 w-14 rounded-full bg-sage-300" />
           </div>
           <div className="mt-6 flex h-24 items-end gap-2">
-            {WEEK_HEIGHTS.map((height, index) => (
-              <div key={index} className="flex h-full flex-1 items-end">
+            {WEEK_BARS.map((week) => (
+              <div key={week.id} className="flex h-full flex-1 items-end">
                 <SkeletonBlock
                   className="w-full rounded-t-full bg-sage-300"
-                  style={{ height: `${height}%` }}
+                  style={{ height: `${week.height}%` }}
                 />
               </div>
             ))}
           </div>
           <div className="mt-5 grid grid-cols-2 gap-3 border-t border-dashed border-blush-200 pt-4">
-            {[0, 1].map((stat) => (
+            {(["daily-average", "consistency"] as const).map((stat) => (
               <div
                 key={stat}
                 className="rounded-xl border border-blush-100 bg-blush-50/50 p-3"
@@ -416,6 +458,7 @@ export function ViewSkeleton({ view }: ViewSkeletonProps) {
     <div role="status" aria-busy="true" aria-label={`Loading ${view}`}>
       <span className="sr-only">Loading {view}</span>
       <div aria-hidden="true" className="skeleton-loading w-full">
+        <span className="skeleton-status" />
         {getViewSkeleton(view)}
       </div>
     </div>

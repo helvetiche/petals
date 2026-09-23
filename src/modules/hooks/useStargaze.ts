@@ -1,4 +1,10 @@
-import { useCallback, useLayoutEffect, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   STARGAZE_DEFAULT_DEPTH,
   applyStargazeVars,
@@ -32,29 +38,63 @@ export function useStargaze(paletteId: string) {
     setDepthState(Math.min(100, Math.max(0, Math.round(d))));
   }, []);
 
-  // Layout effect: re-apply night tokens before paint so the pre-paint
-  // inline script in index.html is never visibly clobbered on mount.
+  const previousTheme = useRef<{
+    stargaze: boolean;
+    paletteId: string;
+    depth: number;
+  } | null>(null);
+
+  // Apply only the tokens affected by this change. In particular, dragging the
+  // depth slider while day mode is active must not rewrite the day palette.
   useLayoutEffect(() => {
     if (typeof document === "undefined") return;
-    const palette = getPaletteById(paletteId);
-    document.documentElement.classList.toggle("stargaze", stargaze);
-    document.documentElement.style.setProperty(
-      "color-scheme",
-      stargaze ? "dark" : "light",
-    );
+
+    const previous = previousTheme.current;
+    const modeChanged = !previous || previous.stargaze !== stargaze;
+    const paletteChanged = !previous || previous.paletteId !== paletteId;
+    const depthChanged = !previous || previous.depth !== depth;
+    const onlyDepthChanged =
+      previous?.stargaze === stargaze &&
+      previous.paletteId === paletteId &&
+      depthChanged;
+    const root = document.documentElement;
+    let frame: number | null = null;
+
+    root.classList.toggle("stargaze", stargaze);
+    root.style.setProperty("color-scheme", stargaze ? "dark" : "light");
+
     if (stargaze) {
-      // Light tokens first (reset), then night overrides win.
-      if (palette) applyPaletteVars(palette);
-      applyStargazeVars(paletteId, depth);
-    } else {
-      // Remove night-only tokens first — re-applying the palette alone
-      // would leave leaked values (e.g. light --foreground) behind.
+      if (modeChanged || paletteChanged || depthChanged) {
+        const applyNightTokens = () => applyStargazeVars(paletteId, depth);
+        if (onlyDepthChanged) {
+          frame = window.requestAnimationFrame(applyNightTokens);
+        } else {
+          applyNightTokens();
+        }
+      }
+    } else if (!previous || (modeChanged && previous.stargaze)) {
+      // Night owns several semantic tokens. Restore the palette only when
+      // leaving night mode (and once on mount), not for every depth change.
       clearStargazeVars();
+      const palette = getPaletteById(paletteId);
       if (palette) applyPaletteVars(palette);
     }
-    persistStargaze(stargaze);
-    persistDepth(depth);
+
+    if (!previous || modeChanged) persistStargaze(stargaze);
+    previousTheme.current = { stargaze, paletteId, depth };
+
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+    };
   }, [stargaze, depth, paletteId]);
+
+  // Persist after a short idle period so slider interaction does not perform
+  // synchronous storage work for every input event.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const timeout = window.setTimeout(() => persistDepth(depth), 150);
+    return () => window.clearTimeout(timeout);
+  }, [depth]);
 
   return { stargaze, setStargaze, toggle, depth, setDepth };
 }

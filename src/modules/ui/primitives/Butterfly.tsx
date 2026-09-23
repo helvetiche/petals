@@ -25,7 +25,17 @@ export function Butterfly({ reduce, size = 36, className }: Props) {
       className={cn(className)}
     >
       <m.div
-        animate={reduce ? undefined : { y: [0, -5, 0] }}
+        animate={
+          reduce
+            ? undefined
+            : {
+                transform: [
+                  "translateY(0px)",
+                  "translateY(-5px)",
+                  "translateY(0px)",
+                ],
+              }
+        }
         transition={{
           duration: 3.6,
           repeat: Infinity,

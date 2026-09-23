@@ -10,14 +10,14 @@ type Props = {
 };
 
 /**
- * PageHeader — left-aligned page title. Nothing else: no deck, no icon.
+ * PageHeader — left-aligned page title with a brief, playful introduction.
  * Newsreader semibold keeps it elegant while carrying real weight.
  * Every page gets a butterfly perched at the word's top-right.
  * Remounts per route (key) so each page gets the entrance.
  */
 export function PageHeader({ activeNav, isDark = false }: Props) {
   const reduce = useReducedMotion();
-  const { title } = getPageMeta(activeNav);
+  const { title, description } = getPageMeta(activeNav);
 
   return (
     <m.header key={activeNav} className="mb-6 lg:mb-8">
@@ -35,6 +35,21 @@ export function PageHeader({ activeNav, isDark = false }: Props) {
           <Butterfly reduce={reduce} />
         </span>
       </m.h1>
+      <m.p
+        initial={reduce ? false : { opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: 0.4,
+          delay: reduce ? 0 : 0.08,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        className={cn(
+          "mt-2 max-w-[42ch] text-sm leading-relaxed",
+          isDark ? "text-white/55" : "text-ink-500",
+        )}
+      >
+        {description}
+      </m.p>
     </m.header>
   );
 }

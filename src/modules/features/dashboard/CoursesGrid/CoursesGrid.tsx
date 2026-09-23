@@ -1,7 +1,14 @@
 // Card form — responsive 3-col at xl, 4-col at 2xl, fluid with w-full container
+import { ArrowUpRight, UserCircle } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { COURSES } from "@/modules/core/data/courses";
+import { ButterflyRating } from "@/modules/ui/primitives/ButterflyRating";
+
+function courseImageAvifSrcSet(src: string): string {
+  const base = src.replace(/\.jpg$/, "");
+  return `${base}-360.avif 360w, ${base}-600.avif 600w`;
+}
 
 type Props = {
   reduce: boolean | null;
@@ -10,7 +17,7 @@ type Props = {
 
 export function CoursesGrid({ reduce, isDark }: Props) {
   return (
-    <div className="mt-10">
+    <div className="mt-10 [contain-intrinsic-size:auto_720px] [content-visibility:auto]">
       <div className="flex items-baseline justify-between border-b border-blush-100 pb-3">
         <div>
           <h3
@@ -47,12 +54,22 @@ export function CoursesGrid({ reduce, isDark }: Props) {
             className="group flex flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white transition-colors transition-shadow hover:border-blush-300 hover:shadow-[0_8px_24px_rgba(90,112,96,0.08)]"
           >
             <div className="relative h-[148px] overflow-hidden bg-blush-50">
-              <img
-                src={c.img}
-                alt={c.title}
-                className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]"
-                loading="lazy"
-              />
+              <picture className="contents">
+                <source
+                  type="image/avif"
+                  srcSet={courseImageAvifSrcSet(c.img)}
+                  sizes="(min-width: 1280px) 30vw, (min-width: 640px) 50vw, 100vw"
+                />
+                <img
+                  src={c.img}
+                  alt={c.title}
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none"
+                  width={600}
+                  height={400}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
               <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-ink-700 shadow-sm ring-1 ring-black/5">
                 {c.tag}
               </span>
@@ -64,30 +81,34 @@ export function CoursesGrid({ reduce, isDark }: Props) {
               <h4 className="mt-1 text-[15px] font-medium leading-tight tracking-tight text-ink-900">
                 {c.title}
               </h4>
-              <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-ink-500">
+              <p className="mt-2.5 line-clamp-2 text-sm leading-relaxed text-ink-500">
                 {c.description}
               </p>
-              <div className="mt-3 flex items-center gap-3">
-                <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-blush-100">
-                  <div
-                    className="h-full rounded-full bg-sage-700"
-                    style={{ width: `${c.progress}%` }}
-                  />
-                </div>
-                <span className="font-mono text-xs font-medium text-ink-600">
-                  {c.progress}%
-                </span>
-              </div>
-              <div className="mt-3 flex items-center justify-between border-t border-blush-100 pt-3">
-                <span className="text-xs text-ink-500">
-                  {c.lessons} · {c.time}
-                </span>
-                <span className="text-xs font-medium text-sage-700">
-                  Continue{" "}
-                  <span className="transition-transform group-hover:translate-x-0.5">
-                    →
+              <div className="mt-auto pt-4">
+                <span className="inline-flex min-w-0 items-center gap-2">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-sage-50 text-sage-700 ring-1 ring-sage-100">
+                    <UserCircle size={14} weight="fill" aria-hidden="true" />
+                  </span>
+                  <span className="truncate text-xs font-medium text-ink-700">
+                    {c.instructor}
                   </span>
                 </span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
+                  <span className="flex flex-col items-start gap-1">
+                    <ButterflyRating rating={c.rating} className="shrink-0" />
+                    <span className="text-[10px] leading-none text-ink-500">
+                      {c.reviews} {c.reviews === 1 ? "review" : "reviews"}
+                    </span>
+                  </span>
+                  <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-sage-50 h-8 px-3 text-[11px] font-medium text-sage-700 ring-1 ring-sage-100 transition-colors group-hover:bg-sage-100">
+                    Peek inside
+                    <ArrowUpRight
+                      size={12}
+                      weight="bold"
+                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </div>
               </div>
             </div>
           </m.div>

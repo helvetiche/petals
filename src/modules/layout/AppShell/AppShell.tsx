@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { List } from "@phosphor-icons/react";
-import { Background, NoiseOverlay } from "@/modules/layout/Background";
+import { Background } from "@/modules/layout/Background";
 import { PageHeader } from "@/modules/layout/PageHeader";
 import { DesktopSidebar } from "@/modules/features/navigation/DesktopSidebar";
 import { MobileDrawer } from "@/modules/features/navigation/MobileDrawer";
@@ -45,7 +45,7 @@ export function AppShell({
         <button
           onClick={() => setMobileOpen(true)}
           aria-label="Open navigation menu"
-          className="fixed left-5 top-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-ink-700 shadow-sm ring-1 ring-black/5 backdrop-blur-xl transition hover:bg-white active:scale-[0.96] lg:hidden"
+          className="fixed left-5 top-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink-700 shadow-sm ring-1 ring-black/5 transition hover:bg-white active:scale-[0.96] lg:hidden"
         >
           <List size={18} weight="regular" />
         </button>
@@ -57,7 +57,6 @@ export function AppShell({
           {children}
         </main>
       </div>
-      <NoiseOverlay />
     </div>
   );
 }

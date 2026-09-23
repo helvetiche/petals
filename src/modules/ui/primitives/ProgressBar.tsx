@@ -26,8 +26,8 @@ export function ProgressBar({
         )}
       >
         <div
-          className="h-full rounded-full bg-sage-700 transition-[width] duration-700"
-          style={{ width: `${clamped}%` }}
+          className="h-full w-full origin-left rounded-full bg-sage-700 transition-transform duration-700 motion-reduce:transition-none"
+          style={{ transform: `scaleX(${clamped / 100})` }}
         />
       </div>
     );
@@ -46,8 +46,8 @@ export function ProgressBar({
       aria-valuemax={100}
     >
       <div
-        className="relative h-full overflow-hidden rounded-full bg-sage-700"
-        style={{ width: `${clamped}%` }}
+        className="relative h-full w-full origin-left overflow-hidden rounded-full bg-sage-700"
+        style={{ transform: `scaleX(${clamped / 100})` }}
       >
         <div className="absolute inset-0 bg-gradient-to-r from-sage-700 via-sage-600 to-sage-700 opacity-90" />
       </div>

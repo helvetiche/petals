@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   NAV_STORAGE_KEY,
   getStoredNav,
@@ -29,20 +29,27 @@ export function useActiveNav(
     if (typeof window === "undefined") return fallback;
     return readHash(validLabels) ?? getStoredNav(fallback, validLabels);
   });
+  const activeNavRef = useRef(activeNav);
+
+  // Keep event handlers able to compare against the latest committed route
+  // without putting side effects inside React state updater functions.
+  useEffect(() => {
+    activeNavRef.current = activeNav;
+  }, [activeNav]);
 
   const setActiveNav = useCallback(
     (label: string) => {
       if (!validLabels.includes(label)) return;
-      setActiveNavState((prev) => {
-        if (prev === label) return prev;
-        persistNav(label);
-        if (typeof window !== "undefined") {
-          const target = hashForNav(label);
-          if (window.location.hash !== target) window.location.hash = target;
-          window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-        }
-        return label;
-      });
+      if (activeNavRef.current === label) return;
+
+      activeNavRef.current = label;
+      persistNav(label);
+      if (typeof window !== "undefined") {
+        const target = hashForNav(label);
+        if (window.location.hash !== target) window.location.hash = target;
+        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      }
+      setActiveNavState(label);
     },
     [validLabels],
   );
@@ -68,12 +75,11 @@ export function useActiveNav(
         }
         return;
       }
-      setActiveNavState((prev) => {
-        if (prev === parsed) return prev;
-        persistNav(parsed);
-        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-        return parsed;
-      });
+      if (activeNavRef.current === parsed) return;
+      activeNavRef.current = parsed;
+      persistNav(parsed);
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+      setActiveNavState(parsed);
     };
     window.addEventListener("hashchange", onHashChange);
     return () => window.removeEventListener("hashchange", onHashChange);
@@ -84,12 +90,12 @@ export function useActiveNav(
     const onStorage = (e: StorageEvent) => {
       if (e.key !== NAV_STORAGE_KEY || !e.newValue) return;
       if (!validLabels.includes(e.newValue)) return;
-      setActiveNavState((prev) => {
-        if (prev === e.newValue) return prev as string;
-        const target = hashForNav(e.newValue as string);
-        if (window.location.hash !== target) window.location.hash = target;
-        return e.newValue as string;
-      });
+      const next = e.newValue;
+      if (activeNavRef.current === next) return;
+      activeNavRef.current = next;
+      const target = hashForNav(next);
+      if (window.location.hash !== target) window.location.hash = target;
+      setActiveNavState(next);
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

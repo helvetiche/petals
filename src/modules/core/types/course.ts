@@ -5,8 +5,6 @@ export interface Course {
   title: string;
   meta: string;
   progress: number;
-  lessons: string;
-  time: string;
   tag: string;
   img: string;
   icon: ElementType;
@@ -15,6 +13,9 @@ export interface Course {
   instructor: string;
   level: string;
   students: number;
+  /** Average community rating, from 0 to 5. */
+  rating: number;
+  reviews: number;
 }
 
 export type CourseCategory = "All" | "Biology" | "Mathematics" | "Literature";
