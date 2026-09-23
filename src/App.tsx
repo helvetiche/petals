@@ -4,6 +4,7 @@ import { LazyMotion, domAnimation, useReducedMotion } from "motion/react";
 
 // ── Modular imports — each domain owns its slice ──────────────────────
 import { usePalette } from "@/modules/hooks/usePalette";
+import { useStargaze } from "@/modules/hooks/useStargaze";
 import { AppShell } from "@/modules/layout/AppShell";
 import { DashboardView } from "@/modules/features/dashboard/DashboardView";
 import { CoursesView } from "@/modules/features/courses/CoursesView";
@@ -26,18 +27,21 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("Dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
   const { paletteId, isDark, setPaletteId } = usePalette();
+  // Declared after usePalette so its effect re-applies night tokens last.
+  const { stargaze, toggle: toggleStargaze, depth: nightDepth, setDepth: setNightDepth } = useStargaze(paletteId);
   const reduce = useReducedMotion();
+  const night = isDark || stargaze;
 
   return (
     <LazyMotion features={domAnimation}>
-      <AppShell activeNav={activeNav} setActiveNav={setActiveNav} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen}>
+      <AppShell activeNav={activeNav} setActiveNav={setActiveNav} mobileOpen={mobileOpen} setMobileOpen={setMobileOpen} isDark={night} stargaze={stargaze}>
         <ErrorBoundary label={activeNav} key={activeNav}>
           {activeNav === "Settings" ? (
-            <SettingsView paletteId={paletteId} setPaletteId={setPaletteId} isDark={isDark} />
+            <SettingsView paletteId={paletteId} setPaletteId={setPaletteId} isDark={night} stargaze={stargaze} onToggleStargaze={toggleStargaze} nightDepth={nightDepth} onDepthChange={setNightDepth} />
           ) : activeNav === "Courses" ? (
-            <CoursesView isDark={isDark} reduce={reduce} setActiveNav={setActiveNav} />
+            <CoursesView isDark={night} reduce={reduce} setActiveNav={setActiveNav} />
           ) : activeNav === "Dashboard" ? (
-            <DashboardView isDark={isDark} reduce={reduce} />
+            <DashboardView isDark={night} reduce={reduce} />
           ) : (
             <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />
           )}

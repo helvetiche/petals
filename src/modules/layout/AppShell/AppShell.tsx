@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { List } from "@phosphor-icons/react";
 import { Background, NoiseOverlay } from "@/modules/layout/Background";
-import { AppHeader } from "@/modules/layout/AppHeader";
+import { PageHeader } from "@/modules/layout/PageHeader";
 import { DesktopSidebar } from "@/modules/features/navigation/DesktopSidebar";
 import { MobileDrawer } from "@/modules/features/navigation/MobileDrawer";
 import { NAV_ITEMS } from "@/modules/core/data/navigation";
@@ -10,13 +11,15 @@ type Props = {
   setActiveNav: (v: string) => void;
   mobileOpen: boolean;
   setMobileOpen: (v: boolean) => void;
+  isDark?: boolean;
+  stargaze?: boolean;
   children: ReactNode;
 };
 
-export function AppShell({ activeNav, setActiveNav, mobileOpen, setMobileOpen, children }: Props) {
+export function AppShell({ activeNav, setActiveNav, mobileOpen, setMobileOpen, isDark = false, stargaze = false, children }: Props) {
   return (
     <div className="relative min-h-screen text-ink-900 selection:bg-sage-200">
-      <Background />
+      <Background stargaze={stargaze} />
       <MobileDrawer
         mobileOpen={mobileOpen}
         setMobileOpen={setMobileOpen}
@@ -26,8 +29,18 @@ export function AppShell({ activeNav, setActiveNav, mobileOpen, setMobileOpen, c
       />
       <DesktopSidebar activeNav={activeNav} setActiveNav={setActiveNav} navItems={NAV_ITEMS} />
       <div className="lg:pl-[300px]">
-        <AppHeader activeNav={activeNav} onOpenMenu={() => setMobileOpen(true)} />
-        <main className="w-full px-5 py-8 lg:px-10 lg:py-10">{children}</main>
+        {/* Mobile menu trigger — floats so the top bar can stay gone */}
+        <button
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open navigation menu"
+          className="fixed left-5 top-4 z-30 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/85 text-ink-700 shadow-sm ring-1 ring-black/5 backdrop-blur-xl transition hover:bg-white active:scale-[0.96] lg:hidden"
+        >
+          <List size={18} weight="regular" />
+        </button>
+        <main className="w-full px-5 pb-8 pt-[72px] lg:px-10 lg:py-10">
+          <PageHeader activeNav={activeNav} isDark={isDark} />
+          {children}
+        </main>
       </div>
       <NoiseOverlay />
     </div>

@@ -21,7 +21,7 @@ src/
 │   ├── core/                   # PURE, no React
 │   │   ├── types/              # Course, Palette, NavItem, StreakCell
 │   │   ├── constants/palettes  # 18 palettes, DEFAULT_PALETTE_ID, getPaletteById
-│   │   ├── data/               # COURSES, NAV_ITEMS, STREAK_YEAR_DATA (deterministic)
+│   │   ├── data/               # COURSES, NAV_ITEMS, PAGE_HEADERS, STREAK_YEAR_DATA (deterministic)
 │   │   └── utils/              # cn re-export, palette DOM helpers (storage-safe)
 │   ├── hooks/                  # Stateful logic over core
 │   │   ├── usePalette          # persistence + DOM vars, storage try/catch
@@ -29,14 +29,14 @@ src/
 │   │   └── useStreakData       # year selection, memo
 │   ├── ui/primitives/          # Dumb, reusable
 │   │   ├── ErrorBoundary       # per-feature isolation
-│   │   ├── Card, Badge, ProgressBar
+│   │   ├── Card, Badge, ProgressBar, Butterfly
 │   ├── layout/                 # Shell chrome
 │   │   ├── Background          # decorative gradients + grid + noise (no logic)
-│   │   ├── AppHeader           # top bar
-│   │   └── AppShell            # composes Background + Sidebar + Header + main
+│   │   ├── PageHeader          # page title (left-aligned) + butterfly on Dashboard
+│   │   └── AppShell            # composes Background + Sidebar + PageHeader + floating mobile menu + main
 │   └── features/               # DOMAIN SLICES — never import each other
 │       ├── navigation/         # DesktopSidebar, MobileDrawer
-│       ├── dashboard/          # GreetingHeader, SearchBar, ContinueCard, StreakSection, AnalyticsCard, CoursesGrid, DashboardView
+│       ├── dashboard/          # SearchBar, ContinueCard, StreakSection, AnalyticsCard, CoursesGrid, DashboardView
 │       ├── courses/            # CoursesView (filter + featured + catalog)
 │       ├── settings/           # SettingsView (palette picker + live preview)
 │       └── placeholder/        # PlaceholderView (future routes)

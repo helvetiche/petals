@@ -1,3 +1,3 @@
 export { AppShell } from "./AppShell";
-export { AppHeader } from "./AppHeader";
+export { PageHeader } from "./PageHeader";
 export { Background, NoiseOverlay } from "./Background";

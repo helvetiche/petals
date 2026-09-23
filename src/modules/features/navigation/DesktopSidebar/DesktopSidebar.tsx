@@ -9,41 +9,6 @@ type Props = {
   navItems: NavItem[];
 };
 
-/**
- * Glass texture — inline SVG layer sitting under the card content:
- * two brand-tinted sheens (sage / blush) that the frosted blur reads as refraction,
- * plus a desaturated film grain for material tooth. Decorative only.
- */
-function GlassTexture() {
-  return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-      <defs>
-        <radialGradient id="profile-glass-sage" cx="14%" cy="0%" r="82%">
-          <stop offset="0%" stopColor="#D6E0D4" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="#D6E0D4" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="profile-glass-blush" cx="96%" cy="104%" r="74%">
-          <stop offset="0%" stopColor="#FCE7EA" stopOpacity="0.38" />
-          <stop offset="100%" stopColor="#FCE7EA" stopOpacity="0" />
-        </radialGradient>
-        <filter id="profile-glass-grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="4" stitchTiles="stitch" />
-          <feColorMatrix type="saturate" values="0" />
-        </filter>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#profile-glass-sage)" />
-      <rect width="100%" height="100%" fill="url(#profile-glass-blush)" />
-      <rect
-        width="100%"
-        height="100%"
-        filter="url(#profile-glass-grain)"
-        opacity="0.07"
-        style={{ mixBlendMode: "multiply" }}
-      />
-    </svg>
-  );
-}
-
 export function DesktopSidebar({ activeNav, setActiveNav, navItems }: Props) {
   const profile = USER_PROFILE;
   const topPercent = Math.max(1, Math.round((profile.rank / profile.cohortSize) * 100));
@@ -51,26 +16,24 @@ export function DesktopSidebar({ activeNav, setActiveNav, navItems }: Props) {
 
   return (
     <aside className="fixed left-0 top-0 z-30 hidden h-dvh w-[300px] flex-col border-r border-black/[0.06] bg-white lg:flex">
-      {/* ── Profile — full-width card.svg background, glass card centered on it ── */}
-      {/* Block sits flush at the sidebar top; the card's m-2.5 gives an equal 10px
-          frame on every side, which also makes the background ≈ card + 10% */}
+      {/* ── Profile — mono header art + glass card overlapping it ── */}
       <div className="relative shrink-0">
-        {/* Background: full sidebar width, square corners, flush to the top edge */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-blush-50"
-          style={{
-            backgroundImage: "url('/card.svg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
+        {/* Mono backdrop — full-width, full height of this block; glass sits inside it */}
+        <div aria-hidden="true" className="sidebar-mono absolute inset-0 isolate overflow-hidden bg-blush-50">
+          <div
+            className="sidebar-mono-img absolute inset-0"
+            style={{
+              backgroundImage: "url('/card.svg')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          />
+          <div className="sidebar-mono-tint absolute inset-0" />
+          <div className="sidebar-mono-fade absolute inset-0" />
+        </div>
 
-        {/* Glass card: m-2.5 gives one equal 10px frame on all four sides,
-            so the background = card + 20px ≈ card + 10% */}
+        {/* Glass card inside the backdrop — m-2.5 gives the equal padding frame */}
         <div className="profile-glass relative m-2.5 rounded-[22px] p-4">
-          <GlassTexture />
-
             <div className="relative">
               <div className="flex items-center gap-3">
                 <span className="relative shrink-0">
