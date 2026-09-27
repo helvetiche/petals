@@ -3,6 +3,7 @@ import { GearSix, X } from "@phosphor-icons/react";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
+import { Overlay } from "@/modules/ui/primitives/Overlay";
 import type { NavItem } from "@/modules/core/types";
 
 type Props = {
@@ -27,30 +28,27 @@ export function MobileDrawer({
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, setMobileOpen]);
 
   return (
     <AnimatePresence>
       {mobileOpen && (
         <>
-          <m.div
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduce ? 0 : 0.18 }}
-            className="fixed inset-0 z-40 bg-ink-900/30 lg:hidden"
-            onClick={() => setMobileOpen(false)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
-                setMobileOpen(false);
-              }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label="Close navigation menu"
+          <Overlay
+            onClose={() => setMobileOpen(false)}
+            blur="sm"
+            dim="soft"
+            className="z-40 lg:hidden"
           />
           <m.div
             initial={reduce ? false : { transform: "translateX(-320px)" }}

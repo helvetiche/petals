@@ -5,3 +5,7 @@ export { Badge } from "./primitives/Badge";
 export { Butterfly } from "./primitives/Butterfly";
 export { ButterflyRating } from "./primitives/ButterflyRating";
 export { ViewSkeleton } from "./primitives/ViewSkeleton";
+export { Overlay } from "./primitives/Overlay";
+export type { OverlayBlur, OverlayDim } from "./primitives/Overlay";
+export { Modal } from "./primitives/Modal";
+export type { ModalSize } from "./primitives/Modal";

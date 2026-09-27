@@ -116,7 +116,81 @@ body {
   }
 }
 
-/* ── Sidebar mono art — palette-reactive monochrome ──
+/* ── Themed overlay (modal / drawer backdrop) ──
+   Dark veil derived from the active theme, not a fixed black:
+   - Day: ink-900 tint so it follows light palettes.
+   - Night (.stargaze): the palette's own stargaze-sky so the veil
+     stays dark (ink-900 flips to starlight at night and can't be used).
+   Blur lives behind --overlay-blur so callers pick density without
+   touching color. Fixed/sticky hosts only — never on scrolling content. */
+.themed-overlay {
+  --overlay-blur: 8px;
+  background: color-mix(in srgb, var(--color-ink-900) 42%, transparent);
+  -webkit-backdrop-filter: blur(var(--overlay-blur)) saturate(1.08);
+  backdrop-filter: blur(var(--overlay-blur)) saturate(1.08);
+}
+
+.themed-overlay--blur-none {
+  --overlay-blur: 0px;
+}
+.themed-overlay--blur-sm {
+  --overlay-blur: 4px;
+}
+.themed-overlay--blur-md {
+  --overlay-blur: 8px;
+}
+.themed-overlay--blur-lg {
+  --overlay-blur: 16px;
+}
+.themed-overlay--blur-none {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.themed-overlay--soft {
+  background: color-mix(in srgb, var(--color-ink-900) 28%, transparent);
+}
+.themed-overlay--strong {
+  background: color-mix(in srgb, var(--color-ink-900) 58%, transparent);
+}
+
+.stargaze .themed-overlay {
+  background: color-mix(
+    in srgb,
+    var(--stargaze-sky, #0d1412) 72%,
+    transparent
+  );
+}
+.stargaze .themed-overlay--soft {
+  background: color-mix(
+    in srgb,
+    var(--stargaze-sky, #0d1412) 55%,
+    transparent
+  );
+}
+.stargaze .themed-overlay--strong {
+  background: color-mix(
+    in srgb,
+    var(--stargaze-sky, #0d1412) 84%,
+    transparent
+  );
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .themed-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--color-ink-900) 62%, transparent);
+  }
+  .stargaze .themed-overlay {
+    background: color-mix(
+      in srgb,
+      var(--stargaze-sky, #0d1412) 88%,
+      transparent
+    );
+  }
+}
+   /* ── Sidebar mono art — palette-reactive monochrome ──
    A small alpha tint replaces a full-surface blend mode. */
 .sidebar-mono-img {
   filter: grayscale(1) contrast(1.12) brightness(0.98);
