@@ -1,4 +1,9 @@
-export type { Course, CourseCategory } from "./course";
+export type {
+  Course,
+  CourseCategory,
+  CourseModule,
+  CourseResource,
+} from "./course";
 export type {
   LibraryCategory,
   LibraryResource,

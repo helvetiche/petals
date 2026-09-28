@@ -1,20 +1,15 @@
-import {
-  useEffect,
-  useId,
-  useRef,
-  type ReactNode,
-  type RefObject,
-} from "react";
+import { useId, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { Overlay, type OverlayBlur, type OverlayDim } from "../Overlay";
 
 export type ModalSize = "sm" | "md" | "lg";
 
-type ModalProps = {
+export type ModalProps = {
   /** Visibility — false renders nothing (portal unmounted). */
   open: boolean;
   onClose: () => void;
@@ -69,30 +64,13 @@ export function Modal({
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // Scroll lock + Escape + focus management, active only while open.
-  useEffect(() => {
-    if (!open || typeof document === "undefined") return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && dismissOnEscape) onClose();
-    };
-    document.addEventListener("keydown", onKeyDown);
-
-    // Focus the dialog (or caller-specified target) so screen readers land.
-    const target = initialFocusRef?.current ?? panelRef.current;
-    target?.focus({ preventScroll: true });
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener("keydown", onKeyDown);
-      previouslyFocused?.focus?.({ preventScroll: true });
-    };
-  }, [open, onClose, dismissOnEscape, initialFocusRef]);
+  useOverlayDismiss({
+    open,
+    onClose,
+    panelRef,
+    dismissOnEscape,
+    initialFocusRef,
+  });
 
   if (typeof document === "undefined") return null;
 
