@@ -9,7 +9,7 @@ import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { Overlay, type OverlayBlur, type OverlayDim } from "../Overlay";
 
 export type DrawerSide = "right" | "left";
-export type DrawerWidth = "sm" | "md" | "lg" | "full";
+export type DrawerWidth = "sm" | "md" | "lg" | "xl" | "full";
 
 export type DrawerProps = {
   /** Visibility — false renders nothing (portal unmounted). */
@@ -41,6 +41,7 @@ const WIDTH_CLASS: Record<DrawerWidth, string> = {
   sm: "sm:max-w-[360px]",
   md: "sm:max-w-[440px]",
   lg: "sm:max-w-[560px]",
+  xl: "sm:w-[75vw] sm:max-w-[75vw]",
   full: "sm:max-w-none",
 };
 

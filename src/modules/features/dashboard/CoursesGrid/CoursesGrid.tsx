@@ -1,9 +1,12 @@
 // Card form — responsive 3-col at xl, 4-col at 2xl, fluid with w-full container
+import { useState } from "react";
 import { ArrowUpRight, UserCircle } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { COURSES } from "@/modules/core/data/courses";
 import { ButterflyRating } from "@/modules/ui/primitives/ButterflyRating";
+import { CoursePeekDrawer } from "@/modules/features/courses/CoursePeekDrawer";
+import type { Course } from "@/modules/core/types";
 
 function courseImageAvifSrcSet(src: string): string {
   const base = src.replace(/\.jpg$/, "");
@@ -16,6 +19,8 @@ type Props = {
 };
 
 export function CoursesGrid({ reduce, isDark }: Props) {
+  const [peekCourse, setPeekCourse] = useState<Course | null>(null);
+
   return (
     <div className="mt-10 [contain-intrinsic-size:auto_720px] [content-visibility:auto]">
       <div className="flex items-baseline justify-between border-b border-blush-100 pb-3">
@@ -51,7 +56,8 @@ export function CoursesGrid({ reduce, isDark }: Props) {
               delay: i * 0.04,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="group flex flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white transition-colors transition-shadow hover:border-blush-300 hover:shadow-[0_8px_24px_rgba(90,112,96,0.08)]"
+            onClick={() => setPeekCourse(c)}
+            className="group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border border-blush-200 bg-white transition-colors transition-shadow hover:border-blush-300 hover:shadow-[0_8px_24px_rgba(90,112,96,0.08)]"
           >
             <div className="relative h-[148px] overflow-hidden bg-blush-50">
               <picture className="contents">
@@ -100,20 +106,30 @@ export function CoursesGrid({ reduce, isDark }: Props) {
                       {c.reviews} {c.reviews === 1 ? "review" : "reviews"}
                     </span>
                   </span>
-                  <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-sage-50 h-8 px-3 text-[11px] font-medium text-sage-700 ring-1 ring-sage-100 transition-colors group-hover:bg-sage-100">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPeekCourse(c);
+                    }}
+                    aria-label={`Peek inside ${c.title}`}
+                    className="ml-auto inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-sage-50 px-3 text-[11px] font-medium text-sage-700 ring-1 ring-sage-100 transition-colors group-hover:bg-sage-100"
+                  >
                     Peek inside
                     <ArrowUpRight
                       size={12}
                       weight="bold"
                       className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                     />
-                  </span>
+                  </button>
                 </div>
               </div>
             </div>
           </m.div>
         ))}
       </div>
+
+      <CoursePeekDrawer course={peekCourse} onClose={() => setPeekCourse(null)} />
     </div>
   );
 }
