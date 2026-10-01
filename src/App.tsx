@@ -20,32 +20,34 @@ import { usePalette } from "@/modules/hooks/usePalette";
 import { useStargaze } from "@/modules/hooks/useStargaze";
 import { useDynamicFavicon } from "@/modules/hooks/useDynamicFavicon";
 import { NAV_ITEMS } from "@/modules/core/data/navigation";
-import { AppShell } from "@/modules/layout/AppShell";
+import { AppShell } from "@/modules/layout/AppShell/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
 import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
 // The dashboard is the default route, so keep its critical view in the
 // initial chunk. Secondary views remain lazy below.
-import { DashboardView } from "@/modules/features/dashboard/DashboardView";
+import { DashboardView } from "@/modules/features/dashboard/DashboardView/DashboardView";
 
 const CoursesView = lazy(() =>
-  import("@/modules/features/courses/CoursesView").then((m) => ({
+  import("@/modules/features/courses/CoursesView/CoursesView").then((m) => ({
     default: m.CoursesView,
   })),
 );
 const LibraryView = lazy(() =>
-  import("@/modules/features/library/LibraryView").then((m) => ({
+  import("@/modules/features/library/LibraryView/LibraryView").then((m) => ({
     default: m.LibraryView,
   })),
 );
 const SettingsView = lazy(() =>
-  import("@/modules/features/settings/SettingsView").then((m) => ({
+  import("@/modules/features/settings/SettingsView/SettingsView").then((m) => ({
     default: m.SettingsView,
   })),
 );
 const PlaceholderView = lazy(() =>
-  import("@/modules/features/placeholder/PlaceholderView").then((m) => ({
-    default: m.PlaceholderView,
-  })),
+  import("@/modules/features/placeholder/PlaceholderView/PlaceholderView").then(
+    (m) => ({
+      default: m.PlaceholderView,
+    }),
+  ),
 );
 
 /**

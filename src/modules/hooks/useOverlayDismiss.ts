@@ -1,4 +1,4 @@
-// Reading this as: the one behavior contract for a full-viewport overlay panel — scroll lock, Escape dismissal, focus trap, focus restore. Shared so Modal and Drawer cannot drift apart.
+// The one behavior contract for a full-viewport overlay panel — scroll lock, Escape dismissal, focus trap, focus restore.
 import { useEffect, type RefObject } from "react";
 
 const FOCUSABLE_SELECTOR = [
@@ -24,11 +24,6 @@ export type UseOverlayDismissOptions = {
   open: boolean;
   onClose: () => void;
   panelRef: RefObject<HTMLElement | null>;
-  dismissOnEscape?: boolean;
-  /** Cycle Tab within the panel. Keep on for `aria-modal` surfaces. */
-  trapFocus?: boolean;
-  /** Element to focus on open. Defaults to the panel itself. */
-  initialFocusRef?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -45,9 +40,6 @@ export function useOverlayDismiss({
   open,
   onClose,
   panelRef,
-  dismissOnEscape = true,
-  trapFocus = true,
-  initialFocusRef,
 }: UseOverlayDismissOptions): void {
   useEffect(() => {
     if (!open || typeof document === "undefined") return;
@@ -58,11 +50,11 @@ export function useOverlayDismiss({
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && dismissOnEscape) {
+      if (event.key === "Escape") {
         onClose();
         return;
       }
-      if (event.key !== "Tab" || !trapFocus) return;
+      if (event.key !== "Tab") return;
 
       const panel = panelRef.current;
       if (!panel) return;
@@ -89,7 +81,7 @@ export function useOverlayDismiss({
     };
 
     document.addEventListener("keydown", onKeyDown);
-    (initialFocusRef?.current ?? panelRef.current)?.focus({
+    panelRef.current?.focus({
       preventScroll: true,
     });
 
@@ -98,5 +90,5 @@ export function useOverlayDismiss({
       document.removeEventListener("keydown", onKeyDown);
       previouslyFocused?.focus?.({ preventScroll: true });
     };
-  }, [open, onClose, panelRef, dismissOnEscape, trapFocus, initialFocusRef]);
+  }, [open, onClose, panelRef]);
 }

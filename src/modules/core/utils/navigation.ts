@@ -4,6 +4,8 @@
  * routes, no router dep) while making pages shareable + history-aware.
  */
 
+import { getStored, persist } from "@/modules/core/utils/storage";
+
 export const NAV_STORAGE_KEY = "petals-active-nav";
 
 /**
@@ -54,24 +56,16 @@ export function parseHashToNav(
 }
 
 export function getStoredNav(fallback: string, validLabels: string[]): string {
-  try {
-    const saved = localStorage.getItem(NAV_STORAGE_KEY);
-    if (saved) {
-      // Migrate pre-rename sessions ("Dashboard" → "Bloom Space").
-      const migrated = resolveLegacyNav(saved);
-      if (validLabels.includes(migrated)) return migrated;
-      if (validLabels.includes(saved)) return saved;
-    }
-  } catch {
-    // storage unavailable (SSR/private mode) — fall through
+  const saved = getStored(NAV_STORAGE_KEY, fallback);
+  if (saved !== fallback) {
+    // Migrate pre-rename sessions ("Dashboard" → "Bloom Space").
+    const migrated = resolveLegacyNav(saved);
+    if (validLabels.includes(migrated)) return migrated;
+    if (validLabels.includes(saved)) return saved;
   }
   return fallback;
 }
 
 export function persistNav(label: string): void {
-  try {
-    localStorage.setItem(NAV_STORAGE_KEY, label);
-  } catch {
-    // ignore write failures
-  }
+  persist(NAV_STORAGE_KEY, label);
 }

@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
-import { ContinueCard } from "@/modules/features/dashboard/ContinueCard";
-import { StreakSection } from "@/modules/features/dashboard/StreakSection";
-import { AnalyticsCard } from "@/modules/features/dashboard/AnalyticsCard";
-import { CoursesGrid } from "@/modules/features/dashboard/CoursesGrid";
+import { ContinueCard } from "@/modules/features/dashboard/ContinueCard/ContinueCard";
+import { StreakSection } from "@/modules/features/dashboard/StreakSection/StreakSection";
+import { AnalyticsCard } from "@/modules/features/dashboard/AnalyticsCard/AnalyticsCard";
+import { CoursesGrid } from "@/modules/features/dashboard/CoursesGrid/CoursesGrid";
 import { useStreakData } from "@/modules/hooks/useStreakData";
 
 type Props = {

@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { List } from "@phosphor-icons/react";
-import { Background } from "@/modules/layout/Background";
-import { PageHeader } from "@/modules/layout/PageHeader";
-import { DesktopSidebar } from "@/modules/features/navigation/DesktopSidebar";
-import { MobileDrawer } from "@/modules/features/navigation/MobileDrawer";
+import { Background } from "@/modules/layout/Background/Background";
+import { PageHeader } from "@/modules/layout/PageHeader/PageHeader";
+import { DesktopSidebar } from "@/modules/features/navigation/DesktopSidebar/DesktopSidebar";
+import { MobileDrawer } from "@/modules/features/navigation/MobileDrawer/MobileDrawer";
 import { NAV_ITEMS } from "@/modules/core/data/navigation";
 
 type Props = {

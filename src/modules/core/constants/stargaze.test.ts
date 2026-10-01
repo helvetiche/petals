@@ -4,8 +4,8 @@ import {
   depthLabel,
   getStargazeColors,
   getStargazeSky,
-  mixHex,
 } from "@/modules/core/constants/stargaze";
+import { mixHex } from "@/modules/core/utils/favicon";
 
 describe("stargaze", () => {
   it("blends hex colors", () => {

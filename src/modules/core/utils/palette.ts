@@ -1,4 +1,5 @@
 import type { Palette } from "@/modules/core/types";
+import { getStored, persist } from "@/modules/core/utils/storage";
 
 const STORAGE_KEY = "petals-palette";
 
@@ -10,21 +11,13 @@ export function getStoredPaletteId(
   fallback: string,
   validIds: string[],
 ): string {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved && validIds.includes(saved)) return saved;
-  } catch {
-    // storage unavailable (SSR/private mode) — fall through
-  }
+  const saved = getStored(STORAGE_KEY, fallback);
+  if (validIds.includes(saved)) return saved;
   return fallback;
 }
 
 export function persistPaletteId(id: string): void {
-  try {
-    localStorage.setItem(STORAGE_KEY, id);
-  } catch {
-    // ignore write failures
-  }
+  persist(STORAGE_KEY, id);
 }
 
 export function applyPaletteVars(palette: Palette): void {
