@@ -20,6 +20,8 @@ import { Overlay } from "@/modules/ui/primitives/Overlay/Overlay";
 type Props = {
   open: boolean;
   onClose: () => void;
+  /** Fired when "Create Study Materials" is picked (opens the builder). */
+  onSelectStudyMaterials?: () => void;
 };
 
 const OPTIONS: ReadonlyArray<{
@@ -45,7 +47,7 @@ const OPTIONS: ReadonlyArray<{
   },
 ];
 
-export function CreateModal({ open, onClose }: Props) {
+export function CreateModal({ open, onClose, onSelectStudyMaterials }: Props) {
   const reduce = useReducedMotion();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -102,7 +104,12 @@ export function CreateModal({ open, onClose }: Props) {
                   <li key={opt.id}>
                     <button
                       type="button"
-                      onClick={onClose}
+                      onClick={() => {
+                        onClose();
+                        if (opt.id === "study-materials") {
+                          onSelectStudyMaterials?.();
+                        }
+                      }}
                       className="group flex w-full items-center gap-4 rounded-2xl border border-black/[0.06] bg-white p-4 text-left transition hover:border-black/10 hover:bg-blush-50/40 active:scale-[0.99]"
                     >
                       <span

@@ -18,6 +18,7 @@ export interface MatchingPair {
 interface BaseQuestion {
   id: string;
   prompt: string;
+  description: string;
   points: number;
   explanation: string;
 }

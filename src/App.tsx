@@ -69,10 +69,14 @@ const PlaceholderView = lazy(() =>
  */
 export default function App() {
   // Stable identity so hash/storage listeners don't resubscribe per render.
+  // "Builder" is a hidden route (no sidebar entry): Create → Study Materials
+  // navigates to #/builder so the builder is a real page with back-button
+  // support, not just an overlay.
   const validLabels = useMemo(
     () => [
       ...NAV_ITEMS.map((n) => n.label),
       ...ACCOUNT_ITEMS.map((a) => a.label),
+      "Builder",
     ],
     [],
   );
@@ -82,10 +86,6 @@ export default function App() {
     "Garden",
   );
   const [mobileOpen, setMobileOpen] = useState(false);
-  // Quiz Builder (Canva-style) — full-screen overlay opened from Create.
-  const [builderOpen, setBuilderOpen] = useState(false);
-  const openBuilder = useCallback(() => setBuilderOpen(true), []);
-  const closeBuilder = useCallback(() => setBuilderOpen(false), []);
 
   // Click navigation also dismisses the mobile drawer.
   const setActiveNav = useCallback(
@@ -96,6 +96,14 @@ export default function App() {
     [setActiveNavState],
   );
 
+  // Quiz Builder (Canva-style) is a real page: Create → "Create Study
+  // Materials" navigates to #/builder, back returns to Garden.
+  const openBuilder = useCallback(() => setActiveNav("Builder"), [setActiveNav]);
+  const closeBuilder = useCallback(
+    () => setActiveNav("Garden"),
+    [setActiveNav],
+  );
+
   // Back/forward (hashchange) should never leave the drawer stranded open.
   useEffect(() => {
     const close = () => setMobileOpen(false);
@@ -104,7 +112,11 @@ export default function App() {
   }, []);
 
   // Move focus to content on route change for screen-reader users.
+  // Skipped on the Builder page: it traps focus in its own full-screen
+  // panel, so pulling focus back to #main-content would strand keyboard
+  // users behind the overlay.
   useEffect(() => {
+    if (activeNav === "Builder") return;
     document.getElementById("main-content")?.setAttribute("tabIndex", "-1");
     document.getElementById("main-content")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
@@ -168,7 +180,7 @@ export default function App() {
                   reduce={reduce}
                   setActiveNav={setActiveNav}
                 />
-              ) : activeNav === "Garden" ? (
+              ) : activeNav === "Garden" || activeNav === "Builder" ? (
                 <DashboardView
                   isDark={night}
                   reduce={reduce}
@@ -183,7 +195,11 @@ export default function App() {
             </Suspense>
           </ErrorBoundary>
         </AppShell>
-        <BuilderView open={builderOpen} onClose={closeBuilder} />
+        <BuilderView
+          open={activeNav === "Builder"}
+          stargaze={stargaze}
+          onClose={closeBuilder}
+        />
       </LazyMotion>
     </MotionConfig>
   );

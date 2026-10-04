@@ -118,6 +118,23 @@ export function useQuizBuilder(initial?: QuizDraft) {
     [draft, touch],
   );
 
+  const moveQuestionTo = useCallback(
+    (id: string, to: number) => {
+      const from = draft.questions.findIndex((q) => q.id === id);
+      if (from < 0) return;
+      const clamped = Math.max(
+        0,
+        Math.min(draft.questions.length - 1, to),
+      );
+      if (clamped === from) return;
+      const questions = [...draft.questions];
+      const [item] = questions.splice(from, 1);
+      questions.splice(clamped, 0, item);
+      touch({ ...draft, questions });
+    },
+    [draft, touch],
+  );
+
   const reset = useCallback(() => {
     const fresh = createQuizDraft();
     setDraft(fresh);
@@ -138,6 +155,7 @@ export function useQuizBuilder(initial?: QuizDraft) {
     duplicateQuestion,
     deleteQuestion,
     moveQuestion,
+    moveQuestionTo,
     reset,
   };
 }

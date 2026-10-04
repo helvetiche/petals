@@ -31,7 +31,7 @@ function blankPairs(): MatchingPair[] {
 
 export function createQuestion(type: QuestionType): QuizQuestion {
   const id = uid("q");
-  const base = { id, prompt: "", points: 1, explanation: "" };
+  const base = { id, prompt: "", description: "", points: 1, explanation: "" };
   switch (type) {
     case "multiple-choice": {
       const options = blankOptions();

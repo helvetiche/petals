@@ -14,7 +14,7 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
   if (!q) return null;
 
   return (
-    <div className="min-w-0 flex-1 overflow-y-auto bg-blush-50 p-3 sm:p-6">
+    <div className="min-w-0 flex-1 overflow-y-auto bg-transparent p-3 sm:p-6">
       <div className="mx-auto w-full max-w-[560px]">
         <p className="mb-3 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-ink-300">
           Learner preview · slide {idx + 1} of {draft.questions.length}
@@ -26,6 +26,11 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
           <p className="font-serif text-[19px] font-semibold leading-snug text-ink-900">
             {q.prompt.trim() || "Untitled question…"}
           </p>
+          {(q.description ?? "").trim() && (
+            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-500">
+              {q.description}
+            </p>
+          )}
           <div className="mt-4">
             <PreviewBody
               q={q}

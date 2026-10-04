@@ -14,7 +14,9 @@ import {
 } from "@/modules/features/builder/quizFactory";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { BuilderTopBar } from "@/modules/features/builder/BuilderView/BuilderTopBar";
-import { QuestionRail } from "@/modules/features/builder/BuilderView/QuestionRail";
+import { Background } from "@/modules/layout/Background/Background";
+import { ToolsSidebar } from "@/modules/features/builder/BuilderView/ToolsSidebar";
+import { SeedlingStrip } from "@/modules/features/builder/BuilderView/SeedlingStrip";
 import { QuestionCanvas } from "@/modules/features/builder/BuilderView/QuestionCanvas";
 import { InspectorPanel } from "@/modules/features/builder/BuilderView/InspectorPanel";
 import { BuilderPreview } from "@/modules/features/builder/BuilderView/BuilderPreview";
@@ -22,11 +24,12 @@ import { BuilderPreview } from "@/modules/features/builder/BuilderView/BuilderPr
 type Props = {
   open: boolean;
   initial?: QuizDraft;
+  stargaze?: boolean;
   onClose: () => void;
   onSave?: (draft: QuizDraft) => void;
 };
 
-export function BuilderView({ open, initial, onClose, onSave }: Props) {
+export function BuilderView({ open, initial, stargaze = false, onClose, onSave }: Props) {
   const reduce = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const builder = useQuizBuilder(initial);
@@ -74,8 +77,10 @@ export function BuilderView({ open, initial, onClose, onSave }: Props) {
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
           transition={reduce ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[70] flex flex-col bg-blush-50"
+          className="fixed inset-0 z-[70] flex flex-col bg-[var(--background)]"
         >
+          {/* Themed canvas — space (stargaze) or grid (day), same as the app shell. */}
+          <Background stargaze={stargaze} />
           <BuilderTopBar
             title={builder.draft.title}
             onTitleChange={builder.setTitle}
@@ -90,46 +95,47 @@ export function BuilderView({ open, initial, onClose, onSave }: Props) {
             }
             onClose={onClose}
           />
-          <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+              {!previewing && <ToolsSidebar onAdd={builder.addQuestion} />}
+              {previewing ? (
+                <BuilderPreview draft={builder.draft} />
+              ) : builder.active ? (
+                <QuestionCanvas
+                  question={builder.active}
+                  index={builder.activeIndex}
+                  total={builder.draft.questions.length}
+                  onUpdate={builder.updateQuestion}
+                />
+              ) : null}
+              {!previewing && builder.active && (
+                <InspectorPanel
+                  question={builder.active}
+                  index={builder.activeIndex}
+                  description={builder.draft.description}
+                  onDescriptionChange={builder.setDescription}
+                  onTypeChange={handleTypeChange}
+                  onUpdate={builder.updateQuestion}
+                />
+              )}
+            </div>
             {!previewing && (
-              <QuestionRail
+              <SeedlingStrip
                 questions={builder.draft.questions}
                 activeId={builder.activeId}
                 onSelect={(id) => {
                   builder.setActiveId(id);
                   setPreviewing(false);
                 }}
-                onAdd={builder.addQuestion}
                 onDuplicate={builder.duplicateQuestion}
                 onDelete={builder.deleteQuestion}
                 onMove={builder.moveQuestion}
-              />
-            )}
-            {previewing ? (
-              <BuilderPreview draft={builder.draft} />
-            ) : builder.active ? (
-              <QuestionCanvas
-                question={builder.active}
-                index={builder.activeIndex}
-                total={builder.draft.questions.length}
-                onUpdate={builder.updateQuestion}
-              />
-            ) : null}
-            {!previewing && builder.active && (
-              <InspectorPanel
-                question={builder.active}
-                index={builder.activeIndex}
-                description={builder.draft.description}
-                onDescriptionChange={builder.setDescription}
-                onTypeChange={handleTypeChange}
-                onUpdate={builder.updateQuestion}
+                onMoveTo={builder.moveQuestionTo}
               />
             )}
           </div>
-          {/* Mobile add-row lives inside QuestionRail; keep bottom safe-area. */}
           <div className="shrink-0 border-t border-blush-200 bg-white px-4 py-2 text-center text-[11px] text-ink-300 lg:hidden">
-            Canva-style builder · pick a slide, edit in the middle, tune on
-            the right
+            Tools up top · seedlings below · tune on the right
           </div>
         </m.div>
       )}

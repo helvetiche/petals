@@ -39,6 +39,10 @@ export const PAGE_HEADERS: Record<string, PageMeta> = {
     title: "Settings",
     description: "Make this little garden feel like yours.",
   },
+  Builder: {
+    title: "Builder",
+    description: "Grow a quiz slide by slide — choice, identification, true or false, matching.",
+  },
 };
 
 /** Fallback keeps unknown routes readable instead of blank. */
