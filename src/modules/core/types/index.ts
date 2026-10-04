@@ -14,3 +14,15 @@ export type { NavItem, ActiveNav } from "./navigation";
 export type { PageMeta } from "./page";
 export type { StreakCell, YearStreakMap } from "./streak";
 export type { UserProfile } from "./profile";
+export type {
+  QuestionType,
+  ChoiceOption,
+  MatchingPair,
+  MultipleChoiceQuestion,
+  IdentificationQuestion,
+  TrueFalseQuestion,
+  MatchingQuestion,
+  QuizQuestion,
+  QuizDraft,
+} from "./quiz";
+export { QUESTION_TYPES } from "./quiz";

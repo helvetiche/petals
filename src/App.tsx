@@ -26,6 +26,7 @@ import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
 // The dashboard is the default route, so keep its critical view in the
 // initial chunk. Secondary views remain lazy below.
 import { DashboardView } from "@/modules/features/dashboard/DashboardView/DashboardView";
+import { BuilderView } from "@/modules/features/builder";
 
 const CoursesView = lazy(() =>
   import("@/modules/features/courses/CoursesView/CoursesView").then((m) => ({
@@ -81,6 +82,10 @@ export default function App() {
     "Garden",
   );
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Quiz Builder (Canva-style) — full-screen overlay opened from Create.
+  const [builderOpen, setBuilderOpen] = useState(false);
+  const openBuilder = useCallback(() => setBuilderOpen(true), []);
+  const closeBuilder = useCallback(() => setBuilderOpen(false), []);
 
   // Click navigation also dismisses the mobile drawer.
   const setActiveNav = useCallback(
@@ -135,6 +140,7 @@ export default function App() {
           setMobileOpen={setMobileOpen}
           isDark={night}
           stargaze={stargaze}
+          onCreateGarden={openBuilder}
         >
           <ErrorBoundary label={activeNav} key={activeNav}>
             <Suspense fallback={<ViewSkeleton view={activeNav} />}>
@@ -163,7 +169,11 @@ export default function App() {
                   setActiveNav={setActiveNav}
                 />
               ) : activeNav === "Garden" ? (
-                <DashboardView isDark={night} reduce={reduce} />
+                <DashboardView
+                  isDark={night}
+                  reduce={reduce}
+                  onCreate={openBuilder}
+                />
               ) : (
                 <PlaceholderView
                   activeNav={activeNav}
@@ -173,6 +183,7 @@ export default function App() {
             </Suspense>
           </ErrorBoundary>
         </AppShell>
+        <BuilderView open={builderOpen} onClose={closeBuilder} />
       </LazyMotion>
     </MotionConfig>
   );
