@@ -23,7 +23,7 @@ function readHash(validLabels: string[]): string | null {
  */
 export function useActiveNav(
   validLabels: string[],
-  fallback = "Bloom Space",
+  fallback = "Garden",
 ): [string, (v: string) => void] {
   const [activeNav, setActiveNavState] = useState<string>(() => {
     if (typeof window === "undefined") return fallback;
@@ -105,9 +105,7 @@ export function useActiveNav(
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.title =
-        activeNav === "Bloom Space"
-          ? "Petals Learn"
-          : `${activeNav} · Petals Learn`;
+        activeNav === "Garden" ? "Garden — garden of knowledge" : `${activeNav} · Garden`;
     }
   }, [activeNav]);
 

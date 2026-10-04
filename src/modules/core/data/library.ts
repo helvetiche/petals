@@ -15,7 +15,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
     title: "Cell Structure & Function",
     subject: "Biology",
     format: "Study notes",
-    source: "Ms. Hart",
+    source: "@amara.learns",
     length: "24 min",
     image:
       "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1400&q=85",
@@ -28,7 +28,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
     title: "Mendelian Genetics Reference",
     subject: "Biology",
     format: "Reference guide",
-    source: "Dr. Wu",
+    source: "@daniel.wu",
     length: "18 min",
     image:
       "https://images.unsplash.com/photo-1530026405186-ed1f139313f8?auto=format&fit=crop&w=700&q=85",
@@ -39,7 +39,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
     title: "Poetry Close Reading Pack",
     subject: "Literature",
     format: "Reading",
-    source: "Ms. Alvarez",
+    source: "@sofia.reads",
     length: "6 poems",
     image:
       "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=700&q=85",
@@ -50,7 +50,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
     title: "The Yellow Wallpaper: Annotated Edition",
     subject: "Literature",
     format: "Reading",
-    source: "Open Library",
+    source: "@open.shelf",
     length: "18 min",
     image:
       "https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=700&q=85",
@@ -61,7 +61,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
     title: "Quadratic Equations Formula Sheet",
     subject: "Mathematics",
     format: "Study notes",
-    source: "Mr. Chen",
+    source: "@chen.wei",
     length: "6 min",
     image:
       "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=700&q=85",
@@ -72,7 +72,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
     title: "Calculus Foundations Revision Map",
     subject: "Mathematics",
     format: "Reference guide",
-    source: "Mr. Chen",
+    source: "@chen.wei",
     length: "14 sections",
     image:
       "https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=700&q=85",
@@ -83,7 +83,7 @@ export const LIBRARY_RESOURCES: readonly LibraryResource[] = [
     title: "Essay Planning Workbook",
     subject: "Study skills",
     format: "Workbook",
-    source: "Petals Learn",
+    source: "@garden",
     length: "32 min",
     image:
       "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?auto=format&fit=crop&w=700&q=85",

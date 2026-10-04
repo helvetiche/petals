@@ -150,25 +150,25 @@ export function LibraryView({ reduce }: Props) {
                   }}
                 />
               </div>
-              <p className="mt-3 text-xs text-ink-500">About 12 minutes left</p>
+              <p className="mt-3 text-xs text-ink-500">Shared by a fellow learner</p>
             </div>
           )}
         </div>
       </m.section>
 
       <section
-        aria-label="Library search and filters"
+        aria-label="My Shelf search and filters"
         className="mt-8 rounded-[20px] border border-black/[0.06] bg-white p-4 shadow-[0_1px_2px_rgba(26,30,29,0.03)] sm:p-5"
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <label
-              htmlFor="library-search"
+              htmlFor="shelf-search"
               className="text-sm font-medium tracking-[-0.01em] text-ink-900"
             >
-              Search your library
+              Search your shelf
             </label>
-            <p id="library-search-help" className="mt-0.5 text-xs text-ink-500">
+            <p id="shelf-search-help" className="mt-0.5 text-xs text-ink-500">
               Find a title, subject, or resource type.
             </p>
           </div>
@@ -185,9 +185,9 @@ export function LibraryView({ reduce }: Props) {
               className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300"
             />
             <input
-              id="library-search"
+              id="shelf-search"
               type="search"
-              aria-describedby="library-search-help"
+              aria-describedby="shelf-search-help"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search saved resources"
@@ -197,7 +197,7 @@ export function LibraryView({ reduce }: Props) {
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear library search"
+                aria-label="Clear shelf search"
                 className="absolute right-1.5 top-1/2 inline-flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-ink-500 transition-colors hover:bg-black/[0.05] hover:text-ink-700 active:scale-[0.96]"
               >
                 <X size={14} weight="bold" />
@@ -317,14 +317,14 @@ export function LibraryView({ reduce }: Props) {
             <p className="mx-auto mt-1.5 max-w-[38ch] text-xs leading-relaxed text-ink-500">
               {hasSavedResources
                 ? "Try another search or choose a different subject."
-                : "Restore the sample resources to continue exploring your library."}
+                : "Restore the sample resources to continue exploring your shelf."}
             </p>
             <button
               type="button"
               onClick={hasSavedResources ? clearFilters : restoreSavedResources}
               className="mt-5 rounded-full bg-sage-700 px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-sage-800 active:scale-[0.98]"
             >
-              {hasSavedResources ? "Clear filters" : "Restore library"}
+              {hasSavedResources ? "Clear filters" : "Restore shelf"}
             </button>
           </div>
         )}

@@ -3,12 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { ViewSkeleton } from "./ViewSkeleton";
 
 const ROUTES = [
-  "Bloom Space",
-  "Dashboard",
-  "Courses",
-  "Library",
+  "Garden",
+  "Explore",
+  "My Shelf",
   "Settings",
-  "Assessments",
+  "Profile",
   "Unknown view",
 ] as const;
 

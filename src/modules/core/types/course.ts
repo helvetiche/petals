@@ -1,15 +1,13 @@
 import type { ElementType } from "react";
 
-/** A single unit of a course syllabus, in teaching order. */
+/** A single unit of a shared garden, in the author's order. */
 export interface CourseModule {
   id: number;
   title: string;
   detail: string;
-  /** Estimated study time in minutes. */
-  minutes: number;
-  /** Completion for this unit, 0-100. */
+  /** Practice progress for this unit, 0-100. */
   progress: number;
-  kind: "Lesson" | "Reading" | "Practice" | "Assessment";
+  kind: "Lesson" | "Reading" | "Practice" | "Quiz";
 }
 
 /** A downloadable / openable attachment attached to a course. */
@@ -30,9 +28,12 @@ export interface Course {
   icon: ElementType;
   iconWrap: string;
   description: string;
-  instructor: string;
-  level: string;
-  students: number;
+  /** Display name of the person who shared this — any learner can share. */
+  author: string;
+  /** Public handle of the sharer, e.g. "@amara.learns". */
+  authorHandle: string;
+  /** How many times others have regrown (forked) this garden. */
+  forks: number;
   /** Average community rating, from 0 to 5. */
   rating: number;
   reviews: number;

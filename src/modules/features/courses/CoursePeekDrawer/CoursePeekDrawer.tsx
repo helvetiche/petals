@@ -1,18 +1,16 @@
-// Reading this as: the courses feature's slide-in peek panel — a thin composition of the reusable Drawer over core course data. Owns presentation only; CoursesView owns which course is open.
+// Reading this as: the shared-garden peek panel — a thin composition of the reusable Drawer over core garden data. Owns presentation only; CoursesView owns which garden is open.
 import {
   ArrowRight,
   CheckCircle,
   CircleNotch,
-  Clock,
   Database,
   DownloadSimple,
   FilePdf,
-  GraduationCap,
+  GitFork,
   Note,
   PresentationChart,
   Table,
   UserCircle,
-  Users,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { Drawer } from "@/modules/ui/primitives/Drawer/Drawer";
@@ -38,7 +36,7 @@ const MODULE_TONE: Record<
   Lesson: { label: "Lesson", className: "bg-blush-50 text-ink-600" },
   Reading: { label: "Reading", className: "bg-blush-50 text-ink-600" },
   Practice: { label: "Practice", className: "bg-sage-50 text-sage-700" },
-  Assessment: { label: "Assessment", className: "bg-ink-900 text-white" },
+  Quiz: { label: "Quiz", className: "bg-ink-900 text-white" },
 };
 
 function moduleStatus(progress: number) {
@@ -71,9 +69,9 @@ export function CoursePeekDrawer({ course, onClose }: Props) {
     <Drawer
       open={course !== null}
       onClose={onClose}
-      title={course?.title ?? "Course"}
-      description={course ? `${course.meta} · ${course.level}` : undefined}
-      closeLabel="Close course details"
+      title={course?.title ?? "Garden"}
+      description={course ? `${course.meta} · by ${course.authorHandle}` : undefined}
+      closeLabel="Close garden details"
       bodyClassName="px-6 pb-8 pt-5 lg:px-8"
       footer={
         course ? (
@@ -82,7 +80,7 @@ export function CoursePeekDrawer({ course, onClose }: Props) {
               type="button"
               className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-ink-900 text-[13.5px] font-medium text-white transition hover:bg-ink-700 active:scale-[0.99]"
             >
-              {course.progress > 0 ? "Continue course" : "Start course"}
+              {course.progress > 0 ? "Continue practicing" : "Start practicing"}
               <ArrowRight size={14} weight="bold" />
             </button>
           </div>
@@ -96,7 +94,6 @@ export function CoursePeekDrawer({ course, onClose }: Props) {
 
 function CoursePeekBody({ course }: { course: Course }) {
   const completedUnits = course.modules.filter((m) => m.progress >= 100).length;
-  const totalMinutes = course.modules.reduce((sum, m) => sum + m.minutes, 0);
 
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -132,7 +129,7 @@ function CoursePeekBody({ course }: { course: Course }) {
         </figure>
 
         {/* Description + progress */}
-        <section aria-label="About this course">
+        <section aria-label="About this garden">
           <p className="max-w-[65ch] text-[13.5px] font-light leading-relaxed text-ink-600">
             {course.description}
           </p>
@@ -145,7 +142,7 @@ function CoursePeekBody({ course }: { course: Course }) {
             />
             <p className="mt-2 text-[11px] text-ink-400">
               {completedUnits} of {course.modules.length} units complete ·{" "}
-              {Math.round(totalMinutes / 60)}h {totalMinutes % 60}m total
+              {course.forks} regrows
             </p>
           </div>
         </section>
@@ -202,10 +199,6 @@ function CoursePeekBody({ course }: { course: Course }) {
                     </p>
 
                     <div className="mt-2.5 flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1 text-[11px] text-ink-400">
-                        <Clock size={12} aria-hidden="true" />
-                        {module.minutes} min
-                      </span>
                       {module.progress > 0 && module.progress < 100 && (
                         <span className="inline-flex items-center gap-1.5">
                           <ProgressBar value={module.progress} size="sm" />
@@ -230,16 +223,16 @@ function CoursePeekBody({ course }: { course: Course }) {
 
       {/* Sidebar — complementary facts that shouldn't stretch full-width. */}
       <aside
-        aria-label="Course details"
+        aria-label="Garden details"
         className="flex min-w-0 flex-col gap-6 lg:sticky lg:top-0 lg:self-start"
       >
         {/* At a glance */}
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-2">
-          <Stat icon={GraduationCap} label="Level" value={course.level} />
+          <Stat icon={GitFork} label="Regrows" value={`${course.forks}`} />
           <Stat
-            icon={Users}
-            label="Enrolled"
-            value={`${course.students} students`}
+            icon={Database}
+            label="Files"
+            value={`${course.resources.length} files`}
           />
         </dl>
 
@@ -250,25 +243,25 @@ function CoursePeekBody({ course }: { course: Course }) {
             </span>
             <div className="min-w-0 flex-1">
               <p className="text-[10px] font-medium tracking-[0.08em] text-ink-400">
-                INSTRUCTOR
+                SHARED BY
               </p>
               <p className="truncate text-[13.5px] font-medium text-ink-900">
-                {course.instructor}
+                {course.author} · {course.authorHandle}
               </p>
             </div>
             <ButterflyRating rating={course.rating} className="shrink-0" />
           </div>
           <p className="mt-3 text-[11px] text-ink-500">
             {course.reviews} {course.reviews === 1 ? "review" : "reviews"} from
-            enrolled students
+            learners · anyone can share
           </p>
         </div>
 
-        {/* Resources */}
-        <section aria-label="Resources">
+        {/* Files */}
+        <section aria-label="Files">
           <SectionHeading
             icon={Database}
-            title="Resources"
+            title="Files"
             trailing={`${course.resources.length}`}
           />
           <ul className="mt-3 flex flex-col gap-2">

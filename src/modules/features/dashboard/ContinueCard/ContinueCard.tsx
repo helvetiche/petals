@@ -72,7 +72,7 @@ export function ContinueCard({ reduce }: Props) {
                 Resume lesson
               </button>
               <span className="hidden items-center gap-1.5 text-xs text-ink-500 lg:inline-flex">
-                <GraduationCap size={14} weight="regular" /> Biology · Ms. Hart
+                <GraduationCap size={14} weight="regular" /> Biology · @amara.learns
               </span>
             </footer>
           </div>

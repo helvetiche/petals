@@ -13,9 +13,9 @@ export const COURSES: Course[] = [
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
     description:
       "Visual guide through ER, Golgi and vesicles — with your bookmarked diagrams and past-paper practice.",
-    instructor: "Ms. Hart",
-    level: "Core",
-    students: 124,
+    author: "Amara Sato",
+    authorHandle: "@amara.learns",
+    forks: 18,
     rating: 5,
     reviews: 62,
     modules: [
@@ -23,7 +23,7 @@ export const COURSES: Course[] = [
         id: 101,
         title: "The cell as a factory",
         detail: "Organelles, membranes and why compartmentalisation matters.",
-        minutes: 35,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -31,7 +31,7 @@ export const COURSES: Course[] = [
         id: 102,
         title: "Microscopy lab",
         detail: "Slide prep, staining and reading a prepared onion cell.",
-        minutes: 50,
+
         progress: 100,
         kind: "Practice",
       },
@@ -39,7 +39,7 @@ export const COURSES: Course[] = [
         id: 103,
         title: "Protein folding & trafficking",
         detail: "Ribosomes, ER and the signal peptide that starts export.",
-        minutes: 40,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -47,7 +47,7 @@ export const COURSES: Course[] = [
         id: 104,
         title: "Golgi, vesicles and secretion",
         detail: "Packaging, labelling and the journey out of the cell.",
-        minutes: 45,
+
         progress: 40,
         kind: "Reading",
       },
@@ -55,9 +55,9 @@ export const COURSES: Course[] = [
         id: 105,
         title: "Mitochondria & ATP",
         detail: "Inner membrane, the gradient, and past-paper drill.",
-        minutes: 60,
+
         progress: 0,
-        kind: "Assessment",
+        kind: "Quiz",
       },
     ],
     resources: [
@@ -92,9 +92,9 @@ export const COURSES: Course[] = [
     iconWrap: "bg-blush-50 text-ink-700 ring-blush-200",
     description:
       "Factor intuitively — split the middle term, complete the square, and check with quick drills.",
-    instructor: "Mr. Chen",
-    level: "Core",
-    students: 98,
+    author: "Chen Wei",
+    authorHandle: "@chen.wei",
+    forks: 11,
     rating: 4,
     reviews: 44,
     modules: [
@@ -102,7 +102,7 @@ export const COURSES: Course[] = [
         id: 111,
         title: "Factoring by grouping",
         detail: "Split the middle term and re-group until it collapses.",
-        minutes: 30,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -110,7 +110,7 @@ export const COURSES: Course[] = [
         id: 112,
         title: "Completing the square",
         detail: "Turning any quadratic into a perfect square plus a constant.",
-        minutes: 40,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -118,7 +118,7 @@ export const COURSES: Course[] = [
         id: 113,
         title: "The quadratic formula",
         detail: "Where it comes from, and when it beats factoring.",
-        minutes: 25,
+
         progress: 50,
         kind: "Reading",
       },
@@ -126,7 +126,7 @@ export const COURSES: Course[] = [
         id: 114,
         title: "Roots and graphs",
         detail: "Discriminants, x-intercepts and sketching the parabola.",
-        minutes: 45,
+
         progress: 0,
         kind: "Practice",
       },
@@ -134,9 +134,9 @@ export const COURSES: Course[] = [
         id: 115,
         title: "Word problems",
         detail: "Translate real scenarios into a, b and c — then solve.",
-        minutes: 55,
+
         progress: 0,
-        kind: "Assessment",
+        kind: "Quiz",
       },
     ],
     resources: [
@@ -171,9 +171,9 @@ export const COURSES: Course[] = [
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
     description:
       "Unpack unreliable narration in The Yellow Wallpaper and shape your thesis with evidence prompts.",
-    instructor: "Ms. Alvarez",
-    level: "Workshop",
-    students: 76,
+    author: "Sofia Alvarez",
+    authorHandle: "@sofia.reads",
+    forks: 9,
     rating: 5,
     reviews: 31,
     modules: [
@@ -181,7 +181,7 @@ export const COURSES: Course[] = [
         id: 121,
         title: "Voice, focalisation and distance",
         detail: "Who is telling, and how close are we to them?",
-        minutes: 35,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -189,7 +189,7 @@ export const COURSES: Course[] = [
         id: 122,
         title: "Reading unreliable narrators",
         detail: "The Yellow Wallpaper — where the gap opens up.",
-        minutes: 50,
+
         progress: 100,
         kind: "Reading",
       },
@@ -197,7 +197,7 @@ export const COURSES: Course[] = [
         id: 123,
         title: "Building an evidence ladder",
         detail: "Quote, paraphrase, analyse — in that order, every time.",
-        minutes: 40,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -205,7 +205,7 @@ export const COURSES: Course[] = [
         id: 124,
         title: "Thesis workshop",
         detail: "Draft three claims, then defend the strongest one.",
-        minutes: 60,
+
         progress: 100,
         kind: "Practice",
       },
@@ -213,9 +213,9 @@ export const COURSES: Course[] = [
         id: 125,
         title: "Final portfolio",
         detail: "2,000-word close reading with a working thesis.",
-        minutes: 120,
+
         progress: 50,
-        kind: "Assessment",
+        kind: "Quiz",
       },
     ],
     resources: [
@@ -250,9 +250,9 @@ export const COURSES: Course[] = [
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
     description:
       "Mendel to modern sequencing — Punnett squares, pedigrees, and real case studies.",
-    instructor: "Dr. Wu",
-    level: "Core",
-    students: 112,
+    author: "Daniel Wu",
+    authorHandle: "@daniel.wu",
+    forks: 14,
     rating: 4,
     reviews: 27,
     modules: [
@@ -260,7 +260,7 @@ export const COURSES: Course[] = [
         id: 131,
         title: "Mendel's laws",
         detail: "Dominance, segregation and independent assortment.",
-        minutes: 40,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -268,7 +268,7 @@ export const COURSES: Course[] = [
         id: 132,
         title: "Punnett squares",
         detail: "Single, dihybrid, and reading the ratios out loud.",
-        minutes: 35,
+
         progress: 60,
         kind: "Practice",
       },
@@ -276,7 +276,7 @@ export const COURSES: Course[] = [
         id: 133,
         title: "Pedigree analysis",
         detail: "Tracing a trait through three generations.",
-        minutes: 50,
+
         progress: 0,
         kind: "Lesson",
       },
@@ -284,7 +284,7 @@ export const COURSES: Course[] = [
         id: 134,
         title: "Non-Mendelian inheritance",
         detail: "Incomplete dominance, codominance and sex linkage.",
-        minutes: 45,
+
         progress: 0,
         kind: "Reading",
       },
@@ -292,9 +292,9 @@ export const COURSES: Course[] = [
         id: 135,
         title: "Sequencing case study",
         detail: "From a family genome to a diagnosis.",
-        minutes: 70,
+
         progress: 0,
-        kind: "Assessment",
+        kind: "Quiz",
       },
     ],
     resources: [
@@ -329,9 +329,9 @@ export const COURSES: Course[] = [
     iconWrap: "bg-blush-50 text-ink-700 ring-blush-200",
     description:
       "Limits and derivatives made visual — motion, slopes, and the intuition behind the notation.",
-    instructor: "Mr. Chen",
-    level: "Advanced",
-    students: 88,
+    author: "Chen Wei",
+    authorHandle: "@chen.wei",
+    forks: 7,
     rating: 4,
     reviews: 19,
     modules: [
@@ -339,7 +339,7 @@ export const COURSES: Course[] = [
         id: 141,
         title: "Limits, intuitively",
         detail: "The idea before the ε–δ notation.",
-        minutes: 45,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -347,7 +347,7 @@ export const COURSES: Course[] = [
         id: 142,
         title: "Derivative as a slope",
         detail: "Secant lines converging on the tangent.",
-        minutes: 40,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -355,7 +355,7 @@ export const COURSES: Course[] = [
         id: 143,
         title: "The power, product and chain rules",
         detail: "Three rules that cover most first-year problems.",
-        minutes: 55,
+
         progress: 80,
         kind: "Lesson",
       },
@@ -363,7 +363,7 @@ export const COURSES: Course[] = [
         id: 144,
         title: "Optimisation problems",
         detail: "Setting a derivative to zero and checking the endpoints.",
-        minutes: 50,
+
         progress: 0,
         kind: "Practice",
       },
@@ -371,9 +371,9 @@ export const COURSES: Course[] = [
         id: 145,
         title: "Applied problem set",
         detail: "Motion, related rates, and a past-paper under time.",
-        minutes: 90,
+
         progress: 0,
-        kind: "Assessment",
+        kind: "Quiz",
       },
     ],
     resources: [
@@ -408,9 +408,9 @@ export const COURSES: Course[] = [
     iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
     description:
       "Six poems, six lenses — imagery, meter, and voice with guided annotations.",
-    instructor: "Ms. Alvarez",
-    level: "Seminar",
-    students: 64,
+    author: "Sofia Alvarez",
+    authorHandle: "@sofia.reads",
+    forks: 5,
     rating: 5,
     reviews: 24,
     modules: [
@@ -418,7 +418,7 @@ export const COURSES: Course[] = [
         id: 161,
         title: "Imagery & the senses",
         detail: "What a poem asks you to see, hear and feel.",
-        minutes: 30,
+
         progress: 100,
         kind: "Lesson",
       },
@@ -426,7 +426,7 @@ export const COURSES: Course[] = [
         id: 162,
         title: "Scansion without fear",
         detail: "Metre, foot and the difference between stress and accent.",
-        minutes: 45,
+
         progress: 30,
         kind: "Practice",
       },
@@ -434,7 +434,7 @@ export const COURSES: Course[] = [
         id: 163,
         title: "Voice & tone",
         detail: "Who is speaking, to whom, and with what pressure.",
-        minutes: 40,
+
         progress: 0,
         kind: "Reading",
       },
@@ -442,7 +442,7 @@ export const COURSES: Course[] = [
         id: 164,
         title: "Annotating a full poem",
         detail: "Line by line, with a claim at the end of each stanza.",
-        minutes: 55,
+
         progress: 0,
         kind: "Lesson",
       },
@@ -450,9 +450,9 @@ export const COURSES: Course[] = [
         id: 165,
         title: "Comparative response",
         detail: "Two poems, one argument, evidence for both.",
-        minutes: 80,
+
         progress: 0,
-        kind: "Assessment",
+        kind: "Quiz",
       },
     ],
     resources: [

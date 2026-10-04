@@ -1,4 +1,4 @@
-// Reading this as: in-app course catalog for students, calm minimalist language, leaning toward editorial whitespace + Tailwind + restrained motion.
+// Reading this as: the shared-garden catalog — anyone can share, anyone can practice. Calm minimalist language, editorial whitespace + Tailwind + restrained motion.
 "use client";
 import { useState } from "react";
 import {
@@ -51,13 +51,13 @@ export function CoursesView({ reduce }: Props) {
               className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300"
             />
             <label htmlFor="courses-search-card" className="sr-only">
-              Search courses
+              Search shared gardens
             </label>
             <input
               id="courses-search-card"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search courses"
+              placeholder="Search gardens"
               className="h-[42px] w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[14px] placeholder:text-ink-300 focus:border-black/15 focus:outline-none focus:ring-4 focus:ring-black/[0.04]"
             />
             {query && (
@@ -174,7 +174,7 @@ export function CoursesView({ reduce }: Props) {
                     </div>
                     <div className="mt-1.5 border-t border-black/[0.06] px-3 py-2">
                       <p className="text-center text-[11px] font-light tracking-wide text-ink-400">
-                        {sorted.length} of {total} courses
+                        {sorted.length} of {total} gardens
                       </p>
                     </div>
                   </m.div>
@@ -190,7 +190,7 @@ export function CoursesView({ reduce }: Props) {
 
         {/* Count on mobile — subtle */}
         <p className="mt-3 text-xs font-light tracking-wide text-ink-400 sm:hidden">
-          {sorted.length} of {total} courses · {category}
+          {sorted.length} of {total} gardens · {category}
         </p>
       </m.div>
 
@@ -198,7 +198,7 @@ export function CoursesView({ reduce }: Props) {
       {sorted.length === 0 ? (
         <div className="rounded-[24px] border border-dashed border-black/10 bg-white px-6 py-16 text-center">
           <p className="text-sm font-medium tracking-[-0.01em] text-ink-900">
-            No courses match
+            No gardens match
           </p>
           <p className="mx-auto mt-1 max-w-[32ch] text-sm font-light leading-relaxed text-ink-500">
             Try a different search or category.
@@ -267,14 +267,15 @@ export function CoursesView({ reduce }: Props) {
                       <UserCircle size={15} weight="fill" aria-hidden="true" />
                     </span>
                     <span className="truncate text-xs font-medium text-ink-700">
-                      {c.instructor}
+                      {c.author}
                     </span>
                   </span>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                     <span className="flex flex-col items-start gap-1">
                       <ButterflyRating rating={c.rating} className="shrink-0" />
                       <span className="text-[10px] leading-none text-ink-500">
-                        {c.reviews} {c.reviews === 1 ? "review" : "reviews"}
+                        {c.reviews} {c.reviews === 1 ? "review" : "reviews"} ·{" "}
+                        {c.forks} regrows
                       </span>
                     </span>
                     <button

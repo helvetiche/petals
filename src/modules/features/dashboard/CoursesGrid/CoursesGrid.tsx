@@ -31,7 +31,7 @@ export function CoursesGrid({ reduce, isDark }: Props) {
               isDark ? "text-white" : "text-ink-900",
             )}
           >
-            Your courses
+            Your gardens
           </h3>
           <p
             className={cn(
@@ -39,7 +39,7 @@ export function CoursesGrid({ reduce, isDark }: Props) {
               isDark ? "text-white/60" : "text-ink-500",
             )}
           >
-            {COURSES.length} active this semester
+            {COURSES.length} shared by the community
           </p>
         </div>
       </div>
@@ -96,14 +96,15 @@ export function CoursesGrid({ reduce, isDark }: Props) {
                     <UserCircle size={14} weight="fill" aria-hidden="true" />
                   </span>
                   <span className="truncate text-xs font-medium text-ink-700">
-                    {c.instructor}
+                    {c.author} · {c.authorHandle}
                   </span>
                 </span>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-2">
                   <span className="flex flex-col items-start gap-1">
                     <ButterflyRating rating={c.rating} className="shrink-0" />
                     <span className="text-[10px] leading-none text-ink-500">
-                      {c.reviews} {c.reviews === 1 ? "review" : "reviews"}
+                      {c.reviews} {c.reviews === 1 ? "review" : "reviews"} ·{" "}
+                      {c.forks} regrows
                     </span>
                   </span>
                   <button

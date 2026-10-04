@@ -2,34 +2,42 @@ import type { PageMeta } from "@/modules/core/types";
 
 /** Page header copy — pure data, no React. */
 export const PAGE_HEADERS: Record<string, PageMeta> = {
-  "Bloom Space": {
-    title: "Bloom Space",
-    description: "A little room to grow, glow, and get back into it.",
+  Garden: {
+    title: "Garden",
+    description: "A garden of knowledge — share, regrow, and learn together.",
   },
-  // Legacy alias — pre-rename sessions may still carry the old label.
+  // Legacy aliases — pre-rename sessions may still carry old labels.
+  "Bloom Space": {
+    title: "Garden",
+    description: "A garden of knowledge — share, regrow, and learn together.",
+  },
   Dashboard: {
-    title: "Bloom Space",
-    description: "A little room to grow, glow, and get back into it.",
+    title: "Garden",
+    description: "A garden of knowledge — share, regrow, and learn together.",
+  },
+  Explore: {
+    title: "Explore",
+    description: "Gardens shared by learners, for learners. Pick one to practice.",
   },
   Courses: {
-    title: "Courses",
-    description: "Pick a new adventure or keep following the old one.",
+    title: "Explore",
+    description: "Gardens shared by learners, for learners. Pick one to practice.",
   },
   Library: {
-    title: "Library",
-    description: "A calm shelf of curious things, ready when you are.",
+    title: "My Shelf",
+    description: "Your saved shelf — gardens you starred and files you kept.",
   },
-  Assessments: {
-    title: "Assessments",
-    description: "A quick check-in on your blooming brain.",
+  "My Shelf": {
+    title: "My Shelf",
+    description: "Your saved shelf — gardens you starred and files you kept.",
   },
   Profile: {
     title: "Profile",
-    description: "Your little learner card — level, streak, and shelf.",
+    description: "Your contributor card — shared gardens, regrows, and shelf.",
   },
   Settings: {
     title: "Settings",
-    description: "Make this little learning nook feel like yours.",
+    description: "Make this little garden feel like yours.",
   },
 };
 

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NAV_STORAGE_KEY } from "@/modules/core/utils/navigation";
 import { useActiveNav } from "@/modules/hooks/useActiveNav";
 
-const LABELS = ["Bloom Space", "Courses", "Library", "Settings"];
+const LABELS = ["Garden", "Explore", "Library", "Settings"];
 
 describe("useActiveNav", () => {
   beforeEach(() => {
@@ -22,20 +22,20 @@ describe("useActiveNav", () => {
   it("navigates from an event without an impure state updater", () => {
     const { result } = renderHook(() => useActiveNav(LABELS));
 
-    act(() => result.current[1]("Courses"));
+    act(() => result.current[1]("Explore"));
 
-    expect(result.current[0]).toBe("Courses");
-    expect(window.location.hash).toBe("#/courses");
-    expect(localStorage.getItem(NAV_STORAGE_KEY)).toBe("Courses");
+    expect(result.current[0]).toBe("Explore");
+    expect(window.location.hash).toBe("#/explore");
+    expect(localStorage.getItem(NAV_STORAGE_KEY)).toBe("Explore");
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
   });
 
   it("ignores repeated navigation to the active route", () => {
     const { result } = renderHook(() => useActiveNav(LABELS));
 
-    act(() => result.current[1]("Bloom Space"));
+    act(() => result.current[1]("Garden"));
 
-    expect(result.current[0]).toBe("Bloom Space");
+    expect(result.current[0]).toBe("Garden");
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
 

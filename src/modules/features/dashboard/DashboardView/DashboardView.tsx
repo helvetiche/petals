@@ -39,7 +39,7 @@ export function DashboardView({ isDark, reduce }: Props) {
           isDark ? "text-white/40" : "text-ink-300",
         )}
       >
-        Petals Learn · Purely educational workspace
+        Garden · A garden of knowledge — grow together
       </p>
     </>
   );

@@ -19,7 +19,7 @@ import { useActiveNav } from "@/modules/hooks/useActiveNav";
 import { usePalette } from "@/modules/hooks/usePalette";
 import { useStargaze } from "@/modules/hooks/useStargaze";
 import { useDynamicFavicon } from "@/modules/hooks/useDynamicFavicon";
-import { NAV_ITEMS } from "@/modules/core/data/navigation";
+import { NAV_ITEMS, ACCOUNT_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
 import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
@@ -69,13 +69,16 @@ const PlaceholderView = lazy(() =>
 export default function App() {
   // Stable identity so hash/storage listeners don't resubscribe per render.
   const validLabels = useMemo(
-    () => [...NAV_ITEMS.map((n) => n.label), "Settings"],
+    () => [
+      ...NAV_ITEMS.map((n) => n.label),
+      ...ACCOUNT_ITEMS.map((a) => a.label),
+    ],
     [],
   );
   // Hash-routed nav: URL hash is source of truth, localStorage is fallback.
   const [activeNav, setActiveNavState] = useActiveNav(
     validLabels,
-    "Bloom Space",
+    "Garden",
   );
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -145,13 +148,13 @@ export default function App() {
                   nightDepth={nightDepth}
                   onDepthChange={setNightDepth}
                 />
-              ) : activeNav === "Courses" ? (
+              ) : activeNav === "Explore" ? (
                 <CoursesView
                   isDark={night}
                   reduce={reduce}
                   setActiveNav={setActiveNav}
                 />
-              ) : activeNav === "Library" ? (
+              ) : activeNav === "My Shelf" ? (
                 <LibraryView reduce={reduce} />
               ) : activeNav === "Profile" ? (
                 <ProfileView
@@ -159,7 +162,7 @@ export default function App() {
                   reduce={reduce}
                   setActiveNav={setActiveNav}
                 />
-              ) : activeNav === "Bloom Space" ? (
+              ) : activeNav === "Garden" ? (
                 <DashboardView isDark={night} reduce={reduce} />
               ) : (
                 <PlaceholderView

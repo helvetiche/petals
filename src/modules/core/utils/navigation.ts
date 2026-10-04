@@ -13,7 +13,10 @@ export const NAV_STORAGE_KEY = "petals-active-nav";
  * "Dashboard" in localStorage or "#/dashboard" in the URL hash.
  */
 export const LEGACY_NAV_ALIASES: Record<string, string> = {
-  dashboard: "Bloom Space",
+  dashboard: "Garden",
+  "bloom space": "Garden",
+  courses: "Explore",
+  library: "My Shelf",
 };
 
 /** Resolve a stored label through legacy aliases (exact + slug match). */
@@ -58,7 +61,7 @@ export function parseHashToNav(
 export function getStoredNav(fallback: string, validLabels: string[]): string {
   const saved = getStored(NAV_STORAGE_KEY, fallback);
   if (saved !== fallback) {
-    // Migrate pre-rename sessions ("Dashboard" → "Bloom Space").
+    // Migrate pre-rename sessions ("Dashboard" → "Garden").
     const migrated = resolveLegacyNav(saved);
     if (validLabels.includes(migrated)) return migrated;
     if (validLabels.includes(saved)) return saved;

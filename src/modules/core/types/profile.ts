@@ -1,10 +1,12 @@
 export interface UserProfile {
   name: string;
+  handle: string;
   avatar: string;
-  /** leaderboard position within the cohort */
-  rank: number;
-  /** total learners in the cohort */
-  cohortSize: number;
+  bio: string;
+  /** Gardens this person has shared with the community. */
+  shared: number;
+  /** Gardens regrown (forked) from others. */
+  forked: number;
   level: number;
   xp: number;
   xpToNextLevel: number;
