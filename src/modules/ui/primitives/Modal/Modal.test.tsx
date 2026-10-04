@@ -7,7 +7,7 @@ afterEach(cleanup);
 function openModal(props?: Omit<Partial<Parameters<typeof Modal>[0]>, "onClose">) {
   const onClose = vi.fn();
   render(
-    <Modal open title="Session complete" onClose {...props}>
+    <Modal open title="Session complete" onClose={onClose} {...props}>
       <p>Modal body</p>
     </Modal>,
   );
