@@ -7,6 +7,9 @@
  * follows the user's selected theme.
  */
 
+import { getStored, persist } from "@/modules/core/utils/storage";
+import { mixHex } from "@/modules/core/utils/favicon";
+
 export interface StargazeSky {
   /** Main night canvas — tinted black derived from the palette. */
   sky: string;
@@ -183,23 +186,6 @@ export interface StargazeColors extends StargazeSky {
   starDim: number;
 }
 
-/** Linear blend of two #rrggbb colors. t=0 → a, t=1 → b. */
-export function mixHex(a: string, b: string, t: number): string {
-  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
-  const k = Math.min(1, Math.max(0, t));
-  return (
-    "#" +
-    pa
-      .map((v, i) =>
-        Math.round(v + (pb[i] - v) * k)
-          .toString(16)
-          .padStart(2, "0"),
-      )
-      .join("")
-  );
-}
-
 /**
  * Night colors for a palette at a given depth (0 = dusk, 100 = abyss).
  * Depth 70 reproduces the base STARGAZE_SKIES values exactly.
@@ -245,22 +231,14 @@ export function depthLabel(depth: number): string {
 }
 
 export function readStoredDepth(): number {
-  try {
-    const raw = localStorage.getItem(STARGAZE_DEPTH_KEY);
-    const n = raw == null ? NaN : Number(raw);
-    if (Number.isFinite(n)) return Math.min(100, Math.max(0, Math.round(n)));
-  } catch {
-    // storage unavailable — fall through
-  }
+  const raw = getStored(STARGAZE_DEPTH_KEY, "");
+  const n = raw === "" ? NaN : Number(raw);
+  if (Number.isFinite(n)) return Math.min(100, Math.max(0, Math.round(n)));
   return STARGAZE_DEFAULT_DEPTH;
 }
 
 export function persistDepth(depth: number): void {
-  try {
-    localStorage.setItem(STARGAZE_DEPTH_KEY, String(depth));
-  } catch {
-    // ignore write failures
-  }
+  persist(STARGAZE_DEPTH_KEY, String(depth));
 }
 
 const INK_NIGHT: Record<string, string> = {
@@ -376,17 +354,9 @@ export function clearStargazeVars(): void {
 }
 
 export function readStoredStargaze(): boolean {
-  try {
-    return localStorage.getItem(STARGAZE_STORAGE_KEY) === "1";
-  } catch {
-    return false;
-  }
+  return getStored(STARGAZE_STORAGE_KEY, "0") === "1";
 }
 
 export function persistStargaze(on: boolean): void {
-  try {
-    localStorage.setItem(STARGAZE_STORAGE_KEY, on ? "1" : "0");
-  } catch {
-    // ignore write failures
-  }
+  persist(STARGAZE_STORAGE_KEY, on ? "1" : "0");
 }

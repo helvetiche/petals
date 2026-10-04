@@ -14,7 +14,7 @@ import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { useCourseFilter } from "@/modules/hooks/useCourses";
 import { ButterflyRating } from "@/modules/ui/primitives/ButterflyRating";
-import { CoursePeekDrawer } from "../CoursePeekDrawer";
+import { CoursePeekDrawer } from "../CoursePeekDrawer/CoursePeekDrawer";
 import type { Course } from "@/modules/core/types";
 
 function courseImageAvifSrcSet(src: string): string {
@@ -301,7 +301,10 @@ export function CoursesView({ reduce }: Props) {
         </div>
       )}
 
-      <CoursePeekDrawer course={peekCourse} onClose={() => setPeekCourse(null)} />
+      <CoursePeekDrawer
+        course={peekCourse}
+        onClose={() => setPeekCourse(null)}
+      />
     </div>
   );
 }

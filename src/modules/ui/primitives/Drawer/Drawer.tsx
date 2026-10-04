@@ -1,15 +1,12 @@
-// Reading this as: a reusable side panel that slides in from a viewport edge over the shared Overlay — the sidebar-shaped sibling of Modal. Dumb by design: callers own the open state and the content.
-import { useId, useRef, type ReactNode, type RefObject } from "react";
+// Reusable slide-in panel over the shared Overlay. Dumb by design: callers own the open state and the content.
+import { useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
-import { Overlay, type OverlayBlur, type OverlayDim } from "../Overlay";
-
-export type DrawerSide = "right" | "left";
-export type DrawerWidth = "sm" | "md" | "lg" | "xl" | "full";
+import { Overlay } from "@/modules/ui/primitives/Overlay/Overlay";
 
 export type DrawerProps = {
   /** Visibility — false renders nothing (portal unmounted). */
@@ -22,38 +19,18 @@ export type DrawerProps = {
   /** Pinned below the scroll area, outside the body's overflow context. */
   footer?: ReactNode;
   /** Edge the panel slides in from. */
-  side?: DrawerSide;
-  /** Responsive width — full-bleed on mobile, capped from `sm` up. */
-  width?: DrawerWidth;
-  showClose?: boolean;
+  side?: "right" | "left";
   closeLabel?: string;
-  dismissOnOverlay?: boolean;
-  dismissOnEscape?: boolean;
-  /** Element to receive focus on open. Defaults to the panel itself. */
-  initialFocusRef?: RefObject<HTMLElement | null>;
   className?: string;
   bodyClassName?: string;
-  overlayBlur?: OverlayBlur;
-  overlayDim?: OverlayDim;
 };
 
-const WIDTH_CLASS: Record<DrawerWidth, string> = {
-  sm: "sm:max-w-[360px]",
-  md: "sm:max-w-[440px]",
-  lg: "sm:max-w-[560px]",
-  xl: "sm:w-[75vw] sm:max-w-[75vw]",
-  full: "sm:max-w-none",
-};
-
-const SHADOW =
-  "shadow-[0_0_72px_-8px_rgba(26,30,29,0.30)]";
+const SHADOW = "shadow-[0_0_72px_-8px_rgba(26,30,29,0.30)]";
 
 /**
  * Drawer — animated edge-anchored panel over the shared Overlay veil.
  *
- * Composes `Overlay` (theme-derived dim + blur) exactly like `Modal` does, so
- * both dialogs inherit one veil that follows day/night and the reduced
- * transparency setting. Owns its AnimatePresence, portal, scroll lock, Escape,
+ * Owns its AnimatePresence, portal, scroll lock, Escape,
  * focus trap and focus restore via the shared `useOverlayDismiss` contract.
  *
  * Panel uses `bg-white`/`border-blush-200` so the existing `.stargaze` remap
@@ -67,16 +44,9 @@ export function Drawer({
   children,
   footer,
   side = "right",
-  width = "md",
-  showClose = true,
   closeLabel = "Close panel",
-  dismissOnOverlay = true,
-  dismissOnEscape = true,
-  initialFocusRef,
   className,
   bodyClassName,
-  overlayBlur = "md",
-  overlayDim = "medium",
 }: DrawerProps) {
   const reduce = useReducedMotion();
   const titleId = useId();
@@ -87,8 +57,6 @@ export function Drawer({
     open,
     onClose,
     panelRef,
-    dismissOnEscape,
-    initialFocusRef,
   });
 
   if (typeof document === "undefined") return null;
@@ -99,12 +67,7 @@ export function Drawer({
     <AnimatePresence>
       {open && (
         <>
-          <Overlay
-            blur={overlayBlur}
-            dim={overlayDim}
-            onClose={dismissOnOverlay ? onClose : undefined}
-            className="z-50"
-          />
+          <Overlay onClose={onClose} className="z-50" />
           <m.div
             ref={panelRef}
             role="dialog"
@@ -113,8 +76,6 @@ export function Drawer({
             aria-describedby={description ? descId : undefined}
             tabIndex={-1}
             data-testid="themed-drawer"
-            data-side={side}
-            data-width={width}
             initial={reduce ? false : { x: offscreen }}
             animate={{ x: 0 }}
             exit={reduce ? { opacity: 0 } : { x: offscreen }}
@@ -127,7 +88,7 @@ export function Drawer({
               "fixed top-0 z-50 flex h-dvh w-full flex-col overscroll-contain border-blush-200 bg-white",
               SHADOW,
               side === "right" ? "right-0 border-l" : "left-0 border-r",
-              WIDTH_CLASS[width],
+              "sm:w-[75vw] sm:max-w-[75vw]",
               className,
             )}
           >
@@ -148,16 +109,14 @@ export function Drawer({
                   </p>
                 )}
               </div>
-              {showClose && (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  aria-label={closeLabel}
-                  className="-mr-2 -mt-1 shrink-0 rounded-full p-2 text-ink-500 transition hover:bg-blush-50 hover:text-ink-900"
-                >
-                  <X size={18} />
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={closeLabel}
+                className="-mr-2 -mt-1 shrink-0 rounded-full p-2 text-ink-500 transition hover:bg-blush-50 hover:text-ink-900"
+              >
+                <X size={18} />
+              </button>
             </header>
 
             <div

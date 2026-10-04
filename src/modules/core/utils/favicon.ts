@@ -116,9 +116,6 @@ export function buildFlowerFaviconSvg({
   );
 }
 
-/** @deprecated Use buildFlowerFaviconSvg — kept for backwards compat. */
-export const buildPetalFaviconSvg = buildFlowerFaviconSvg;
-
 /** Encode the SVG as a data: URL suitable for <link rel="icon">. */
 export function toFaviconUrl(svg: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;

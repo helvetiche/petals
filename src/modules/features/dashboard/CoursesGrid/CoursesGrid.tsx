@@ -5,7 +5,7 @@ import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { COURSES } from "@/modules/core/data/courses";
 import { ButterflyRating } from "@/modules/ui/primitives/ButterflyRating";
-import { CoursePeekDrawer } from "@/modules/features/courses/CoursePeekDrawer";
+import { CoursePeekDrawer } from "@/modules/features/courses/CoursePeekDrawer/CoursePeekDrawer";
 import type { Course } from "@/modules/core/types";
 
 function courseImageAvifSrcSet(src: string): string {
@@ -129,7 +129,10 @@ export function CoursesGrid({ reduce, isDark }: Props) {
         ))}
       </div>
 
-      <CoursePeekDrawer course={peekCourse} onClose={() => setPeekCourse(null)} />
+      <CoursePeekDrawer
+        course={peekCourse}
+        onClose={() => setPeekCourse(null)}
+      />
     </div>
   );
 }

@@ -4,9 +4,6 @@
  */
 
 export interface FrontendEnv {
-  appName: string;
-  defaultPalette: string;
-  enableStargaze: boolean;
   logLevel: "debug" | "info" | "warn" | "error";
 }
 
@@ -33,9 +30,6 @@ export function resolveFrontendEnv(
     : "warn";
 
   return {
-    appName: pick("VITE_APP_NAME") ?? "Petals Learn",
-    defaultPalette: pick("VITE_DEFAULT_PALETTE") ?? "blush-sage",
-    enableStargaze: (pick("VITE_ENABLE_STARGAZE") ?? "true") !== "false",
     logLevel,
   };
 }

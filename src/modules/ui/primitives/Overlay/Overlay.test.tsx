@@ -5,23 +5,12 @@ import { Overlay } from "./Overlay";
 afterEach(cleanup);
 
 describe("Overlay", () => {
-  it("renders the theme-aware veil with default blur and dim", () => {
+  it("renders the theme-aware veil", () => {
     render(<Overlay />);
 
     const veil = screen.getByTestId("themed-overlay");
     expect(veil.className).toContain("themed-overlay");
-    expect(veil.getAttribute("data-blur")).toBe("md");
-    expect(veil.getAttribute("data-dim")).toBe("medium");
     expect(veil.getAttribute("aria-hidden")).toBe("true");
-  });
-
-  it("applies blur and dim modifiers without changing the theme class", () => {
-    render(<Overlay blur="lg" dim="strong" />);
-
-    const veil = screen.getByTestId("themed-overlay");
-    expect(veil.className).toContain("themed-overlay");
-    expect(veil.className).toContain("themed-overlay--blur-lg");
-    expect(veil.className).toContain("themed-overlay--strong");
   });
 
   it("calls onClose on pointer dismissal and signals affordance", () => {

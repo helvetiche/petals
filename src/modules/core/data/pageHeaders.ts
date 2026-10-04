@@ -23,6 +23,10 @@ export const PAGE_HEADERS: Record<string, PageMeta> = {
     title: "Assessments",
     description: "A quick check-in on your blooming brain.",
   },
+  Profile: {
+    title: "Profile",
+    description: "Your little learner card — level, streak, and shelf.",
+  },
   Settings: {
     title: "Settings",
     description: "Make this little learning nook feel like yours.",

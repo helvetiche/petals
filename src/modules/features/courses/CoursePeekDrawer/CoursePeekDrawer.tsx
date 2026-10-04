@@ -15,10 +15,14 @@ import {
   Users,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
-import { Drawer } from "@/modules/ui/primitives/Drawer";
+import { Drawer } from "@/modules/ui/primitives/Drawer/Drawer";
 import { ProgressBar } from "@/modules/ui/primitives/ProgressBar";
 import { ButterflyRating } from "@/modules/ui/primitives/ButterflyRating";
-import type { Course, CourseModule, CourseResource } from "@/modules/core/types";
+import type {
+  Course,
+  CourseModule,
+  CourseResource,
+} from "@/modules/core/types";
 
 const RESOURCE_ICON: Record<CourseResource["format"], Icon> = {
   PDF: FilePdf,
@@ -42,7 +46,11 @@ function moduleStatus(progress: number) {
     return { IconGlyph: CheckCircle, tone: "text-sage-700", label: "Complete" };
   }
   if (progress > 0) {
-    return { IconGlyph: CircleNotch, tone: "text-ink-400", label: "In progress" };
+    return {
+      IconGlyph: CircleNotch,
+      tone: "text-ink-400",
+      label: "In progress",
+    };
   }
   return { IconGlyph: CircleNotch, tone: "text-ink-200", label: "Not started" };
 }
@@ -63,8 +71,6 @@ export function CoursePeekDrawer({ course, onClose }: Props) {
     <Drawer
       open={course !== null}
       onClose={onClose}
-      side="right"
-      width="xl"
       title={course?.title ?? "Course"}
       description={course ? `${course.meta} · ${course.level}` : undefined}
       closeLabel="Close course details"
