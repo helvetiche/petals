@@ -70,7 +70,9 @@ export function CoursePeekDrawer({ course, onClose }: Props) {
       open={course !== null}
       onClose={onClose}
       title={course?.title ?? "Garden"}
-      description={course ? `${course.meta} · by ${course.authorHandle}` : undefined}
+      description={
+        course ? `${course.meta} · by ${course.authorHandle}` : undefined
+      }
       closeLabel="Close garden details"
       bodyClassName="px-6 pb-8 pt-5 lg:px-8"
       footer={

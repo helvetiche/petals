@@ -162,8 +162,14 @@ export function ProfileView({ isDark = false, reduce, setActiveNav }: Props) {
               backgroundPosition: "center",
             }}
           />
-          <div aria-hidden="true" className="sidebar-mono-tint absolute inset-0" />
-          <div aria-hidden="true" className="sidebar-mono-fade absolute inset-0" />
+          <div
+            aria-hidden="true"
+            className="sidebar-mono-tint absolute inset-0"
+          />
+          <div
+            aria-hidden="true"
+            className="sidebar-mono-fade absolute inset-0"
+          />
           <div className="profile-glass relative m-4 mt-auto rounded-[18px] p-4 sm:m-5">
             <dl className="grid grid-cols-3 divide-x divide-white/70 overflow-hidden rounded-[14px] bg-white/55 ring-1 ring-white/60">
               <div className="px-2 py-2.5 text-center">

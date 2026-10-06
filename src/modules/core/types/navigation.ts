@@ -5,5 +5,4 @@ export interface NavItem {
   icon: ElementType;
 }
 
-export type ActiveNav =
-  "Garden" | "Explore" | "My Shelf" | "Settings" | string;
+export type ActiveNav = "Garden" | "Explore" | "My Shelf" | "Settings" | string;

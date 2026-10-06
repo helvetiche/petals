@@ -21,7 +21,13 @@ type Props = {
   onSave?: (draft: QuizDraft) => void;
 };
 
-export function BuilderView({ open, initial, stargaze = false, onClose, onSave }: Props) {
+export function BuilderView({
+  open,
+  initial,
+  stargaze = false,
+  onClose,
+  onSave,
+}: Props) {
   const reduce = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const builder = useQuizBuilder(initial);
@@ -56,7 +62,11 @@ export function BuilderView({ open, initial, stargaze = false, onClose, onSave }
           initial={reduce ? false : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduce ? { opacity: 0 } : { opacity: 0, y: 24 }}
-          transition={reduce ? { duration: 0 } : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          transition={
+            reduce
+              ? { duration: 0 }
+              : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
+          }
           className="fixed inset-0 z-[70] flex flex-col bg-[var(--background)]"
         >
           {/* Themed canvas — space (stargaze) or grid (day), same as the app shell. */}

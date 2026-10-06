@@ -1,4 +1,9 @@
-import { ArrowLeft, Eye, FloppyDisk, PencilSimple } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  Eye,
+  FloppyDisk,
+  PencilSimple,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -53,9 +58,7 @@ export function BuilderTopBar({
       </div>
       <span
         role="status"
-        className={cn(
-          "hidden shrink-0 text-[11px] text-ink-500 md:inline",
-        )}
+        className={cn("hidden shrink-0 text-[11px] text-ink-500 md:inline")}
       >
         {savedLabel}
       </span>

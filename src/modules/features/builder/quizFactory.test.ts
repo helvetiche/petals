@@ -28,7 +28,8 @@ describe("quizFactory", () => {
     const tf = createQuestion("true-false");
     if (tf.type === "true-false") expect(tf.correctAnswer).toBeNull();
     const match = createQuestion("matching");
-    if (match.type === "matching") expect(match.pairs.length).toBeGreaterThanOrEqual(2);
+    if (match.type === "matching")
+      expect(match.pairs.length).toBeGreaterThanOrEqual(2);
   });
 
   it("validates completeness per type", () => {

@@ -150,7 +150,9 @@ export function LibraryView({ reduce }: Props) {
                   }}
                 />
               </div>
-              <p className="mt-3 text-xs text-ink-500">Shared by a fellow learner</p>
+              <p className="mt-3 text-xs text-ink-500">
+                Shared by a fellow learner
+              </p>
             </div>
           )}
         </div>

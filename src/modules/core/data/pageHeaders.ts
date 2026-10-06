@@ -17,11 +17,13 @@ export const PAGE_HEADERS: Record<string, PageMeta> = {
   },
   Explore: {
     title: "Explore",
-    description: "Gardens shared by learners, for learners. Pick one to practice.",
+    description:
+      "Gardens shared by learners, for learners. Pick one to practice.",
   },
   Courses: {
     title: "Explore",
-    description: "Gardens shared by learners, for learners. Pick one to practice.",
+    description:
+      "Gardens shared by learners, for learners. Pick one to practice.",
   },
   Library: {
     title: "My Shelf",
@@ -41,7 +43,8 @@ export const PAGE_HEADERS: Record<string, PageMeta> = {
   },
   Builder: {
     title: "Builder",
-    description: "Grow a quiz slide by slide — choice, identification, true or false, matching.",
+    description:
+      "Grow a quiz slide by slide — choice, identification, true or false, matching.",
   },
 };
 

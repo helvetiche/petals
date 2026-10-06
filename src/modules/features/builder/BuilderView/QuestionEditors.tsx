@@ -92,7 +92,10 @@ function MultipleChoiceEditor({
               <button
                 type="button"
                 onClick={() =>
-                  onUpdate({ id: q.id, correctOptionId: opt.id } as Partial<MultipleChoiceQuestion> & {
+                  onUpdate({
+                    id: q.id,
+                    correctOptionId: opt.id,
+                  } as Partial<MultipleChoiceQuestion> & {
                     id: string;
                   })
                 }
@@ -134,9 +137,7 @@ function MultipleChoiceEditor({
                       id: q.id,
                       options: q.options.filter((o) => o.id !== opt.id),
                       correctOptionId:
-                        q.correctOptionId === opt.id
-                          ? null
-                          : q.correctOptionId,
+                        q.correctOptionId === opt.id ? null : q.correctOptionId,
                     } as Partial<MultipleChoiceQuestion> & { id: string })
                   }
                   className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-300 transition hover:bg-red-50 hover:text-red-600"
@@ -179,11 +180,16 @@ function IdentificationEditor({
                 const next = q.acceptedAnswers.map((a) =>
                   a.id === ans.id ? { ...a, text: e.target.value } : a,
                 );
-                onUpdate({ id: q.id, acceptedAnswers: next } as Partial<IdentificationQuestion> & {
+                onUpdate({
+                  id: q.id,
+                  acceptedAnswers: next,
+                } as Partial<IdentificationQuestion> & {
                   id: string;
                 });
               }}
-              placeholder={i === 0 ? "e.g. Mitochondria" : "Alternate spelling…"}
+              placeholder={
+                i === 0 ? "e.g. Mitochondria" : "Alternate spelling…"
+              }
               maxLength={80}
               aria-label={`Accepted answer ${i + 1}`}
               className={fieldClass()}
@@ -214,7 +220,10 @@ function IdentificationEditor({
           onClick={() =>
             onUpdate({
               id: q.id,
-              acceptedAnswers: [...q.acceptedAnswers, { id: uid("ans"), text: "" }],
+              acceptedAnswers: [
+                ...q.acceptedAnswers,
+                { id: uid("ans"), text: "" },
+              ],
             } as Partial<IdentificationQuestion> & { id: string })
           }
           className="inline-flex items-center gap-1 rounded-lg bg-sage-50 px-2.5 py-1.5 text-[12px] font-medium text-sage-700 ring-1 ring-sage-100 transition hover:bg-sage-100"
@@ -266,7 +275,10 @@ function TrueFalseEditor({
               type="button"
               aria-pressed={selected}
               onClick={() =>
-                onUpdate({ id: q.id, correctAnswer: o.v } as Partial<TrueFalseQuestion> & {
+                onUpdate({
+                  id: q.id,
+                  correctAnswer: o.v,
+                } as Partial<TrueFalseQuestion> & {
                   id: string;
                 })
               }

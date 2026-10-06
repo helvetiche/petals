@@ -16,8 +16,8 @@ export function PlaceholderView({ activeNav, setActiveNav }: Props) {
       </p>
       <p className="mx-auto mt-3 max-w-[38ch] text-sm leading-relaxed text-ink-500">
         <span className="font-medium text-ink-700">{activeNav}</span> is on the
-        way — for now, shared gardens live in Garden and Explore. Jump back
-        to continue.
+        way — for now, shared gardens live in Garden and Explore. Jump back to
+        continue.
       </p>
       <button
         onClick={() => setActiveNav("Garden")}

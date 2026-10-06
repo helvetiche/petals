@@ -1,11 +1,5 @@
 "use client";
-import {
-  Suspense,
-  lazy,
-  useCallback,
-  useEffect,
-  useMemo,
-} from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo } from "react";
 import {
   LazyMotion,
   MotionConfig,
@@ -108,11 +102,7 @@ function ActiveView({
   }
   if (activeNav === "Explore") {
     return (
-      <CoursesView
-        isDark={night}
-        reduce={reduce}
-        setActiveNav={setActiveNav}
-      />
+      <CoursesView isDark={night} reduce={reduce} setActiveNav={setActiveNav} />
     );
   }
   if (activeNav === "My Shelf") {
@@ -120,19 +110,13 @@ function ActiveView({
   }
   if (activeNav === "Profile") {
     return (
-      <ProfileView
-        isDark={night}
-        reduce={reduce}
-        setActiveNav={setActiveNav}
-      />
+      <ProfileView isDark={night} reduce={reduce} setActiveNav={setActiveNav} />
     );
   }
   if (activeNav === "Garden" || activeNav === "Builder") {
     return <DashboardView isDark={night} reduce={reduce} onCreate={onCreate} />;
   }
-  return (
-    <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />
-  );
+  return <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />;
 }
 
 export default function App() {

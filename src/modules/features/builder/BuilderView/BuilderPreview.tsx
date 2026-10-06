@@ -62,7 +62,8 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
             >
               {last ? (
                 <>
-                  <ArrowCounterClockwise size={14} weight="bold" /> Restart preview
+                  <ArrowCounterClockwise size={14} weight="bold" /> Restart
+                  preview
                 </>
               ) : (
                 <>

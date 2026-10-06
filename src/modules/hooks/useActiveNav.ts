@@ -105,7 +105,9 @@ export function useActiveNav(
   useEffect(() => {
     if (typeof document !== "undefined") {
       document.title =
-        activeNav === "Garden" ? "Garden — garden of knowledge" : `${activeNav} · Garden`;
+        activeNav === "Garden"
+          ? "Garden — garden of knowledge"
+          : `${activeNav} · Garden`;
     }
   }, [activeNav]);
 

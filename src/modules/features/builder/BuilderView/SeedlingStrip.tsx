@@ -148,9 +148,7 @@ export function SeedlingStrip({
                     }
                     className={cn(
                       "h-1.5 w-1.5 shrink-0 rounded-full",
-                      isQuestionComplete(q)
-                        ? "bg-sage-500"
-                        : "bg-blush-300",
+                      isQuestionComplete(q) ? "bg-sage-500" : "bg-blush-300",
                     )}
                   />
                 </span>

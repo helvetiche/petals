@@ -167,25 +167,13 @@ body {
 }
 
 .stargaze .themed-overlay {
-  background: color-mix(
-    in srgb,
-    var(--stargaze-sky, #0d1412) 72%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--stargaze-sky, #0d1412) 72%, transparent);
 }
 .stargaze .themed-overlay--soft {
-  background: color-mix(
-    in srgb,
-    var(--stargaze-sky, #0d1412) 55%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--stargaze-sky, #0d1412) 55%, transparent);
 }
 .stargaze .themed-overlay--strong {
-  background: color-mix(
-    in srgb,
-    var(--stargaze-sky, #0d1412) 84%,
-    transparent
-  );
+  background: color-mix(in srgb, var(--stargaze-sky, #0d1412) 84%, transparent);
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -202,7 +190,7 @@ body {
     );
   }
 }
-   /* ── Sidebar mono art — palette-reactive monochrome ──
+/* ── Sidebar mono art — palette-reactive monochrome ──
    A small alpha tint replaces a full-surface blend mode. */
 .sidebar-mono-img {
   filter: grayscale(1) contrast(1.12) brightness(0.98);

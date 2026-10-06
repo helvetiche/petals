@@ -14,7 +14,9 @@ import {
 type Patch = Partial<QuizQuestion> & { id: string };
 
 export function useQuizBuilder(initial?: QuizDraft) {
-  const [draft, setDraft] = useState<QuizDraft>(() => initial ?? createQuizDraft());
+  const [draft, setDraft] = useState<QuizDraft>(
+    () => initial ?? createQuizDraft(),
+  );
   const [activeId, setActiveId] = useState<string>(
     () => (initial ?? draft).questions[0]?.id ?? "",
   );
@@ -122,10 +124,7 @@ export function useQuizBuilder(initial?: QuizDraft) {
     (id: string, to: number) => {
       const from = draft.questions.findIndex((q) => q.id === id);
       if (from < 0) return;
-      const clamped = Math.max(
-        0,
-        Math.min(draft.questions.length - 1, to),
-      );
+      const clamped = Math.max(0, Math.min(draft.questions.length - 1, to));
       if (clamped === from) return;
       const questions = [...draft.questions];
       const [item] = questions.splice(from, 1);

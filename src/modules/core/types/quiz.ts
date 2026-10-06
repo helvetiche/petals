@@ -1,8 +1,5 @@
 export type QuestionType =
-  | "multiple-choice"
-  | "identification"
-  | "true-false"
-  | "matching";
+  "multiple-choice" | "identification" | "true-false" | "matching";
 
 export interface ChoiceOption {
   id: string;
@@ -70,8 +67,16 @@ export const QUESTION_TYPES: Array<{
   label: string;
   hint: string;
 }> = [
-  { value: "multiple-choice", label: "Multiple choice", hint: "4 options, 1 answer" },
-  { value: "identification", label: "Identification", hint: "Short written answer" },
+  {
+    value: "multiple-choice",
+    label: "Multiple choice",
+    hint: "4 options, 1 answer",
+  },
+  {
+    value: "identification",
+    label: "Identification",
+    hint: "Short written answer",
+  },
   { value: "true-false", label: "True or False", hint: "Binary pick" },
   { value: "matching", label: "Matching", hint: "Pair this & that" },
 ];

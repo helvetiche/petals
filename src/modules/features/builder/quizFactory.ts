@@ -118,13 +118,19 @@ const LEGACY_STORAGE_KEY = "petals:quiz-drafts";
 
 type StoredAnswer = string | { id?: unknown; text?: unknown };
 
-function normalizeAcceptedAnswers(value: unknown): { id: string; text: string }[] {
+function normalizeAcceptedAnswers(
+  value: unknown,
+): { id: string; text: string }[] {
   if (!Array.isArray(value)) return [{ id: uid("ans"), text: "" }];
   const next: { id: string; text: string }[] = [];
   for (const item of value as StoredAnswer[]) {
     if (typeof item === "string") {
       next.push({ id: uid("ans"), text: item });
-    } else if (item && typeof item === "object" && typeof item.text === "string") {
+    } else if (
+      item &&
+      typeof item === "object" &&
+      typeof item.text === "string"
+    ) {
       next.push({
         id: typeof item.id === "string" && item.id ? item.id : uid("ans"),
         text: item.text,

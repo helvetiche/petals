@@ -69,9 +69,7 @@ export function CreateModal({ open, onClose, onSelectStudyMaterials }: Props) {
               aria-labelledby={titleId}
               tabIndex={-1}
               data-testid="create-modal"
-              initial={
-                reduce ? false : { opacity: 0, y: 16, scale: 0.97 }
-              }
+              initial={reduce ? false : { opacity: 0, y: 16, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.98 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}

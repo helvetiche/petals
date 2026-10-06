@@ -36,7 +36,10 @@ function NavButton({
       <Icon size={18} weight={active ? "fill" : "regular"} aria-hidden="true" />
       <span className="flex-1 text-left leading-none">{label}</span>
       {active && (
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white" />
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full bg-white"
+        />
       )}
     </button>
   );
