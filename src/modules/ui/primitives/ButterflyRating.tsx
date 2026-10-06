@@ -3,13 +3,12 @@ import { cn } from "@/lib/utils";
 
 type Props = {
   rating: number;
-  reviews?: number;
   className?: string;
 };
 
 const MAX_BUTTERFLIES = 5;
 
-export function ButterflyRating({ rating, reviews, className }: Props) {
+export function ButterflyRating({ rating, className }: Props) {
   const normalizedRating = Math.max(0, Math.min(MAX_BUTTERFLIES, rating));
   const filledButterflies = Math.round(normalizedRating);
   const ratingLabel = `${normalizedRating.toFixed(1)} out of 5 butterfly rating`;
@@ -39,11 +38,6 @@ export function ButterflyRating({ rating, reviews, className }: Props) {
       >
         {normalizedRating.toFixed(1)}
       </span>
-      {reviews !== undefined && (
-        <span className="min-w-0 truncate text-[11px] text-ink-500">
-          {reviews} {reviews === 1 ? "review" : "reviews"}
-        </span>
-      )}
     </div>
   );
 }

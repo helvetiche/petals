@@ -139,7 +139,6 @@ function CoursePeekBody({ course }: { course: Course }) {
             <ProgressBar
               value={course.progress}
               size="sm"
-              showThumb
               aria-label={`${course.title} progress`}
             />
             <p className="mt-2 text-[11px] text-ink-400">

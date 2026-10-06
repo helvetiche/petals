@@ -12,5 +12,3 @@ export interface Palette {
   vars: Record<string, string>;
   dark?: boolean;
 }
-
-export type PaletteId = string;

@@ -59,6 +59,9 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Keep pinch-zoom accessible while stopping auto text inflation. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 html {
@@ -70,6 +73,23 @@ body {
   color: var(--foreground);
   line-height: 1.5;
   overflow-x: hidden;
+  /* ── Mobile shell hardening (web + Capacitor WebView) ── */
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* Prevent iOS auto-zoom on focus: sub-16px inputs trigger page zoom. */
+@media (max-width: 1024px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
 }
 
 /* custom scrollbar */

@@ -30,7 +30,6 @@ function emit(level: LogLevel, ...args: unknown[]): void {
 
 export const logger = {
   debug: (...args: unknown[]): void => emit("debug", ...args),
-  error: (...args: unknown[]): void => emit("error", ...args),
   reportError(error: unknown, context?: Record<string, unknown>): void {
     emit("error", error, context ?? {});
   },

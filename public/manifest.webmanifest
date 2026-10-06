@@ -2,8 +2,11 @@
   "name": "Petals Learn",
   "short_name": "Petals",
   "description": "A calm, themeable learning space.",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#FFF7F8",
   "theme_color": "#FFF7F8",
   "icons": [

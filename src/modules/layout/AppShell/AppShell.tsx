@@ -24,7 +24,7 @@ export function AppShell({
   children,
 }: Props) {
   return (
-    <div className="relative min-h-screen text-ink-900 selection:bg-sage-200">
+    <div className="relative min-h-dvh text-ink-900 selection:bg-sage-200">
       <Background stargaze={stargaze} />
       <DesktopSidebar
         activeNav={activeNav}
@@ -34,7 +34,7 @@ export function AppShell({
       <div className="lg:pl-[300px]">
         <main
           id="main-content"
-          className="w-full px-5 pb-32 pt-6 lg:px-10 lg:pb-10 lg:pt-10"
+          className="w-full px-5 pb-32 pt-[calc(1.5rem+env(safe-area-inset-top))] [padding-left:calc(1.25rem+env(safe-area-inset-left))] [padding-right:calc(1.25rem+env(safe-area-inset-right))] lg:px-10 lg:pb-10 lg:pt-10"
         >
           <PageHeader
             activeNav={activeNav}

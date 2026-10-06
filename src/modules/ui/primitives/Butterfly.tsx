@@ -1,11 +1,8 @@
 import { Butterfly as ButterflyGlyph } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
-import { cn } from "@/lib/utils";
 
 type Props = {
   reduce: boolean | null;
-  size?: number;
-  className?: string;
 };
 
 /**
@@ -15,14 +12,13 @@ type Props = {
  * prefers-reduced-motion. Decorative only: aria-hidden, no pointer events.
  * Color is inherited from the parent (currentColor) so it matches surrounding text.
  */
-export function Butterfly({ reduce, size = 36, className }: Props) {
+export function Butterfly({ reduce }: Props) {
   return (
     <m.div
       aria-hidden="true"
       initial={reduce ? false : { opacity: 0, scale: 0.7, rotate: -18 }}
       animate={{ opacity: 1, scale: 1, rotate: -8 }}
       transition={{ type: "spring", stiffness: 140, damping: 12 }}
-      className={cn(className)}
     >
       <m.div
         animate={
@@ -43,7 +39,7 @@ export function Butterfly({ reduce, size = 36, className }: Props) {
           delay: 0.5,
         }}
       >
-        <ButterflyGlyph size={size} weight="regular" />
+        <ButterflyGlyph size={36} weight="regular" />
       </m.div>
     </m.div>
   );

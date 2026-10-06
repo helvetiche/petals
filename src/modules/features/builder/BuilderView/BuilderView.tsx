@@ -67,7 +67,7 @@ export function BuilderView({
               ? { duration: 0 }
               : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
           }
-          className="fixed inset-0 z-[70] flex flex-col bg-[var(--background)]"
+          className="fixed inset-0 z-[70] flex flex-col overscroll-contain bg-[var(--background)] pt-[env(safe-area-inset-top)]"
         >
           {/* Themed canvas — space (stargaze) or grid (day), same as the app shell. */}
           <Background stargaze={stargaze} />
@@ -114,7 +114,7 @@ export function BuilderView({
               />
             )}
           </div>
-          <div className="shrink-0 border-t border-blush-200 bg-white px-4 py-2 text-center text-[11px] text-ink-300 lg:hidden">
+          <div className="shrink-0 border-t border-blush-200 bg-white px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 text-center text-[11px] text-ink-300 lg:hidden">
             Tools up top · seedlings below
           </div>
         </m.div>

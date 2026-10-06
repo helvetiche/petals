@@ -11,7 +11,7 @@ import {
 import { useActiveNav } from "@/modules/hooks/useActiveNav";
 import { usePalette } from "@/modules/hooks/usePalette";
 import { useStargaze } from "@/modules/hooks/useStargaze";
-import { useDynamicFavicon } from "@/modules/hooks/useDynamicFavicon";
+import { getFaviconColors, applyFavicon } from "@/modules/core/utils/favicon";
 import { NAV_ITEMS, ACCOUNT_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
@@ -19,7 +19,7 @@ import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
 // The dashboard is the default route, so keep its critical view in the
 // initial chunk. Secondary views remain lazy below.
 import { DashboardView } from "@/modules/features/dashboard/DashboardView/DashboardView";
-import { BuilderView } from "@/modules/features/builder";
+import { BuilderView } from "@/modules/features/builder/BuilderView/BuilderView";
 
 const CoursesView = lazy(() =>
   import("@/modules/features/courses/CoursesView/CoursesView").then((m) => ({
@@ -169,7 +169,13 @@ export default function App() {
   const night = isDark || stargaze;
 
   // Tab icon follows the theme: petal = primary / night glow.
-  useDynamicFavicon(paletteId, stargaze, nightDepth);
+  useEffect(() => {
+    const effectiveDepth = stargaze ? nightDepth : undefined;
+    const frame = window.requestAnimationFrame(() => {
+      applyFavicon(getFaviconColors(paletteId, stargaze, effectiveDepth));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [paletteId, stargaze, nightDepth]);
 
   return (
     <MotionConfig reducedMotion="user">

@@ -3,7 +3,6 @@ import { logger } from "@/modules/core/utils/logger";
 
 type Props = {
   children: ReactNode;
-  fallback?: ReactNode;
   label?: string;
 };
 
@@ -29,7 +28,6 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) return this.props.fallback;
       return (
         <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
           <p className="text-sm font-medium text-red-700">

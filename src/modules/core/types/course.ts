@@ -42,5 +42,3 @@ export interface Course {
   /** Attachments surfaced in the course peek panel. */
   resources: CourseResource[];
 }
-
-export type CourseCategory = "All" | "Biology" | "Mathematics" | "Literature";

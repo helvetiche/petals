@@ -11,16 +11,9 @@ export interface VitalSample {
   value: number;
 }
 
-export function reportWebVitals(
-  onSample?: (sample: VitalSample) => void,
-): () => void {
+export function reportWebVitals(): () => void {
   if (typeof window === "undefined") return () => {};
   const emit = (s: VitalSample): void => {
-    try {
-      onSample?.(s);
-    } catch {
-      // ignore consumer errors
-    }
     logger.debug("web-vital", s);
   };
 

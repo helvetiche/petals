@@ -6,13 +6,7 @@ import { useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import {
-  ArrowRight,
-  BookOpen,
-  ChalkboardTeacher,
-  X,
-  type Icon,
-} from "@phosphor-icons/react";
+import { ArrowRight, BookOpen, X, type Icon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { Overlay } from "@/modules/ui/primitives/Overlay/Overlay";
@@ -37,13 +31,6 @@ const OPTIONS: ReadonlyArray<{
     tile: "bg-sage-50 text-sage-700 ring-1 ring-sage-100",
     title: "Create Study Materials",
     description: "Notes, references, and readings for your shelf.",
-  },
-  {
-    id: "classroom",
-    icon: ChalkboardTeacher,
-    tile: "bg-blush-50 text-ink-700 ring-1 ring-blush-200",
-    title: "Create Classroom",
-    description: "A shared space to learn together in real time.",
   },
 ];
 
@@ -104,9 +91,7 @@ export function CreateModal({ open, onClose, onSelectStudyMaterials }: Props) {
                       type="button"
                       onClick={() => {
                         onClose();
-                        if (opt.id === "study-materials") {
-                          onSelectStudyMaterials?.();
-                        }
+                        onSelectStudyMaterials?.();
                       }}
                       className="group flex w-full items-center gap-4 rounded-2xl border border-black/[0.06] bg-white p-4 text-left transition hover:border-black/10 hover:bg-blush-50/40 active:scale-[0.99]"
                     >

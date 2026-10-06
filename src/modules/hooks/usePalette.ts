@@ -4,13 +4,11 @@ import {
   DEFAULT_PALETTE_ID,
   getPaletteById,
 } from "@/modules/core/constants/palettes";
-import {
-  applyPaletteVars,
-  persistPaletteId,
-  getStoredPaletteId,
-} from "@/modules/core/utils/palette";
+import { applyPaletteVars } from "@/modules/core/utils/palette";
+import { getStored, persist } from "@/modules/core/utils/storage";
 import type { Palette } from "@/modules/core/types";
 
+const STORAGE_KEY = "petals-palette";
 const VALID_IDS = PALETTES.map((p) => p.id);
 
 /**
@@ -18,14 +16,11 @@ const VALID_IDS = PALETTES.map((p) => p.id);
  * Isolated hook for reliability — single responsibility: theme state.
  */
 export function usePalette() {
-  const validIds = VALID_IDS;
-
   const [paletteId, setPaletteId] = useState<string>(() => {
     if (typeof window === "undefined") return DEFAULT_PALETTE_ID;
-    return getStoredPaletteId(
-      DEFAULT_PALETTE_ID,
-      validIds as unknown as string[],
-    );
+    const saved = getStored(STORAGE_KEY, DEFAULT_PALETTE_ID);
+    if (VALID_IDS.includes(saved)) return saved;
+    return DEFAULT_PALETTE_ID;
   });
 
   const palette: Palette | undefined = getPaletteById(paletteId);
@@ -33,17 +28,15 @@ export function usePalette() {
   const isDark = Boolean((palette as unknown as { dark?: boolean })?.dark);
 
   const setPalette = (id: string) => {
-    if (!validIds.includes(id)) return;
+    if (!VALID_IDS.includes(id)) return;
     setPaletteId(id);
   };
-
-  const reset = () => setPaletteId(DEFAULT_PALETTE_ID);
 
   // Layout effect: apply vars before paint so palette swaps never flash.
   useLayoutEffect(() => {
     if (!palette) return;
     applyPaletteVars(palette);
-    persistPaletteId(paletteId);
+    persist(STORAGE_KEY, paletteId);
   }, [palette, paletteId]);
 
   return {
@@ -52,6 +45,5 @@ export function usePalette() {
     palettes: PALETTES,
     isDark,
     setPaletteId: setPalette,
-    reset,
   };
 }
