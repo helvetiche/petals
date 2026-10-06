@@ -16,6 +16,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "preview": "vite preview",
+    "build:mobile": "npm run build && npx cap sync",
+    "cap:sync": "npx cap sync",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "doctor": "npx react-doctor@latest"

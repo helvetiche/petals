@@ -6,6 +6,10 @@ import path from "node:path";
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative base = one `dist/` ships to Vercel/Netlify AND Capacitor.
+  // Absolute "/" breaks `capacitor://` / `file://`; "./" works everywhere
+  // because routing is hash-based (#/garden) with no server rewrites.
+  base: "./",
   plugins: [
     tailwindcss(),
     react(),
