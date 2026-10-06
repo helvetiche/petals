@@ -5,7 +5,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useState,
 } from "react";
 import {
   LazyMotion,
@@ -67,6 +66,75 @@ const PlaceholderView = lazy(() =>
  * No business logic, no constants, no UI primitives live here.
  * Each feature module is independently testable and replaceable.
  */
+type ActiveViewProps = {
+  activeNav: string;
+  night: boolean;
+  reduce: boolean | null;
+  paletteId: string;
+  setPaletteId: (id: string) => void;
+  stargaze: boolean;
+  toggleStargaze: () => void;
+  nightDepth: number;
+  setNightDepth: (d: number) => void;
+  setActiveNav: (v: string) => void;
+  onCreate: () => void;
+};
+
+function ActiveView({
+  activeNav,
+  night,
+  reduce,
+  paletteId,
+  setPaletteId,
+  stargaze,
+  toggleStargaze,
+  nightDepth,
+  setNightDepth,
+  setActiveNav,
+  onCreate,
+}: ActiveViewProps) {
+  if (activeNav === "Settings") {
+    return (
+      <SettingsView
+        paletteId={paletteId}
+        setPaletteId={setPaletteId}
+        isDark={night}
+        stargaze={stargaze}
+        onToggleStargaze={toggleStargaze}
+        nightDepth={nightDepth}
+        onDepthChange={setNightDepth}
+      />
+    );
+  }
+  if (activeNav === "Explore") {
+    return (
+      <CoursesView
+        isDark={night}
+        reduce={reduce}
+        setActiveNav={setActiveNav}
+      />
+    );
+  }
+  if (activeNav === "My Shelf") {
+    return <LibraryView reduce={reduce} />;
+  }
+  if (activeNav === "Profile") {
+    return (
+      <ProfileView
+        isDark={night}
+        reduce={reduce}
+        setActiveNav={setActiveNav}
+      />
+    );
+  }
+  if (activeNav === "Garden" || activeNav === "Builder") {
+    return <DashboardView isDark={night} reduce={reduce} onCreate={onCreate} />;
+  }
+  return (
+    <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />
+  );
+}
+
 export default function App() {
   // Stable identity so hash/storage listeners don't resubscribe per render.
   // "Builder" is a hidden route (no sidebar entry): Create → Study Materials
@@ -81,35 +149,18 @@ export default function App() {
     [],
   );
   // Hash-routed nav: URL hash is source of truth, localStorage is fallback.
-  const [activeNav, setActiveNavState] = useActiveNav(
-    validLabels,
-    "Garden",
-  );
-  const [mobileOpen, setMobileOpen] = useState(false);
-
-  // Click navigation also dismisses the mobile drawer.
-  const setActiveNav = useCallback(
-    (v: string) => {
-      setMobileOpen(false);
-      setActiveNavState(v);
-    },
-    [setActiveNavState],
-  );
+  const [activeNav, setActiveNav] = useActiveNav(validLabels, "Garden");
 
   // Quiz Builder (Canva-style) is a real page: Create → "Create Study
   // Materials" navigates to #/builder, back returns to Garden.
-  const openBuilder = useCallback(() => setActiveNav("Builder"), [setActiveNav]);
+  const openBuilder = useCallback(
+    () => setActiveNav("Builder"),
+    [setActiveNav],
+  );
   const closeBuilder = useCallback(
     () => setActiveNav("Garden"),
     [setActiveNav],
   );
-
-  // Back/forward (hashchange) should never leave the drawer stranded open.
-  useEffect(() => {
-    const close = () => setMobileOpen(false);
-    window.addEventListener("hashchange", close);
-    return () => window.removeEventListener("hashchange", close);
-  }, []);
 
   // Move focus to content on route change for screen-reader users.
   // Skipped on the Builder page: it traps focus in its own full-screen
@@ -148,50 +199,25 @@ export default function App() {
         <AppShell
           activeNav={activeNav}
           setActiveNav={setActiveNav}
-          mobileOpen={mobileOpen}
-          setMobileOpen={setMobileOpen}
           isDark={night}
           stargaze={stargaze}
           onCreateGarden={openBuilder}
         >
           <ErrorBoundary label={activeNav} key={activeNav}>
             <Suspense fallback={<ViewSkeleton view={activeNav} />}>
-              {activeNav === "Settings" ? (
-                <SettingsView
-                  paletteId={paletteId}
-                  setPaletteId={setPaletteId}
-                  isDark={night}
-                  stargaze={stargaze}
-                  onToggleStargaze={toggleStargaze}
-                  nightDepth={nightDepth}
-                  onDepthChange={setNightDepth}
-                />
-              ) : activeNav === "Explore" ? (
-                <CoursesView
-                  isDark={night}
-                  reduce={reduce}
-                  setActiveNav={setActiveNav}
-                />
-              ) : activeNav === "My Shelf" ? (
-                <LibraryView reduce={reduce} />
-              ) : activeNav === "Profile" ? (
-                <ProfileView
-                  isDark={night}
-                  reduce={reduce}
-                  setActiveNav={setActiveNav}
-                />
-              ) : activeNav === "Garden" || activeNav === "Builder" ? (
-                <DashboardView
-                  isDark={night}
-                  reduce={reduce}
-                  onCreate={openBuilder}
-                />
-              ) : (
-                <PlaceholderView
-                  activeNav={activeNav}
-                  setActiveNav={setActiveNav}
-                />
-              )}
+              <ActiveView
+                activeNav={activeNav}
+                night={night}
+                reduce={reduce}
+                paletteId={paletteId}
+                setPaletteId={setPaletteId}
+                stargaze={stargaze}
+                toggleStargaze={toggleStargaze}
+                nightDepth={nightDepth}
+                setNightDepth={setNightDepth}
+                setActiveNav={setActiveNav}
+                onCreate={openBuilder}
+              />
             </Suspense>
           </ErrorBoundary>
         </AppShell>

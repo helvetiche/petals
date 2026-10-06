@@ -1,8 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   createQuestion,
   createQuizDraft,
   isQuestionComplete,
+  loadQuizDrafts,
+  persistQuizDraft,
   quizTotals,
 } from "@/modules/features/builder/quizFactory";
 
@@ -44,7 +46,7 @@ describe("quizFactory", () => {
     if (idq.type === "identification") {
       idq.prompt = "Powerhouse of the cell?";
       expect(isQuestionComplete(idq)).toBe(false);
-      idq.acceptedAnswers = ["Mitochondria"];
+      idq.acceptedAnswers = [{ id: "ans_test", text: "Mitochondria" }];
       expect(isQuestionComplete(idq)).toBe(true);
     }
   });
@@ -54,5 +56,58 @@ describe("quizFactory", () => {
     const { totalPoints, complete } = quizTotals(draft);
     expect(totalPoints).toBe(1);
     expect(complete).toBe(0);
+  });
+
+  it("gives each accepted answer a stable id for list keys", () => {
+    const idq = createQuestion("identification");
+    if (idq.type !== "identification") throw new Error("wrong type");
+    expect(idq.acceptedAnswers).toHaveLength(1);
+    expect(idq.acceptedAnswers[0]?.id).toMatch(/^ans_/);
+  });
+});
+
+describe("quizDraftStorage", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("round-trips drafts through the versioned key", () => {
+    const draft = createQuizDraft();
+    persistQuizDraft(draft);
+    expect(localStorage.getItem("petals:quiz-drafts:v1")).not.toBeNull();
+    const loaded = loadQuizDrafts();
+    expect(loaded.map((d) => d.id)).toContain(draft.id);
+  });
+
+  it("migrates legacy unversioned drafts with string answers", () => {
+    const draft = createQuizDraft();
+    const legacy = [
+      {
+        ...draft,
+        questions: [
+          {
+            id: "q_legacy",
+            prompt: "Powerhouse?",
+            description: "",
+            points: 1,
+            explanation: "",
+            type: "identification",
+            acceptedAnswers: ["Mitochondria", ""],
+            caseSensitive: false,
+          },
+        ],
+      },
+    ];
+    localStorage.setItem("petals:quiz-drafts", JSON.stringify(legacy));
+    const loaded = loadQuizDrafts();
+    expect(loaded).toHaveLength(1);
+    const q = loaded[0]?.questions[0];
+    if (q?.type !== "identification") throw new Error("wrong type");
+    expect(q.acceptedAnswers).toHaveLength(2);
+    expect(q.acceptedAnswers[0]).toMatchObject({ text: "Mitochondria" });
+    expect(typeof q.acceptedAnswers[0]?.id).toBe("string");
+    // Migration writes through to :v1 and clears the legacy key.
+    expect(localStorage.getItem("petals:quiz-drafts:v1")).not.toBeNull();
+    expect(localStorage.getItem("petals:quiz-drafts")).toBeNull();
   });
 });

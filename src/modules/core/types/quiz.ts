@@ -29,9 +29,14 @@ export interface MultipleChoiceQuestion extends BaseQuestion {
   correctOptionId: string | null;
 }
 
+export interface AcceptedAnswer {
+  id: string;
+  text: string;
+}
+
 export interface IdentificationQuestion extends BaseQuestion {
   type: "identification";
-  acceptedAnswers: string[];
+  acceptedAnswers: AcceptedAnswer[];
   caseSensitive: boolean;
 }
 

@@ -4,6 +4,7 @@ import {
   ListChecks,
   Plus,
   TextAa,
+  Wrench,
 } from "@phosphor-icons/react";
 import type { QuestionType } from "@/modules/core/types";
 
@@ -55,8 +56,9 @@ export function ToolsSidebar({ onAdd }: Props) {
     >
       <p
         aria-hidden="true"
-        className="hidden px-1 text-center text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-300 lg:block"
+        className="hidden items-center justify-center gap-1 px-1 text-center text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-300 lg:flex"
       >
+        <Wrench size={11} weight="bold" aria-hidden="true" />
         Tools
       </p>
       <ul className="flex flex-row gap-1 lg:flex-col">

@@ -1,4 +1,12 @@
-import { Plus, Trash, X } from "@phosphor-icons/react";
+import {
+  ArrowsLeftRight,
+  CheckCircle,
+  ListChecks,
+  Plus,
+  TextAa,
+  Trash,
+  X,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type {
   IdentificationQuestion,
@@ -49,7 +57,8 @@ function MultipleChoiceEditor({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+        <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+          <ListChecks size={13} weight="bold" aria-hidden="true" />
           Options · tap to mark answer
         </p>
         {q.options.length < 6 && (
@@ -157,17 +166,19 @@ function IdentificationEditor({
 }) {
   return (
     <div>
-      <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+      <p className="mb-2 inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+        <TextAa size={13} weight="bold" aria-hidden="true" />
         Accepted answers
       </p>
       <ul className="space-y-2">
         {q.acceptedAnswers.map((ans, i) => (
-          <li key={i} className="flex items-center gap-2">
+          <li key={ans.id} className="flex items-center gap-2">
             <input
-              value={ans}
+              value={ans.text}
               onChange={(e) => {
-                const next = [...q.acceptedAnswers];
-                next[i] = e.target.value;
+                const next = q.acceptedAnswers.map((a) =>
+                  a.id === ans.id ? { ...a, text: e.target.value } : a,
+                );
                 onUpdate({ id: q.id, acceptedAnswers: next } as Partial<IdentificationQuestion> & {
                   id: string;
                 });
@@ -185,7 +196,7 @@ function IdentificationEditor({
                   onUpdate({
                     id: q.id,
                     acceptedAnswers: q.acceptedAnswers.filter(
-                      (_, j) => j !== i,
+                      (a) => a.id !== ans.id,
                     ),
                   } as Partial<IdentificationQuestion> & { id: string })
                 }
@@ -203,7 +214,7 @@ function IdentificationEditor({
           onClick={() =>
             onUpdate({
               id: q.id,
-              acceptedAnswers: [...q.acceptedAnswers, ""],
+              acceptedAnswers: [...q.acceptedAnswers, { id: uid("ans"), text: "" }],
             } as Partial<IdentificationQuestion> & { id: string })
           }
           className="inline-flex items-center gap-1 rounded-lg bg-sage-50 px-2.5 py-1.5 text-[12px] font-medium text-sage-700 ring-1 ring-sage-100 transition hover:bg-sage-100"
@@ -242,7 +253,8 @@ function TrueFalseEditor({
   ];
   return (
     <div>
-      <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+      <p className="mb-2 inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+        <CheckCircle size={13} weight="bold" aria-hidden="true" />
         Correct answer
       </p>
       <div className="grid grid-cols-2 gap-2">
@@ -286,7 +298,8 @@ function MatchingEditor({
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+        <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+          <ArrowsLeftRight size={13} weight="bold" aria-hidden="true" />
           Pairs · left matches right
         </p>
         {q.pairs.length < 6 && (

@@ -7,6 +7,7 @@ import {
   Copy,
   DotsSixVertical,
   ListChecks,
+  Plant,
   TextAa,
   Trash,
 } from "@phosphor-icons/react";
@@ -66,7 +67,8 @@ export function SeedlingStrip({
       aria-label="Seedlings"
       className="shrink-0 border-t border-blush-200 bg-white px-3 py-2.5"
     >
-      <p className="mb-2 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-300">
+      <p className="mb-2 flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-300">
+        <Plant size={12} weight="bold" aria-hidden="true" />
         Seedlings · {questions.length}
       </p>
       <ol className="flex gap-2 overflow-x-auto pb-1">

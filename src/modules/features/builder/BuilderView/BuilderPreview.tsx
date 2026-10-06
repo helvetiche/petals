@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, ArrowCounterClockwise } from "@phosphor-icons/react";
+import { ArrowRight, ArrowCounterClockwise, Eye } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { QuizDraft } from "@/modules/core/types";
 
@@ -16,7 +16,8 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
   return (
     <div className="min-w-0 flex-1 overflow-y-auto bg-transparent p-3 sm:p-6">
       <div className="mx-auto w-full max-w-[560px]">
-        <p className="mb-3 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-ink-300">
+        <p className="mb-3 flex items-center justify-center gap-1.5 text-center text-[11px] font-medium uppercase tracking-[0.08em] text-ink-300">
+          <Eye size={12} weight="bold" aria-hidden="true" />
           Learner preview · slide {idx + 1} of {draft.questions.length}
         </p>
         <div

@@ -1,3 +1,4 @@
+import { Article, Question as QuestionIcon } from "@phosphor-icons/react";
 import type { QuizQuestion } from "@/modules/core/types";
 import { questionLabel } from "@/modules/features/builder/quizFactory";
 import { QuestionEditors } from "@/modules/features/builder/BuilderView/QuestionEditors";
@@ -34,8 +35,9 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
           <div className="border-b border-blush-100 bg-white px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
             <label
               htmlFor="q-prompt"
-              className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-300"
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-300"
             >
+              <QuestionIcon size={12} weight="bold" aria-hidden="true" />
               Question
             </label>
             <textarea
@@ -56,8 +58,9 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
             <div className="mt-4 flex items-baseline justify-between">
               <label
                 htmlFor="q-desc"
-                className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-300"
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-300"
               >
+                <Article size={12} weight="bold" aria-hidden="true" />
                 Description
               </label>
               <span className="shrink-0 text-[10px] tabular-nums text-ink-300">
