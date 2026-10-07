@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import { CaretDown, Check, FunnelSimple } from "@phosphor-icons/react";
 import { AnimatePresence } from "motion/react";

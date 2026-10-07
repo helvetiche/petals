@@ -1,5 +1,3 @@
-"use client";
-
 import { useState } from "react";
 import { Plant } from "@phosphor-icons/react";
 import { CreateModal } from "@/modules/features/dashboard/CreateModal/CreateModal";

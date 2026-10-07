@@ -1,6 +1,5 @@
 // Reading this as: a student learning library, with a calm minimalist language,
 // leaning into the existing sage, blush, and editorial visual system.
-"use client";
 
 import { LibraryCurrentResource } from "./LibraryCurrentResource";
 import { LibrarySavedResources } from "./LibrarySavedResources";

@@ -25,17 +25,12 @@ export function useCourseFilter(initialQuery = "", initialCategory = "All") {
 
   const sorted = filtered.toSorted((a, b) => b.progress - a.progress);
 
-  const featured = sorted[0] ?? COURSES[0];
-
   return {
     query,
     setQuery,
     category,
     setCategory,
-    filtered,
     sorted,
-    featured,
     total: COURSES.length,
-    allCourses: COURSES,
   };
 }

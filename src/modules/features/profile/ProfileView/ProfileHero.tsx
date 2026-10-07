@@ -1,5 +1,3 @@
-"use client";
-
 import { Fire, PencilSimple, ShareNetwork } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";

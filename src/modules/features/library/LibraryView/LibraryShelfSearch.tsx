@@ -1,5 +1,3 @@
-"use client";
-
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
 import type { LibraryCategory } from "@/modules/core/types";
 import { SubjectFilter } from "./SubjectFilter";

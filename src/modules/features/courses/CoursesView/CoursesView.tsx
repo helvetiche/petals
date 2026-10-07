@@ -1,5 +1,4 @@
 // Reading this as: the shared-garden catalog — anyone can share, anyone can practice. Calm minimalist language, editorial whitespace + Tailwind + restrained motion.
-"use client";
 import { useState } from "react";
 import {
   ArrowUpRight,

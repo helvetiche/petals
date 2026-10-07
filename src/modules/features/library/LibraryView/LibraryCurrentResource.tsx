@@ -1,5 +1,3 @@
-"use client";
-
 import * as m from "motion/react-m";
 import { CURRENT_LIBRARY_RESOURCE } from "@/modules/core/data/library";
 import { LIBRARY_CATEGORY_ICONS } from "./libraryCategoryIcons";

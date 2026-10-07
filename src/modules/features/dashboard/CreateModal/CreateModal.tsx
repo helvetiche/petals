@@ -1,6 +1,5 @@
 // Centered create-choice dialog over the shared Overlay veil.
 // Thin composition: Overlay owns the backdrop, this owns the card.
-"use client";
 
 import { useId, useRef } from "react";
 import { createPortal } from "react-dom";

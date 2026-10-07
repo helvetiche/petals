@@ -1,5 +1,3 @@
-"use client";
-
 import { BookmarkSimple, Books } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import type { LibraryResource } from "@/modules/core/types";

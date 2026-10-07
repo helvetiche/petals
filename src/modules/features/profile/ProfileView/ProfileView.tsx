@@ -1,7 +1,6 @@
 // Reading this as: a unified contributor profile — student or teacher,
 // anyone can share. Calm minimalist language, Petals system
 // (Tailwind + Poppins/Newsreader + blush/sage + restrained motion).
-"use client";
 
 import { ProfileActivity } from "./ProfileActivity";
 import { ProfileHero } from "./ProfileHero";

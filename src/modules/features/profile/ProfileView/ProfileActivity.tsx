@@ -1,5 +1,3 @@
-"use client";
-
 import { Star } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { COURSES } from "@/modules/core/data/courses";

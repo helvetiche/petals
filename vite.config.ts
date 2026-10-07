@@ -5,6 +5,11 @@ import { defineConfig } from "vite";
 import path from "node:path";
 
 // https://vite.dev/config/
+const securityHeaders = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+} as const;
+
 export default defineConfig({
   // Relative base = one `dist/` ships to Vercel/Netlify AND Capacitor.
   // Absolute "/" breaks `capacitor://` / `file://`; "./" works everywhere
@@ -34,15 +39,9 @@ export default defineConfig({
     },
   },
   server: {
-    headers: {
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-    },
+    headers: { ...securityHeaders },
   },
   preview: {
-    headers: {
-      "X-Content-Type-Options": "nosniff",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-    },
+    headers: { ...securityHeaders },
   },
 });

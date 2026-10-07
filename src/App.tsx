@@ -1,4 +1,3 @@
-"use client";
 import { Suspense, lazy, useCallback, useEffect, useMemo } from "react";
 import {
   LazyMotion,
