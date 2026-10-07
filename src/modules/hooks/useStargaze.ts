@@ -18,6 +18,33 @@ import { getPaletteById } from "@/modules/core/constants/palettes";
 import { applyPaletteVars } from "@/modules/core/utils/palette";
 
 /**
+ * Establishes the full DOM theme state for the given inputs. Unconditional
+ * and idempotent: every run leaves the DOM exactly matching the inputs, so
+ * it is safe on every effect pass — including React StrictMode mount
+ * replays, where a previous change-detection skip left a half-night hybrid
+ * (night text on day surfaces, pale borders on dark cards) on fresh loads.
+ */
+export function applyThemeState(
+  stargaze: boolean,
+  paletteId: string,
+  depth: number,
+): void {
+  if (typeof document === "undefined") return;
+  const root = document.documentElement;
+  root.classList.toggle("stargaze", stargaze);
+  root.style.setProperty("color-scheme", stargaze ? "dark" : "light");
+
+  if (stargaze) {
+    applyStargazeVars(paletteId, depth);
+  } else {
+    // Night tokens must go before the palette re-asserts the shared ones.
+    clearStargazeVars();
+    const palette = getPaletteById(paletteId);
+    if (palette) applyPaletteVars(palette);
+  }
+}
+
+/**
  * useStargaze — owns the Stargaze (starry-night) toggle + night depth.
  *
  * shadcn-style: a single `.stargaze` class on <html> + CSS-variable token
@@ -44,48 +71,22 @@ export function useStargaze(paletteId: string) {
     depth: number;
   } | null>(null);
 
-  // Apply only the tokens affected by this change. In particular, dragging the
-  // depth slider while day mode is active must not rewrite the day palette.
+  // Unconditional + idempotent: every run fully establishes the DOM state
+  // for the current inputs. The previous change-detection skip broke under
+  // React StrictMode's mount replay (dev): the palette effect re-applied
+  // day tokens between the two passes while this effect saw "no change"
+  // and skipped, leaving a half-night hybrid (night text on day surfaces,
+  // light borders on dark cards) on every fresh load until the theme was
+  // touched again. Rewriting the full token set each run is sub-millisecond
+  // and keeps fresh-load state identical to re-applied state by construction.
   useLayoutEffect(() => {
-    if (typeof document === "undefined") return;
+    applyThemeState(stargaze, paletteId, depth);
 
     const previous = previousTheme.current;
-    const modeChanged = !previous || previous.stargaze !== stargaze;
-    const paletteChanged = !previous || previous.paletteId !== paletteId;
-    const depthChanged = !previous || previous.depth !== depth;
-    const onlyDepthChanged =
-      previous?.stargaze === stargaze &&
-      previous.paletteId === paletteId &&
-      depthChanged;
-    const root = document.documentElement;
-    let frame: number | null = null;
-
-    root.classList.toggle("stargaze", stargaze);
-    root.style.setProperty("color-scheme", stargaze ? "dark" : "light");
-
-    if (stargaze) {
-      if (modeChanged || paletteChanged || depthChanged) {
-        const applyNightTokens = () => applyStargazeVars(paletteId, depth);
-        if (onlyDepthChanged) {
-          frame = window.requestAnimationFrame(applyNightTokens);
-        } else {
-          applyNightTokens();
-        }
-      }
-    } else if (!previous || (modeChanged && previous.stargaze)) {
-      // Night owns several semantic tokens. Restore the palette only when
-      // leaving night mode (and once on mount), not for every depth change.
-      clearStargazeVars();
-      const palette = getPaletteById(paletteId);
-      if (palette) applyPaletteVars(palette);
+    if (!previous || previous.stargaze !== stargaze) {
+      persistStargaze(stargaze);
     }
-
-    if (!previous || modeChanged) persistStargaze(stargaze);
     previousTheme.current = { stargaze, paletteId, depth };
-
-    return () => {
-      if (frame !== null) window.cancelAnimationFrame(frame);
-    };
   }, [stargaze, depth, paletteId]);
 
   // Persist after a short idle period so slider interaction does not perform

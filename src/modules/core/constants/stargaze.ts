@@ -313,14 +313,26 @@ export function applyStargazeVars(
     `color-mix(in srgb, ${sky.glow} 52%, ${sky.card})`,
   );
   root.setProperty("--color-sage-400", sky.glow);
+
+  // Same pre-paint handoff as applyPaletteVars: the index.html pre-paint
+  // sets an inline `background` for the first paint; remove it (plus the
+  // longhands some engines expand it into) so the live --background token
+  // (e.g. depth-slider changes) always takes effect.
+  root.removeProperty("background");
+  root.removeProperty("background-color");
+  root.removeProperty("background-image");
 }
 
 /**
- * Every inline token applyStargazeVars writes that applyPaletteVars does NOT
- * own. These must be removed (not overwritten) when leaving night mode —
- * otherwise night values leak into light mode and break it.
+ * Every inline token applyStargazeVars writes. These must be removed (not
+ * overwritten) when leaving night mode — otherwise night values leak into
+ * light mode and break it. Shared day tokens (--background, --border,
+ * --color-blush-*, --color-sage-*) are re-applied right after via
+ * applyPaletteVars, so removing them here first guarantees a fresh-load
+ * state identical to a just-switched state (no stale values either way).
+ * Exported for symmetry tests.
  */
-const STARGAZE_OWN_KEYS = [
+export const STARGAZE_OWN_KEYS = [
   "--stargaze-sky",
   "--stargaze-deep",
   "--stargaze-card",
@@ -328,22 +340,35 @@ const STARGAZE_OWN_KEYS = [
   "--stargaze-glow",
   "--stargaze-glow-soft",
   "--stargaze-star-dim",
+  "--background",
   "--foreground",
   "--card",
   "--card-foreground",
   "--muted",
   "--muted-foreground",
-  "--accent",
+  "--border",
   "--border-soft",
+  "--accent",
   "--color-ink-900",
   "--color-ink-700",
   "--color-ink-500",
   "--color-ink-300",
   "--color-ink-100",
+  "--color-blush-50",
+  "--color-blush-100",
+  "--color-blush-200",
+  "--color-blush-300",
+  "--color-blush-400",
+  "--color-blush-500",
+  "--color-sage-50",
+  "--color-sage-100",
+  "--color-sage-200",
+  "--color-sage-300",
+  "--color-sage-400",
 ];
 
 /**
- * Removes all night-only inline tokens so the stylesheet + palette vars
+ * Removes all night-written inline tokens so the stylesheet + palette vars
  * underneath show through again. Call before applyPaletteVars when leaving
  * Stargaze mode.
  */

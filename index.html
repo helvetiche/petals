@@ -65,7 +65,10 @@
       stored Stargaze (night) session never flashes the light canvas. Must stay
       a blocking inline script in <head>. Keep SKIES / PAL_BG / FAV_* in sync with
       src/modules/core/constants/stargaze.ts and palettes.ts, and the favicon
-      template in sync with src/modules/core/utils/favicon.ts. -->
+      template in sync with src/modules/core/utils/favicon.ts.
+      The inline `background` below is first-paint only: React's theme hooks
+      (applyPaletteVars / applyStargazeVars) remove it on mount so the live
+      --background token owns the backdrop afterwards. -->
     <script>
       (function () {
         try {

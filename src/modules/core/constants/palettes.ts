@@ -517,6 +517,16 @@ export const PALETTES: Palette[] = [
 
 export const DEFAULT_PALETTE_ID = "blush-sage";
 
+/**
+ * Union of every CSS variable any palette owns. Used to purge stale
+ * palette keys when switching (e.g. deep-violet defines --color-ink-*
+ * overrides that blush-sage does not — without purging they would leak
+ * into the next theme until the next full reload).
+ */
+export const PALETTE_VAR_KEYS: string[] = [
+  ...new Set(PALETTES.flatMap((p) => Object.keys(p.vars))),
+];
+
 export function getPaletteById(id: string): Palette | undefined {
   return PALETTES.find((p) => p.id === id);
 }

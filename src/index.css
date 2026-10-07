@@ -51,8 +51,14 @@
   --radius: 16px;
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  /* Default border color for elements that only set a width (e.g. `border`,
+     `border-t`). Layered so explicit `border-*` color utilities still win:
+     unlayered author CSS beats ALL layered styles (including utilities),
+     which previously collapsed every border to this single color. */
+  * {
+    border-color: var(--border);
+  }
 }
 
 html {

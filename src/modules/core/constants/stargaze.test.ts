@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   STARGAZE_DEFAULT_DEPTH,
+  STARGAZE_OWN_KEYS,
+  applyStargazeVars,
+  clearStargazeVars,
   depthLabel,
   getStargazeColors,
   getStargazeSky,
 } from "@/modules/core/constants/stargaze";
+import { getPaletteById } from "@/modules/core/constants/palettes";
+import { applyPaletteVars } from "@/modules/core/utils/palette";
 import { mixHex } from "@/modules/core/utils/favicon";
 
 describe("stargaze", () => {
@@ -38,5 +43,50 @@ describe("stargaze", () => {
     expect(depthLabel(40)).toBe("Twilight");
     expect(depthLabel(70)).toBe("Midnight");
     expect(depthLabel(100)).toBe("Abyss");
+  });
+
+  it("clearStargazeVars removes everything applyStargazeVars writes", () => {
+    document.documentElement.removeAttribute("style");
+    const style = document.documentElement.style;
+    const baseline = new Map(
+      STARGAZE_OWN_KEYS.map((k) => [k, style.getPropertyValue(k)]),
+    );
+
+    applyStargazeVars("deep-violet", STARGAZE_DEFAULT_DEPTH);
+    // Night mode must actually own border + canvas tokens inline.
+    expect(style.getPropertyValue("--border")).not.toBe("");
+    expect(style.getPropertyValue("--background")).not.toBe("");
+    expect(style.getPropertyValue("--color-blush-200")).not.toBe("");
+
+    clearStargazeVars();
+    for (const k of STARGAZE_OWN_KEYS) {
+      expect(style.getPropertyValue(k), k).toBe(baseline.get(k));
+    }
+  });
+
+  it("leaving night mode restores the exact fresh-load day state", () => {
+    document.documentElement.removeAttribute("style");
+    const style = document.documentElement.style;
+    const palette = getPaletteById("blush-sage")!;
+
+    const snapshot = () => {
+      const map = new Map<string, string>();
+      for (let i = 0; i < style.length; i++) {
+        const k = style[i];
+        map.set(k, style.getPropertyValue(k));
+      }
+      return map;
+    };
+
+    // Fresh day load.
+    applyPaletteVars(palette);
+    const freshDay = snapshot();
+
+    // Enter + leave night (the toggle-off path used by useStargaze).
+    applyStargazeVars("blush-sage", STARGAZE_DEFAULT_DEPTH);
+    clearStargazeVars();
+    applyPaletteVars(palette);
+
+    expect(snapshot()).toEqual(freshDay);
   });
 });

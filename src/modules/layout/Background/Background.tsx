@@ -153,7 +153,10 @@ function StargazeSky() {
 function DayBackground() {
   return (
     <>
-      <div className="absolute inset-0 bg-[#FFF7F8]" />
+      {/* Palette-reactive base: follows --background so every palette tints
+          the canvas. Previously a hardcoded blush-sage that clashed with
+          all other themes. */}
+      <div className="absolute inset-0 bg-[var(--background)]" />
       <div
         className="absolute inset-0"
         style={{ backgroundImage: DAY_WASHES }}
