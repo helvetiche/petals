@@ -4,7 +4,7 @@ Refactored from a 1,756-line monolithic `App.tsx` into a **strictly layered, dom
 
 ## Why this helps reliability & maintainability
 
-- **Single responsibility per file** — most modules < 250 lines, one reason to change (data tables excepted)
+- **Single responsibility per file** — all `src/` modules < 250 lines, one reason to change
 - **Zero circular deps** — `core → hooks → ui → layout → features → App`, App never imports internals
 - **Error isolation** — `ErrorBoundary` per feature + root boundary prevents cascade failures
 - **Pure core** — data/constants/utils have no side-effects, covered by vitest
@@ -59,6 +59,7 @@ src/
 ```
 
 Maintainability rules enforced by this split:
+
 - No `src/` file over ~240 lines (largest is `SeedlingStrip.tsx:240`).
 - One reason to change per file — editors, cards, toolbars, syllabus, sidebar all isolated.
 - No duplicated helpers — `courseImageAvifSrcSet` lives once in `courses/courseImage.ts`.
@@ -108,5 +109,5 @@ CI (`.github/workflows/ci.yml`) runs all five gates on every PR.
 ## Before → After
 
 - **Before:** 1 file, 1756 lines, mixed concerns, untestable, risky edits
-- **After:** ~83 TS/TSX modules, typed boundaries, isolated errors, `App.tsx` ~150 lines with an eager default route and lazy secondary routes (91% smaller)
+- **After:** ~110 TS/TSX modules, typed boundaries, isolated errors, `App.tsx` ~120 lines + `ActiveView.tsx` route map (93% smaller), no file over ~240 lines
 - Build: split chunks keep secondary views lazy-loaded while the default dashboard stays in the initial route chunk for faster LCP
