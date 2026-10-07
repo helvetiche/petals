@@ -1,6 +1,6 @@
 import { Article, Question as QuestionIcon } from "@phosphor-icons/react";
 import type { QuizQuestion } from "@/modules/core/types";
-import { questionLabel } from "@/modules/features/builder/quizFactory";
+import { questionLabel } from "@/modules/features/builder/quizValidation";
 import { QuestionEditors } from "@/modules/features/builder/BuilderView/QuestionEditors";
 import { cn } from "@/lib/utils";
 

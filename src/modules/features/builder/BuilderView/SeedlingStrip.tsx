@@ -13,7 +13,7 @@ import {
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { QuestionType, QuizQuestion } from "@/modules/core/types";
-import { isQuestionComplete } from "@/modules/features/builder/quizFactory";
+import { isQuestionComplete } from "@/modules/features/builder/quizValidation";
 
 const TYPE_ICON: Record<QuestionType, typeof ListChecks> = {
   "multiple-choice": ListChecks,

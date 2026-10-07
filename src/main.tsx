@@ -26,7 +26,7 @@ function installExternalLinkHook(): void {
         new URL(href, window.location.href).origin !== window.location.origin
       ) {
         event.preventDefault();
-        window.open(href, "_blank", "noopener");
+        window.open(href, "_blank", "noopener,noreferrer");
       }
     } catch {
       // malformed URL — let default handling apply

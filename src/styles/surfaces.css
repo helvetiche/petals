@@ -1,0 +1,116 @@
+/* ── Frosted-glass surface (sidebar profile card) ──
+   Theme-reactive: tinted from --color-blush-50 (per-palette canvas tint)
+   mixed with --primary so palette swaps recolor the glass. Previously a
+   fixed rgba(255,255,255,0.78) which never followed the theme. */
+.profile-glass {
+  background: color-mix(
+    in srgb,
+    var(--color-blush-50, #fff7f8) 78%,
+    transparent
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--primary, #8fa98b) 14%, rgba(255, 255, 255, 0.65));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(26, 30, 29, 0.04),
+    0 14px 34px -20px rgba(26, 30, 29, 0.45);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .profile-glass {
+    background: var(--card, #ffffff);
+    border-color: var(--border, #f2d5d9);
+  }
+  .stargaze .profile-glass {
+    background: var(--stargaze-card, #15201c);
+    border-color: var(--stargaze-border, rgba(255, 255, 255, 0.14));
+  }
+}
+
+/* ── Themed overlay (modal / drawer backdrop) ──
+   Dark veil derived from the active theme, not a fixed black:
+   - Day: ink-900 tint so it follows light palettes.
+   - Night (.stargaze): the palette's own stargaze-sky so the veil
+     stays dark (ink-900 flips to starlight at night and can't be used).
+   Blur lives behind --overlay-blur so callers pick density without
+   touching color. Fixed/sticky hosts only — never on scrolling content. */
+.themed-overlay {
+  --overlay-blur: 8px;
+  background: color-mix(in srgb, var(--color-ink-900) 42%, transparent);
+  -webkit-backdrop-filter: blur(var(--overlay-blur)) saturate(1.08);
+  backdrop-filter: blur(var(--overlay-blur)) saturate(1.08);
+}
+
+.themed-overlay--blur-none {
+  --overlay-blur: 0px;
+}
+.themed-overlay--blur-sm {
+  --overlay-blur: 4px;
+}
+.themed-overlay--blur-md {
+  --overlay-blur: 8px;
+}
+.themed-overlay--blur-lg {
+  --overlay-blur: 16px;
+}
+.themed-overlay--blur-none {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.themed-overlay--soft {
+  background: color-mix(in srgb, var(--color-ink-900) 28%, transparent);
+}
+.themed-overlay--strong {
+  background: color-mix(in srgb, var(--color-ink-900) 58%, transparent);
+}
+
+.stargaze .themed-overlay {
+  background: color-mix(in srgb, var(--stargaze-sky, #0d1412) 72%, transparent);
+}
+.stargaze .themed-overlay--soft {
+  background: color-mix(in srgb, var(--stargaze-sky, #0d1412) 55%, transparent);
+}
+.stargaze .themed-overlay--strong {
+  background: color-mix(in srgb, var(--stargaze-sky, #0d1412) 84%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .themed-overlay {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--color-ink-900) 62%, transparent);
+  }
+  .stargaze .themed-overlay {
+    background: color-mix(
+      in srgb,
+      var(--stargaze-sky, #0d1412) 88%,
+      transparent
+    );
+  }
+}
+/* ── Sidebar mono art — palette-reactive monochrome ──
+   A small alpha tint replaces a full-surface blend mode. */
+.sidebar-mono-img {
+  filter: grayscale(1) contrast(1.12) brightness(0.98);
+}
+.sidebar-mono-tint {
+  background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.sidebar-mono-fade {
+  background: linear-gradient(
+    180deg,
+    transparent 55%,
+    rgba(0, 0, 0, 0.18) 100%
+  );
+}
+.stargaze .sidebar-mono-img {
+  filter: grayscale(1) contrast(1.05) brightness(0.82);
+}
+.stargaze .sidebar-mono-tint {
+  background-color: color-mix(
+    in srgb,
+    var(--stargaze-glow, #8fa98b) 12%,
+    transparent
+  );
+}

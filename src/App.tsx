@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo } from "react";
+import { Suspense, useCallback, useEffect, useMemo } from "react";
 import {
   LazyMotion,
   MotionConfig,
@@ -15,38 +15,7 @@ import { NAV_ITEMS, ACCOUNT_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
 import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
-// The dashboard is the default route, so keep its critical view in the
-// initial chunk. Secondary views remain lazy below.
-import { DashboardView } from "@/modules/features/dashboard/DashboardView/DashboardView";
-import { BuilderView } from "@/modules/features/builder/BuilderView/BuilderView";
-
-const CoursesView = lazy(() =>
-  import("@/modules/features/courses/CoursesView/CoursesView").then((m) => ({
-    default: m.CoursesView,
-  })),
-);
-const LibraryView = lazy(() =>
-  import("@/modules/features/library/LibraryView/LibraryView").then((m) => ({
-    default: m.LibraryView,
-  })),
-);
-const ProfileView = lazy(() =>
-  import("@/modules/features/profile/ProfileView/ProfileView").then((m) => ({
-    default: m.ProfileView,
-  })),
-);
-const SettingsView = lazy(() =>
-  import("@/modules/features/settings/SettingsView/SettingsView").then((m) => ({
-    default: m.SettingsView,
-  })),
-);
-const PlaceholderView = lazy(() =>
-  import("@/modules/features/placeholder/PlaceholderView/PlaceholderView").then(
-    (m) => ({
-      default: m.PlaceholderView,
-    }),
-  ),
-);
+import { ActiveView, BuilderView } from "@/ActiveView";
 
 /**
  * App — thin orchestrator (reliability pattern: "smart shell, dumb features").
@@ -59,65 +28,6 @@ const PlaceholderView = lazy(() =>
  * No business logic, no constants, no UI primitives live here.
  * Each feature module is independently testable and replaceable.
  */
-type ActiveViewProps = {
-  activeNav: string;
-  night: boolean;
-  reduce: boolean | null;
-  paletteId: string;
-  setPaletteId: (id: string) => void;
-  stargaze: boolean;
-  toggleStargaze: () => void;
-  nightDepth: number;
-  setNightDepth: (d: number) => void;
-  setActiveNav: (v: string) => void;
-  onCreate: () => void;
-};
-
-function ActiveView({
-  activeNav,
-  night,
-  reduce,
-  paletteId,
-  setPaletteId,
-  stargaze,
-  toggleStargaze,
-  nightDepth,
-  setNightDepth,
-  setActiveNav,
-  onCreate,
-}: ActiveViewProps) {
-  if (activeNav === "Settings") {
-    return (
-      <SettingsView
-        paletteId={paletteId}
-        setPaletteId={setPaletteId}
-        isDark={night}
-        stargaze={stargaze}
-        onToggleStargaze={toggleStargaze}
-        nightDepth={nightDepth}
-        onDepthChange={setNightDepth}
-      />
-    );
-  }
-  if (activeNav === "Explore") {
-    return (
-      <CoursesView isDark={night} reduce={reduce} setActiveNav={setActiveNav} />
-    );
-  }
-  if (activeNav === "My Shelf") {
-    return <LibraryView reduce={reduce} />;
-  }
-  if (activeNav === "Profile") {
-    return (
-      <ProfileView isDark={night} reduce={reduce} setActiveNav={setActiveNav} />
-    );
-  }
-  if (activeNav === "Garden" || activeNav === "Builder") {
-    return <DashboardView isDark={night} reduce={reduce} onCreate={onCreate} />;
-  }
-  return <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />;
-}
-
 export default function App() {
   // Stable identity so hash/storage listeners don't resubscribe per render.
   // "Builder" is a hidden route (no sidebar entry): Create → Study Materials

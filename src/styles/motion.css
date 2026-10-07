@@ -1,0 +1,59 @@
+/* ── Loading skeleton motion ──
+   A small status mark pulses while the large skeleton subtree stays static,
+   avoiding promotion of every loading view to its own compositor layer. */
+@keyframes skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.skeleton-loading {
+  position: relative;
+}
+
+.skeleton-status {
+  position: absolute;
+  left: 50%;
+  top: 0.5rem;
+  width: 2rem;
+  height: 2px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--color-sage-400);
+  animation: skeleton-breathe 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-status {
+    animation: none;
+    opacity: 0.65;
+  }
+}
+
+/* ── Starfield motion ──
+   Most stars are static. Only a small subset animates opacity, with no
+   permanent will-change hints or moving blurred surfaces. */
+@keyframes stargaze-twinkle {
+  0%,
+  100% {
+    opacity: calc(var(--star-base, 0.7) * var(--stargaze-star-dim, 1));
+  }
+  50% {
+    opacity: calc(0.3 * var(--stargaze-star-dim, 1));
+  }
+}
+
+.stargaze-star--twinkle {
+  animation: stargaze-twinkle var(--twinkle-dur, 6s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stargaze-star--twinkle {
+    animation: none;
+  }
+}

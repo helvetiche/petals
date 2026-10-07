@@ -1,0 +1,51 @@
+/* Design tokens — Tailwind theme + semantic root vars. */
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-serif: "Newsreader", ui-serif, serif;
+
+  --color-blush-50: #fff7f8;
+  --color-blush-100: #fdf2f4;
+  --color-blush-200: #fce7ea;
+  --color-blush-300: #f2d5d9;
+  --color-blush-400: #e8b4b8;
+  --color-blush-500: #e0a0a6;
+
+  --color-sage-50: #f2f5f1;
+  --color-sage-100: #e8ede7;
+  --color-sage-200: #d6e0d4;
+  --color-sage-300: #b8c9b5;
+  --color-sage-400: #9caf88;
+  --color-sage-500: #8fa98b;
+  --color-sage-600: #7a9676;
+  --color-sage-700: #6b8470;
+  --color-sage-800: #5a7060;
+  --color-sage-900: #485a4d;
+
+  --color-ink-900: #1a1e1d;
+  --color-ink-700: #2e3432;
+  --color-ink-500: #5c6562;
+  --color-ink-300: #8a9490;
+  --color-ink-100: #e7eae9;
+
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}
+
+:root {
+  --background: #fff7f8;
+  --foreground: #1a1e1d;
+  --card: #ffffff;
+  --card-foreground: #1a1e1d;
+  --muted: #fdf2f4;
+  --muted-foreground: #8a9490;
+  --border: #f2d5d9;
+  --border-soft: #fce7ea;
+  --primary: #8fa98b;
+  --primary-foreground: #ffffff;
+  --accent: #fdf2f4;
+  --ring: #8fa98b;
+  --radius: 16px;
+}

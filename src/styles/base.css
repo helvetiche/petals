@@ -1,0 +1,73 @@
+@layer base {
+  /* Default border color for elements that only set a width (e.g. `border`,
+     `border-t`). Layered so explicit `border-*` color utilities still win:
+     unlayered author CSS beats ALL layered styles (including utilities),
+     which previously collapsed every border to this single color. */
+  * {
+    border-color: var(--border);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Keep pinch-zoom accessible while stopping auto text inflation. */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html {
+  background: var(--background);
+}
+body {
+  font-family: var(--font-sans);
+  background: transparent;
+  color: var(--foreground);
+  line-height: 1.5;
+  overflow-x: hidden;
+  /* ── Mobile shell hardening (web + Capacitor WebView) ── */
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+/* Prevent iOS auto-zoom on focus: sub-16px inputs trigger page zoom. */
+@media (max-width: 1024px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+/* custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #fff7f8;
+}
+::-webkit-scrollbar-thumb {
+  background: #e8b4b8;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #d9a0a6;
+}
+
+/* focus */
+:focus-visible {
+  outline: 2px solid #8fa98b;
+  outline-offset: 2px;
+}
+
+/* selection */
+::selection {
+  background: #d6e0d4;
+}

@@ -1,0 +1,153 @@
+import { Dna } from "@phosphor-icons/react";
+import type { Course } from "@/modules/core/types";
+
+export const BIOLOGY_COURSES: Course[] = [
+  {
+    id: 1,
+    title: "Cell Structure & Function",
+    meta: "Biology",
+    progress: 68,
+    tag: "In progress",
+    img: "/courses/course-cell-structure.jpg",
+    icon: Dna,
+    iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
+    description:
+      "Visual guide through ER, Golgi and vesicles — with your bookmarked diagrams and past-paper practice.",
+    author: "Amara Sato",
+    authorHandle: "@amara.learns",
+    forks: 18,
+    rating: 5,
+    reviews: 62,
+    modules: [
+      {
+        id: 101,
+        title: "The cell as a factory",
+        detail: "Organelles, membranes and why compartmentalisation matters.",
+        progress: 100,
+        kind: "Lesson",
+      },
+      {
+        id: 102,
+        title: "Microscopy lab",
+        detail: "Slide prep, staining and reading a prepared onion cell.",
+        progress: 100,
+        kind: "Practice",
+      },
+      {
+        id: 103,
+        title: "Protein folding & trafficking",
+        detail: "Ribosomes, ER and the signal peptide that starts export.",
+        progress: 100,
+        kind: "Lesson",
+      },
+      {
+        id: 104,
+        title: "Golgi, vesicles and secretion",
+        detail: "Packaging, labelling and the journey out of the cell.",
+        progress: 40,
+        kind: "Reading",
+      },
+      {
+        id: 105,
+        title: "Mitochondria & ATP",
+        detail: "Inner membrane, the gradient, and past-paper drill.",
+        progress: 0,
+        kind: "Quiz",
+      },
+    ],
+    resources: [
+      {
+        id: 201,
+        title: "Organelle quick-reference sheet",
+        format: "PDF",
+        size: "1.2 MB",
+      },
+      {
+        id: 202,
+        title: "Unit 3 — ER & Golgi slides",
+        format: "Slides",
+        size: "8.4 MB",
+      },
+      {
+        id: 203,
+        title: "Microscopy practice set",
+        format: "Dataset",
+        size: "640 KB",
+      },
+    ],
+  },
+  {
+    id: 4,
+    title: "Genetics & Inheritance",
+    meta: "Biology",
+    progress: 24,
+    tag: "New",
+    img: "/courses/course-genetics-inheritance.jpg",
+    icon: Dna,
+    iconWrap: "bg-sage-50 text-sage-700 ring-sage-100",
+    description:
+      "Mendel to modern sequencing — Punnett squares, pedigrees, and real case studies.",
+    author: "Daniel Wu",
+    authorHandle: "@daniel.wu",
+    forks: 14,
+    rating: 4,
+    reviews: 27,
+    modules: [
+      {
+        id: 131,
+        title: "Mendel's laws",
+        detail: "Dominance, segregation and independent assortment.",
+        progress: 100,
+        kind: "Lesson",
+      },
+      {
+        id: 132,
+        title: "Punnett squares",
+        detail: "Single, dihybrid, and reading the ratios out loud.",
+        progress: 60,
+        kind: "Practice",
+      },
+      {
+        id: 133,
+        title: "Pedigree analysis",
+        detail: "Tracing a trait through three generations.",
+        progress: 0,
+        kind: "Lesson",
+      },
+      {
+        id: 134,
+        title: "Non-Mendelian inheritance",
+        detail: "Incomplete dominance, codominance and sex linkage.",
+        progress: 0,
+        kind: "Reading",
+      },
+      {
+        id: 135,
+        title: "Sequencing case study",
+        detail: "From a family genome to a diagnosis.",
+        progress: 0,
+        kind: "Quiz",
+      },
+    ],
+    resources: [
+      {
+        id: 241,
+        title: "Pedigree templates",
+        format: "PDF",
+        size: "540 KB",
+      },
+      {
+        id: 242,
+        title: "Punnett square drill set",
+        format: "Dataset",
+        size: "1.1 MB",
+      },
+      {
+        id: 243,
+        title: "Unit 1 slides — Mendel's laws",
+        format: "Slides",
+        size: "7.3 MB",
+      },
+    ],
+  },
+];

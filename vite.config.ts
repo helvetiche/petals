@@ -5,9 +5,13 @@ import { defineConfig } from "vite";
 import path from "node:path";
 
 // https://vite.dev/config/
+// Dev/preview only — prod CSP/HSTS ship via vercel.json + netlify.toml
+// (headers can't carry CSP hashes for Vite dev HMR inline modules).
 const securityHeaders = {
   "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
   "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 } as const;
 
 export default defineConfig({

@@ -4,7 +4,7 @@ import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import type { QuizDraft } from "@/modules/core/types";
 import { useQuizBuilder } from "@/modules/features/builder/useQuizBuilder";
-import { persistQuizDraft } from "@/modules/features/builder/quizFactory";
+import { persistQuizDraft } from "@/modules/features/builder/quizStorage";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { BuilderTopBar } from "@/modules/features/builder/BuilderView/BuilderTopBar";
 import { Background } from "@/modules/layout/Background/Background";

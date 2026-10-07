@@ -16,14 +16,19 @@ Refactored from a 1,756-line monolithic `App.tsx` into a **strictly layered, dom
 ```
 src/
 ├── lib/utils.ts                # cn() — one shared utility
-├── App.tsx                     # ~150-line orchestrator with React.lazy routes (was 1756)
-│   └── composes: hooks + layout + features + ErrorBoundary + Suspense
+├── App.tsx                     # thin orchestrator (~120 lines)
+├── ActiveView.tsx              # lazy route map (Dashboard eager, rest lazy)
+├── styles/                     # split CSS: tokens, base, surfaces, stargaze, motion
+│   └── index.css imports all five
 ├── modules/
 │   ├── core/                   # PURE, no React
 │   │   ├── types/              # Course, Palette, NavItem, StreakCell
 │   │   ├── config/env          # validated VITE_* frontend env
-│   │   ├── constants/palettes  # 18 palettes, DEFAULT_PALETTE_ID, getPaletteById
-│   │   ├── data/               # COURSES, NAV_ITEMS, PAGE_HEADERS, STREAK_YEAR_DATA (deterministic)
+│   │   ├── constants/
+│   │   │   ├── palettes.ts             # re-export — source in paletteGroups/{warm,cool,violet}.ts
+│   │   │   ├── stargaze.ts             # night logic — skies data in stargazeSkies.ts
+│   │   ├── data/
+│   │   │   ├── courses.ts              # re-export — source in courseGroups/{biology,mathematics,literature}.ts
 │   │   └── utils/              # palette/nav/favicon/logger/webVitals (storage-safe, tested)
 │   ├── hooks/                  # Stateful logic over core
 │   │   ├── usePalette          # persistence + DOM vars, storage try/catch
@@ -37,12 +42,28 @@ src/
 │   │   ├── PageHeader          # page title (left-aligned) + butterfly on Dashboard
 │   │   └── AppShell            # composes Background + Sidebar + PageHeader + floating mobile menu + main
 │   └── features/               # DOMAIN SLICES — never import each other
+│       ├── builder/
+│       │   ├── quizIds / quizValidation / quizStorage / quizFactory (re-export shim)
+│       │   └── BuilderView/
+│       │       ├── QuestionEditors/ # MultipleChoice, Identification, TrueFalse, Matching + editorShared
+│       │       └── QuestionCanvas, SeedlingStrip, ToolsSidebar, BuilderPreview, BuilderTopBar
 │       ├── navigation/         # DesktopSidebar, MobileDrawer
 │       ├── dashboard/          # SearchBar, ContinueCard, StreakSection, AnalyticsCard, CoursesGrid, DashboardView
-│       ├── courses/            # CoursesView (filter + featured + catalog)
-│       ├── settings/           # SettingsView (palette picker + live preview)
+│       ├── courses/
+│       │   ├── courseImage.ts  # shared jpg→AVIF srcSet (was duplicated in 2 files)
+│       │   ├── CoursesView/{CoursesView, CourseCard, CoursesToolbar}
+│       │   └── CoursePeekDrawer/{CoursePeekDrawer, CoursePeekBody, CourseSyllabus, CourseSidebar, SectionHeading, CourseStat}
+│       ├── settings/
+│       │   └── SettingsView/{SettingsView, StargazeCard, PalettePicker}
 │       └── placeholder/        # PlaceholderView (future routes)
 ```
+
+Maintainability rules enforced by this split:
+- No `src/` file over ~240 lines (largest is `SeedlingStrip.tsx:240`).
+- One reason to change per file — editors, cards, toolbars, syllabus, sidebar all isolated.
+- No duplicated helpers — `courseImageAvifSrcSet` lives once in `courses/courseImage.ts`.
+- Data tables split by family/subject (`paletteGroups/`, `courseGroups/`) with order-preserving index.
+- Builder logic split by concern: ids vs validation vs storage, with `quizFactory` as compat re-export.
 
 ## Key decisions for reliability
 

@@ -12,9 +12,16 @@ dist
 dist-ssr
 coverage
 *.tsbuildinfo
-.env
-.env*.local
+.env*
+!.env.example
 *.local
+# Secrets / credentials — never commit
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
 
 # Editor directories and files
 .vscode/*

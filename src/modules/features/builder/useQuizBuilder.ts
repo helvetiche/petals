@@ -4,12 +4,9 @@ import type {
   QuizDraft,
   QuizQuestion,
 } from "@/modules/core/types";
-import {
-  createQuestion,
-  createQuizDraft,
-  quizTotals,
-  uid,
-} from "@/modules/features/builder/quizFactory";
+import { createQuestion, createQuizDraft } from "./quizFactory";
+import { quizTotals } from "./quizValidation";
+import { uid } from "./quizIds";
 
 type Patch = Partial<QuizQuestion> & { id: string };
 

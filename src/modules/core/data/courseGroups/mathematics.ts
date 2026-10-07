@@ -1,0 +1,153 @@
+import { Calculator } from "@phosphor-icons/react";
+import type { Course } from "@/modules/core/types";
+
+export const MATHEMATICS_COURSES: Course[] = [
+  {
+    id: 2,
+    title: "Quadratic Equations",
+    meta: "Mathematics",
+    progress: 42,
+    tag: "New",
+    img: "/courses/course-quadratic-equations.jpg",
+    icon: Calculator,
+    iconWrap: "bg-blush-50 text-ink-700 ring-blush-200",
+    description:
+      "Factor intuitively — split the middle term, complete the square, and check with quick drills.",
+    author: "Chen Wei",
+    authorHandle: "@chen.wei",
+    forks: 11,
+    rating: 4,
+    reviews: 44,
+    modules: [
+      {
+        id: 111,
+        title: "Factoring by grouping",
+        detail: "Split the middle term and re-group until it collapses.",
+        progress: 100,
+        kind: "Lesson",
+      },
+      {
+        id: 112,
+        title: "Completing the square",
+        detail: "Turning any quadratic into a perfect square plus a constant.",
+        progress: 100,
+        kind: "Lesson",
+      },
+      {
+        id: 113,
+        title: "The quadratic formula",
+        detail: "Where it comes from, and when it beats factoring.",
+        progress: 50,
+        kind: "Reading",
+      },
+      {
+        id: 114,
+        title: "Roots and graphs",
+        detail: "Discriminants, x-intercepts and sketching the parabola.",
+        progress: 0,
+        kind: "Practice",
+      },
+      {
+        id: 115,
+        title: "Word problems",
+        detail: "Translate real scenarios into a, b and c — then solve.",
+        progress: 0,
+        kind: "Quiz",
+      },
+    ],
+    resources: [
+      {
+        id: 211,
+        title: "12 worked examples",
+        format: "Notes",
+        size: "2.0 MB",
+      },
+      {
+        id: 212,
+        title: "Graphing drill pack",
+        format: "Dataset",
+        size: "410 KB",
+      },
+      {
+        id: 213,
+        title: "Unit 2 slides — completing the square",
+        format: "Slides",
+        size: "6.1 MB",
+      },
+    ],
+  },
+  {
+    id: 5,
+    title: "Calculus Foundations",
+    meta: "Mathematics",
+    progress: 56,
+    tag: "In progress",
+    img: "/courses/course-calculus-foundations.jpg",
+    icon: Calculator,
+    iconWrap: "bg-blush-50 text-ink-700 ring-blush-200",
+    description:
+      "Limits and derivatives made visual — motion, slopes, and the intuition behind the notation.",
+    author: "Chen Wei",
+    authorHandle: "@chen.wei",
+    forks: 7,
+    rating: 4,
+    reviews: 19,
+    modules: [
+      {
+        id: 141,
+        title: "Limits, intuitively",
+        detail: "The idea before the ε–δ notation.",
+        progress: 100,
+        kind: "Lesson",
+      },
+      {
+        id: 142,
+        title: "Derivative as a slope",
+        detail: "Secant lines converging on the tangent.",
+        progress: 100,
+        kind: "Lesson",
+      },
+      {
+        id: 143,
+        title: "The power, product and chain rules",
+        detail: "Three rules that cover most first-year problems.",
+        progress: 80,
+        kind: "Lesson",
+      },
+      {
+        id: 144,
+        title: "Optimisation problems",
+        detail: "Setting a derivative to zero and checking the endpoints.",
+        progress: 0,
+        kind: "Practice",
+      },
+      {
+        id: 145,
+        title: "Applied problem set",
+        detail: "Motion, related rates, and a past-paper under time.",
+        progress: 0,
+        kind: "Quiz",
+      },
+    ],
+    resources: [
+      {
+        id: 251,
+        title: "Differentiation formula sheet",
+        format: "Notes",
+        size: "720 KB",
+      },
+      {
+        id: 252,
+        title: "Graphical limits set",
+        format: "Dataset",
+        size: "2.4 MB",
+      },
+      {
+        id: 253,
+        title: "Unit 3 slides — the chain rule",
+        format: "Slides",
+        size: "5.8 MB",
+      },
+    ],
+  },
+];
