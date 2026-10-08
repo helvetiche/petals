@@ -88,30 +88,26 @@ function sanitizeQuestion(q: QuizQuestion): QuizQuestion {
 
 function coerceDrafts(value: unknown): QuizDraft[] {
   if (!Array.isArray(value)) return [];
-  return (value as QuizDraft[])
-    .slice(0, QUIZ_LIMITS.drafts)
-    .map((d) => ({
-      ...d,
-      id: typeof d.id === "string" ? d.id.slice(0, 64) : uid("quiz"),
-      title: truncateText(d.title, QUIZ_LIMITS.title),
-      description: truncateText(d.description, QUIZ_LIMITS.description),
-      questions: Array.isArray(d.questions)
-        ? d.questions
-            .slice(0, QUIZ_LIMITS.questionsPerQuiz)
-            .map((q) =>
-              q?.type === "identification"
-                ? sanitizeQuestion({
-                    ...q,
-                    acceptedAnswers: normalizeAcceptedAnswers(
-                      (q as { acceptedAnswers?: unknown }).acceptedAnswers,
-                    ),
-                  } as QuizQuestion)
-                : q && typeof q === "object" && "type" in q
-                  ? sanitizeQuestion(q as QuizQuestion)
-                  : q,
-            )
-        : [],
-    }));
+  return (value as QuizDraft[]).slice(0, QUIZ_LIMITS.drafts).map((d) => ({
+    ...d,
+    id: typeof d.id === "string" ? d.id.slice(0, 64) : uid("quiz"),
+    title: truncateText(d.title, QUIZ_LIMITS.title),
+    description: truncateText(d.description, QUIZ_LIMITS.description),
+    questions: Array.isArray(d.questions)
+      ? d.questions.slice(0, QUIZ_LIMITS.questionsPerQuiz).map((q) =>
+          q?.type === "identification"
+            ? sanitizeQuestion({
+                ...q,
+                acceptedAnswers: normalizeAcceptedAnswers(
+                  (q as { acceptedAnswers?: unknown }).acceptedAnswers,
+                ),
+              } as QuizQuestion)
+            : q && typeof q === "object" && "type" in q
+              ? sanitizeQuestion(q as QuizQuestion)
+              : q,
+        )
+      : [],
+  }));
 }
 
 export function loadQuizDrafts(): QuizDraft[] {
@@ -144,9 +140,7 @@ export function loadQuizDrafts(): QuizDraft[] {
 }
 
 export function persistQuizDraft(draft: QuizDraft): QuizDraft[] {
-  const [sanitized] = coerceDrafts([
-    { ...draft, updatedAt: Date.now() },
-  ]);
+  const [sanitized] = coerceDrafts([{ ...draft, updatedAt: Date.now() }]);
   const next = sanitized ?? { ...draft, updatedAt: Date.now() };
   try {
     const prev = loadQuizDrafts();

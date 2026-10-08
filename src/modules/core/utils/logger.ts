@@ -38,7 +38,8 @@ function scrub(value: unknown, depth = 0): unknown {
   if (value instanceof Error) {
     return { name: value.name, message: scrubString(value.message) };
   }
-  if (Array.isArray(value)) return value.slice(0, 20).map((v) => scrub(v, depth + 1));
+  if (Array.isArray(value))
+    return value.slice(0, 20).map((v) => scrub(v, depth + 1));
   if (value && typeof value === "object") {
     if (depth > 3) return "[truncated]";
     const entries = Object.entries(value).slice(0, MAX_CONTEXT_KEYS);

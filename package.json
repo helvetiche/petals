@@ -20,7 +20,8 @@
     "cap:sync": "npx cap sync",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "security:check": "node scripts/check-csp-hash.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
