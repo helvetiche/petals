@@ -1,5 +1,8 @@
+import { memo } from "react";
+import type { KeyboardEvent } from "react";
 import { ArrowUpRight, UserCircle } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
+import { cn } from "@/lib/utils";
 import { ButterflyRating } from "@/modules/ui/primitives/ButterflyRating";
 import { courseImageAvifSrcSet } from "@/modules/features/courses/courseImage";
 import type { Course } from "@/modules/core/types";
@@ -9,23 +12,56 @@ type Props = {
   index: number;
   reduce: boolean | null;
   onPeek: (c: Course) => void;
+  /** "catalog" preserves CoursesView styling, "dashboard" preserves CoursesGrid styling. */
+  variant?: "catalog" | "dashboard";
 };
 
-export function CourseCard({ course: c, index: i, reduce, onPeek }: Props) {
+function CourseCardInner({
+  course: c,
+  index: i,
+  reduce,
+  onPeek,
+  variant = "catalog",
+}: Props) {
+  const isDashboard = variant === "dashboard";
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    // Ignore key events bubbled from the inner "Peek inside" button.
+    if (e.target !== e.currentTarget) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onPeek(c);
+    }
+  };
+
   return (
-    <m.div
+    <m.article
       initial={reduce ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: isDashboard ? 0.15 : 0.2 }}
       transition={{
         duration: 0.4,
         delay: i * 0.04,
         ease: [0.16, 1, 0.3, 1],
       }}
       onClick={() => onPeek(c)}
-      className="group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border border-black/[0.06] bg-white transition-colors transition-shadow hover:border-black/10 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
+      onKeyDown={handleKeyDown}
+      role="button"
+      tabIndex={0}
+      aria-label={`Open details for ${c.title}`}
+      className={cn(
+        "group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border bg-white transition-colors transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-300 focus-visible:ring-offset-2",
+        isDashboard
+          ? "border-blush-200 hover:border-blush-300 hover:shadow-[0_8px_24px_rgba(90,112,96,0.08)]"
+          : "border-black/[0.06] hover:border-black/10 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]",
+      )}
     >
-      <div className="relative h-[172px] overflow-hidden bg-blush-50">
+      <div
+        className={cn(
+          "relative overflow-hidden bg-blush-50",
+          isDashboard ? "h-[148px]" : "h-[172px]",
+        )}
+      >
         <picture className="contents">
           <source
             type="image/avif"
@@ -46,27 +82,52 @@ export function CourseCard({ course: c, index: i, reduce, onPeek }: Props) {
           {c.tag}
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-5">
+      <div className={cn("flex flex-1 flex-col", isDashboard ? "p-4" : "p-5")}>
         <p className="text-[11px] font-medium tracking-wide text-ink-400">
           {c.meta}
         </p>
-        <h3 className="mt-1.5 text-[16px] font-medium leading-tight tracking-tight text-ink-900">
-          {c.title}
-        </h3>
-        <p className="mt-3 line-clamp-2 text-sm font-light leading-relaxed text-ink-500">
+        {isDashboard ? (
+          <h4 className="mt-1 text-[15px] font-medium leading-tight tracking-tight text-ink-900">
+            {c.title}
+          </h4>
+        ) : (
+          <h3 className="mt-1.5 text-[16px] font-medium leading-tight tracking-tight text-ink-900">
+            {c.title}
+          </h3>
+        )}
+        <p
+          className={cn(
+            "line-clamp-2 text-sm leading-relaxed text-ink-500",
+            isDashboard ? "mt-2.5" : "mt-3 font-light",
+          )}
+        >
           {c.description}
         </p>
 
         <div className="mt-auto pt-4">
           <span className="inline-flex min-w-0 items-center gap-2">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sage-50 text-sage-700 ring-1 ring-sage-100">
-              <UserCircle size={15} weight="fill" aria-hidden="true" />
+            <span
+              className={cn(
+                "flex shrink-0 items-center justify-center rounded-full bg-sage-50 text-sage-700 ring-1 ring-sage-100",
+                isDashboard ? "size-6" : "size-7",
+              )}
+            >
+              <UserCircle
+                size={isDashboard ? 14 : 15}
+                weight="fill"
+                aria-hidden="true"
+              />
             </span>
             <span className="truncate text-xs font-medium text-ink-700">
-              {c.author}
+              {isDashboard ? `${c.author} · ${c.authorHandle}` : c.author}
             </span>
           </span>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <div
+            className={cn(
+              "mt-3 flex flex-wrap items-center justify-between gap-y-2",
+              isDashboard ? "gap-x-2" : "gap-x-3",
+            )}
+          >
             <span className="flex flex-col items-start gap-1">
               <ButterflyRating rating={c.rating} className="shrink-0" />
               <span className="text-[10px] leading-none text-ink-500">
@@ -93,6 +154,8 @@ export function CourseCard({ course: c, index: i, reduce, onPeek }: Props) {
           </div>
         </div>
       </div>
-    </m.div>
+    </m.article>
   );
 }
+
+export const CourseCard = memo(CourseCardInner);

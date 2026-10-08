@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { COURSES } from "@/modules/core/data/courses";
 import type { Course } from "@/modules/core/types";
 
@@ -11,19 +11,19 @@ export function useCourseFilter(initialQuery = "", initialCategory = "All") {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
 
-  const q = query.toLowerCase();
-  const filtered = COURSES.filter((c: Course) => {
-    const matchesSearch = [c.title, c.meta, c.description]
-      .join(" ")
-      .toLowerCase()
-      .includes(q);
-    const matchesCat =
-      category === "All" ||
-      c.meta.toLowerCase().includes(category.toLowerCase());
-    return matchesSearch && matchesCat;
-  });
+  const sorted = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const cat = category.trim().toLowerCase();
+    const filtered = COURSES.filter((c: Course) => {
+      const matchesSearch =
+        q.length === 0 ||
+        [c.title, c.meta, c.description].join(" ").toLowerCase().includes(q);
+      const matchesCat = cat === "all" || c.meta.toLowerCase().includes(cat);
+      return matchesSearch && matchesCat;
+    });
 
-  const sorted = filtered.toSorted((a, b) => b.progress - a.progress);
+    return filtered.toSorted((a, b) => b.progress - a.progress);
+  }, [query, category]);
 
   return {
     query,
