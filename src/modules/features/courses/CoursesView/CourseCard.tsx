@@ -1,5 +1,4 @@
 import { memo } from "react";
-import type { KeyboardEvent } from "react";
 import { ArrowUpRight, UserCircle } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
@@ -25,16 +24,10 @@ function CourseCardInner({
 }: Props) {
   const isDashboard = variant === "dashboard";
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLElement>) => {
-    // Ignore key events bubbled from the inner "Peek inside" button.
-    if (e.target !== e.currentTarget) return;
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onPeek(c);
-    }
-  };
-
   return (
+    // Outer card is mouse-only affordance (onClick). Keyboard / screen-reader
+    // path is the inner "Peek inside" button below — keeping a single
+    // focusable control per card avoids nested-interactive a11y violations.
     <m.article
       initial={reduce ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -45,12 +38,8 @@ function CourseCardInner({
         ease: [0.16, 1, 0.3, 1],
       }}
       onClick={() => onPeek(c)}
-      onKeyDown={handleKeyDown}
-      role="button"
-      tabIndex={0}
-      aria-label={`Open details for ${c.title}`}
       className={cn(
-        "group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border bg-white transition-colors transition-shadow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-300 focus-visible:ring-offset-2",
+        "group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border bg-white transition-colors transition-shadow",
         isDashboard
           ? "border-blush-200 hover:border-blush-300 hover:shadow-[0_8px_24px_rgba(90,112,96,0.08)]"
           : "border-black/[0.06] hover:border-black/10 hover:shadow-[0_8px_24px_rgba(0,0,0,0.06)]",
@@ -76,6 +65,7 @@ function CourseCardInner({
             height={400}
             loading="lazy"
             decoding="async"
+            referrerPolicy="no-referrer"
           />
         </picture>
         <span className="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-medium text-ink-700 shadow-sm ring-1 ring-black/5">
@@ -142,7 +132,7 @@ function CourseCardInner({
                 onPeek(c);
               }}
               aria-label={`Peek inside ${c.title}`}
-              className="ml-auto inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-sage-50 px-3 text-[11px] font-medium text-sage-700 ring-1 ring-sage-100 transition-colors group-hover:bg-sage-100"
+              className="ml-auto inline-flex h-8 shrink-0 items-center gap-1 rounded-full bg-sage-50 px-3 text-[11px] font-medium text-sage-700 ring-1 ring-sage-100 transition-colors group-hover:bg-sage-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-400 focus-visible:ring-offset-2"
             >
               Peek inside
               <ArrowUpRight

@@ -36,6 +36,24 @@ export function quizTotals(draft: QuizDraft): {
   };
 }
 
+/** Hard caps so a hostile / corrupt localStorage payload can't bloat memory or quota. */
+export const QUIZ_LIMITS = {
+  title: 120,
+  description: 500,
+  prompt: 2000,
+  explanation: 1000,
+  option: 500,
+  questionsPerQuiz: 50,
+  optionsPerQuestion: 10,
+  pairsPerQuestion: 20,
+  drafts: 20,
+} as const;
+
+export function truncateText(value: unknown, max: number): string {
+  if (typeof value !== "string") return "";
+  return value.length > max ? value.slice(0, max) : value;
+}
+
 export function questionLabel(type: QuestionType): string {
   switch (type) {
     case "multiple-choice":
