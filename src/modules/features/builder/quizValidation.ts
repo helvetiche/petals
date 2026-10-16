@@ -4,13 +4,40 @@ import type {
   QuizQuestion,
 } from "@/modules/core/types";
 
+/**
+ * Ids of options whose answer text repeats another option. Comparison is
+ * trimmed + case-insensitive ("Golgi" and " golgi " clash); blank options are
+ * ignored — an empty option is a different problem, handled by its own state.
+ */
+export function duplicateOptionIds(
+  options: ReadonlyArray<{ id: string; text: string }>,
+): Set<string> {
+  const byText = new Map<string, string[]>();
+  for (const option of options) {
+    const key = option.text.trim().toLowerCase();
+    if (!key) continue;
+    const ids = byText.get(key);
+    if (ids) ids.push(option.id);
+    else byText.set(key, [option.id]);
+  }
+  const duplicates = new Set<string>();
+  for (const ids of byText.values()) {
+    if (ids.length > 1) for (const id of ids) duplicates.add(id);
+  }
+  return duplicates;
+}
+
 /** A question counts as complete when a learner could actually answer it. */
 export function isQuestionComplete(q: QuizQuestion): boolean {
   if (!q.prompt.trim()) return false;
   switch (q.type) {
     case "multiple-choice": {
       const filled = q.options.filter((o) => o.text.trim());
-      return filled.length >= 2 && q.correctOptionId !== null;
+      return (
+        filled.length >= 2 &&
+        q.correctOptionId !== null &&
+        duplicateOptionIds(q.options).size === 0
+      );
     }
     case "identification":
       return q.acceptedAnswers.some((a) => a.text.trim());
@@ -39,10 +66,11 @@ export function quizTotals(draft: QuizDraft): {
 /** Hard caps so a hostile / corrupt localStorage payload can't bloat memory or quota. */
 export const QUIZ_LIMITS = {
   title: 120,
-  description: 500,
   prompt: 2000,
   explanation: 1000,
   option: 500,
+  /** Stored image budget per question, in bytes (the asset store, not base64). */
+  imageBytes: 300_000,
   questionsPerQuiz: 50,
   optionsPerQuestion: 10,
   pairsPerQuestion: 20,

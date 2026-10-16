@@ -1,7 +1,14 @@
-import { ListChecks, Plus, Trash } from "@phosphor-icons/react";
+import {
+  Copy,
+  ListChecks,
+  Plus,
+  Trash,
+  WarningCircle,
+} from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { MultipleChoiceQuestion } from "@/modules/core/types";
 import { uid } from "@/modules/features/builder/quizIds";
+import { duplicateOptionIds } from "@/modules/features/builder/quizValidation";
 import { LETTERS, type Update } from "./editorShared";
 
 export function MultipleChoiceEditor({
@@ -11,6 +18,8 @@ export function MultipleChoiceEditor({
   q: MultipleChoiceQuestion;
   onUpdate: Update;
 }) {
+  const duplicates = duplicateOptionIds(q.options);
+
   return (
     <div>
       <div className="mb-2 flex items-center justify-between">
@@ -33,7 +42,7 @@ export function MultipleChoiceEditor({
           </button>
         )}
       </div>
-      <ul className="space-y-2">
+      <ul className="grid grid-cols-2 gap-2 max-[420px]:grid-cols-1">
         {q.options.map((opt, i) => {
           const correct = q.correctOptionId === opt.id;
           return (
@@ -46,27 +55,34 @@ export function MultipleChoiceEditor({
                   : "border-blush-200 bg-white",
               )}
             >
-              <button
-                type="button"
-                onClick={() =>
-                  onUpdate({
-                    id: q.id,
-                    correctOptionId: opt.id,
-                  } as Partial<MultipleChoiceQuestion> & {
-                    id: string;
-                  })
-                }
-                aria-pressed={correct}
-                aria-label={`Mark option ${LETTERS[i] ?? i + 1} as correct`}
-                className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[13px] font-bold transition",
-                  correct
-                    ? "bg-sage-700 text-white"
-                    : "bg-blush-100 text-ink-500 hover:bg-blush-200",
-                )}
-              >
-                {LETTERS[i] ?? i + 1}
-              </button>
+              <span className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdate({
+                      id: q.id,
+                      correctOptionId: opt.id,
+                    } as Partial<MultipleChoiceQuestion> & {
+                      id: string;
+                    })
+                  }
+                  aria-pressed={correct}
+                  aria-label={`Mark option ${LETTERS[i] ?? i + 1} as correct`}
+                  className={cn(
+                    "flex h-8 w-8 items-center justify-center rounded-xl text-[13px] font-bold transition",
+                    correct
+                      ? "bg-sage-700 text-white"
+                      : "bg-blush-100 text-ink-500 hover:bg-blush-200",
+                  )}
+                >
+                  {LETTERS[i] ?? i + 1}
+                </button>
+                {!opt.text.trim() ? (
+                  <OptionBadge tone="empty" />
+                ) : duplicates.has(opt.id) ? (
+                  <OptionBadge tone="duplicate" />
+                ) : null}
+              </span>
               <label htmlFor={`opt-${opt.id}`} className="sr-only">
                 Option {LETTERS[i] ?? i + 1}
               </label>
@@ -112,5 +128,68 @@ export function MultipleChoiceEditor({
         </p>
       )}
     </div>
+  );
+}
+
+type BadgeTone = "empty" | "duplicate";
+
+const BADGE_COPY: Record<BadgeTone, { title: string; detail: string }> = {
+  empty: {
+    title: "Blank option",
+    detail: "Give it an answer — or remove it.",
+  },
+  duplicate: {
+    title: "Duplicate answer",
+    detail: "Another option already says this. Keep each one unique.",
+  },
+};
+
+/**
+ * OptionBadge — status mark pinned to an option's letter circle. Red means the
+ * option has no text yet; orange means it repeats another option. Hovering
+ * pops a small explainer card; the same copy reaches assistive tech through the
+ * badge's own label.
+ */
+function OptionBadge({ tone }: { tone: BadgeTone }) {
+  const { title, detail } = BADGE_COPY[tone];
+  const Icon = tone === "duplicate" ? Copy : WarningCircle;
+
+  return (
+    <span
+      role="img"
+      aria-label={`${title}. ${detail}`}
+      className={cn(
+        "group/badge absolute -bottom-1 -right-1 flex h-[15px] w-[15px] cursor-help items-center justify-center rounded-full text-[10px] font-bold leading-none text-white",
+        tone === "duplicate" ? "bg-orange-500" : "bg-red-500",
+      )}
+    >
+      !
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-full top-0 z-20 ml-2.5 w-max max-w-[180px] origin-left scale-90 opacity-0 transition-all duration-150 ease-out group-hover/badge:scale-100 group-hover/badge:opacity-100 sm:max-w-[232px] motion-reduce:transition-none"
+      >
+        <span className="flex flex-col rounded-2xl bg-ink-900 px-3 py-2 shadow-[0_18px_40px_-16px_rgba(26,30,29,0.7)] ring-1 ring-white/10">
+          <span className="flex items-center gap-2">
+            <span
+              className={cn(
+                "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
+                tone === "duplicate"
+                  ? "bg-orange-500/25 text-orange-200"
+                  : "bg-red-500/25 text-red-200",
+              )}
+            >
+              <Icon size={12} weight="fill" aria-hidden="true" />
+            </span>
+            <span className="text-[11px] font-semibold leading-none text-white">
+              {title}
+            </span>
+          </span>
+          <span className="mt-1.5 block text-[11px] leading-snug text-white/70">
+            {detail}
+          </span>
+        </span>
+        <span className="absolute -left-1 top-2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 rounded-[2px] bg-ink-900" />
+      </span>
+    </span>
   );
 }

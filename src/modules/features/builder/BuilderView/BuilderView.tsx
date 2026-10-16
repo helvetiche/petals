@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
+import { X } from "@phosphor-icons/react";
 import type { QuizDraft } from "@/modules/core/types";
 import { useQuizBuilder } from "@/modules/features/builder/useQuizBuilder";
-import { persistQuizDraft } from "@/modules/features/builder/quizStorage";
+import { useDraftAutosave } from "@/modules/features/builder/useDraftAutosave";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { BuilderTopBar } from "@/modules/features/builder/BuilderView/BuilderTopBar";
 import { Background } from "@/modules/layout/Background/Background";
@@ -12,6 +13,7 @@ import { ToolsSidebar } from "@/modules/features/builder/BuilderView/ToolsSideba
 import { SeedlingStrip } from "@/modules/features/builder/BuilderView/SeedlingStrip";
 import { QuestionCanvas } from "@/modules/features/builder/BuilderView/QuestionCanvas";
 import { BuilderPreview } from "@/modules/features/builder/BuilderView/BuilderPreview";
+import { QuizLibraryDrawer } from "@/modules/features/builder/BuilderView/QuizLibraryDrawer";
 
 type Props = {
   open: boolean;
@@ -31,8 +33,9 @@ export function BuilderView({
   const reduce = useReducedMotion();
   const panelRef = useRef<HTMLDivElement>(null);
   const builder = useQuizBuilder(initial);
+  const autosave = useDraftAutosave(builder.draft);
   const [previewing, setPreviewing] = useState(false);
-  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
 
   useOverlayDismiss({ open, onClose, panelRef });
 
@@ -41,12 +44,40 @@ export function BuilderView({
     return `${n} ${n === 1 ? "slide" : "slides"} · ${builder.totals.complete}/${n} ready · ${builder.totals.totalPoints} pts`;
   }, [builder.draft.questions.length, builder.totals]);
 
+  // Autosave is the safety net; this label tells the truth about it.
+  const savedLabel = useMemo(() => {
+    if (autosave.error) return autosave.error;
+    if (autosave.saving) return "Saving…";
+    if (autosave.savedAt) {
+      return `Saved ${new Date(autosave.savedAt).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      })}`;
+    }
+    return "Saved automatically";
+  }, [autosave.error, autosave.saving, autosave.savedAt]);
+
+  const { lastDeleted, dismissDelete, undoDelete } = builder;
+
+  // The undo affordance is a safety net for a durable store, so it retires
+  // itself rather than sitting on screen. Declared before the early return
+  // below so the hook order never changes.
+  useEffect(() => {
+    if (!lastDeleted) return;
+    const timer = window.setTimeout(() => dismissDelete(), 7000);
+    return () => window.clearTimeout(timer);
+  }, [lastDeleted, dismissDelete]);
+
   if (typeof document === "undefined") return null;
 
   const handleSave = () => {
-    persistQuizDraft(builder.draft);
-    setSavedAt(Date.now());
+    void autosave.saveNow();
     onSave?.(builder.draft);
+  };
+
+  const handleOpenDraft = (draft: QuizDraft) => {
+    builder.loadDraft(draft);
+    setPreviewing(false);
   };
 
   return createPortal(
@@ -67,7 +98,7 @@ export function BuilderView({
               ? { duration: 0 }
               : { duration: 0.28, ease: [0.16, 1, 0.3, 1] }
           }
-          className="fixed inset-0 z-[70] flex flex-col overscroll-contain bg-[var(--background)] pt-[env(safe-area-inset-top)]"
+          className="builder-shell fixed inset-0 z-[70] flex flex-col overscroll-contain bg-[var(--background)] pt-[env(safe-area-inset-top)]"
         >
           {/* Themed canvas — space (stargaze) or grid (day), same as the app shell. */}
           <Background stargaze={stargaze} />
@@ -78,12 +109,9 @@ export function BuilderView({
             previewing={previewing}
             onTogglePreview={() => setPreviewing((v) => !v)}
             onSave={handleSave}
-            savedLabel={
-              savedAt
-                ? `Saved ${new Date(savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-                : "Unsaved changes"
-            }
+            savedLabel={savedLabel}
             onClose={onClose}
+            onOpenLibrary={() => setLibraryOpen(true)}
           />
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
@@ -117,6 +145,46 @@ export function BuilderView({
           <div className="shrink-0 border-t border-blush-200 bg-white px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 text-center text-[11px] text-ink-300 lg:hidden">
             Tools up top · seedlings below
           </div>
+          <QuizLibraryDrawer
+            open={libraryOpen}
+            onClose={() => setLibraryOpen(false)}
+            onOpenDraft={handleOpenDraft}
+            refreshKey={autosave.savedAt ?? 0}
+          />
+
+          {/* Undo for a removed slide — dismissal is automatic, undo is one tap. */}
+          <AnimatePresence>
+            {lastDeleted ? (
+              <m.div
+                key="undo-toast"
+                role="status"
+                initial={reduce ? false : { opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: reduce ? 0 : 0.2 }}
+                className="pointer-events-none absolute inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[75] flex justify-center px-4"
+              >
+                <div className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-ink-900 px-3.5 py-2.5 text-[12px] font-medium text-white shadow-[0_12px_32px_-12px_rgba(26,30,29,0.7)]">
+                  <span>Slide removed</span>
+                  <button
+                    type="button"
+                    onClick={undoDelete}
+                    className="font-semibold text-sage-200 underline underline-offset-2 transition hover:text-white"
+                  >
+                    Undo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={dismissDelete}
+                    aria-label="Dismiss"
+                    className="text-white/50 transition hover:text-white"
+                  >
+                    <X size={13} weight="bold" />
+                  </button>
+                </div>
+              </m.div>
+            ) : null}
+          </AnimatePresence>
         </m.div>
       )}
     </AnimatePresence>,

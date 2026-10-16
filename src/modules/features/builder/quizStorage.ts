@@ -2,10 +2,37 @@ import type { QuizDraft, QuizQuestion } from "@/modules/core/types";
 import { uid } from "./quizIds";
 import { QUIZ_LIMITS, truncateText } from "./quizValidation";
 
-const STORAGE_KEY = "petals:quiz-drafts:v1";
+/**
+ * Draft sanitising + legacy localStorage reading.
+ *
+ * The live store is IndexedDB (`quizDb`); this module owns two things it still
+ * needs: making any parsed draft safe to render, and reading the drafts written
+ * by earlier versions so they can be migrated across once.
+ */
+
+const V1_STORAGE_KEY = "petals:quiz-drafts:v1";
 const LEGACY_STORAGE_KEY = "petals:quiz-drafts";
 
+/**
+ * Cap the raw JSON we are willing to parse. Drafts can hold inline images, so
+ * this is far larger than a text-only shelf would need — still bounded enough
+ * to reject a hostile/corrupt payload before `JSON.parse`.
+ */
+const MAX_DRAFTS_JSON = 4_000_000;
+
 type StoredAnswer = string | { id?: unknown; text?: unknown };
+
+/**
+ * Asset ids only. Images live in the asset store as Blobs, so a draft holds a
+ * reference rather than a payload — a malformed or hand-edited id simply means
+ * "no image" instead of a broken render.
+ */
+function sanitizeImageId(value: unknown): string {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!/^img_[A-Za-z0-9_-]{1,80}$/.test(trimmed)) return "";
+  return trimmed;
+}
 
 function normalizeAcceptedAnswers(
   value: unknown,
@@ -33,13 +60,15 @@ function normalizeAcceptedAnswers(
   return next.length > 0 ? next : [{ id: uid("ans"), text: "" }];
 }
 
-function sanitizeQuestion(q: QuizQuestion): QuizQuestion {
+function sanitizeQuestion(raw: QuizQuestion): QuizQuestion {
+  // Legacy drafts stored the picture inline on the question; the asset
+  // reference replaces it, so the old field is dropped rather than carried.
+  const { image: _legacyImage, ...q } = raw as QuizQuestion & {
+    image?: unknown;
+  };
   const base = {
     prompt: truncateText(q.prompt, QUIZ_LIMITS.prompt),
-    description: truncateText(
-      (q as { description?: unknown }).description,
-      QUIZ_LIMITS.description,
-    ),
+    imageId: sanitizeImageId((q as { imageId?: unknown }).imageId),
     explanation: truncateText(
       (q as { explanation?: unknown }).explanation,
       QUIZ_LIMITS.explanation,
@@ -86,72 +115,87 @@ function sanitizeQuestion(q: QuizQuestion): QuizQuestion {
   }
 }
 
-function coerceDrafts(value: unknown): QuizDraft[] {
-  if (!Array.isArray(value)) return [];
-  return (value as QuizDraft[]).slice(0, QUIZ_LIMITS.drafts).map((d) => ({
-    ...d,
-    id: typeof d.id === "string" ? d.id.slice(0, 64) : uid("quiz"),
-    title: truncateText(d.title, QUIZ_LIMITS.title),
-    description: truncateText(d.description, QUIZ_LIMITS.description),
-    questions: Array.isArray(d.questions)
-      ? d.questions.slice(0, QUIZ_LIMITS.questionsPerQuiz).map((q) =>
-          q?.type === "identification"
-            ? sanitizeQuestion({
-                ...q,
-                acceptedAnswers: normalizeAcceptedAnswers(
-                  (q as { acceptedAnswers?: unknown }).acceptedAnswers,
-                ),
-              } as QuizQuestion)
-            : q && typeof q === "object" && "type" in q
-              ? sanitizeQuestion(q as QuizQuestion)
-              : q,
-        )
+/** Make one draft safe to store or render, whatever came in from outside. */
+export function sanitizeDraft(draft: QuizDraft): QuizDraft {
+  return {
+    ...draft,
+    id:
+      typeof draft.id === "string" && draft.id
+        ? draft.id.slice(0, 64)
+        : uid("quiz"),
+    title: truncateText(draft.title, QUIZ_LIMITS.title),
+    questions: Array.isArray(draft.questions)
+      ? draft.questions
+          .slice(0, QUIZ_LIMITS.questionsPerQuiz)
+          .filter(
+            (q): q is QuizQuestion =>
+              !!q && typeof q === "object" && "type" in q,
+          )
+          .map((q) =>
+            q.type === "identification"
+              ? sanitizeQuestion({
+                  ...q,
+                  acceptedAnswers: normalizeAcceptedAnswers(
+                    (q as { acceptedAnswers?: unknown }).acceptedAnswers,
+                  ),
+                } as QuizQuestion)
+              : sanitizeQuestion(q),
+          )
       : [],
-  }));
+  };
 }
 
-export function loadQuizDrafts(): QuizDraft[] {
+/** Sanitise a parsed array of drafts, capped at the shelf limit. */
+export function coerceDrafts(value: unknown): QuizDraft[] {
+  if (!Array.isArray(value)) return [];
+  return (value as QuizDraft[])
+    .slice(0, QUIZ_LIMITS.drafts)
+    .map((d) => sanitizeDraft(d));
+}
+
+function parseStored(key: string): unknown[] | null {
   try {
+    const raw = localStorage.getItem(key);
+    if (raw === null) return null;
     // Guard against a multi-MB hostile value before JSON.parse.
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw !== null) {
-      if (raw.length > 500_000) return [];
-      const parsed = JSON.parse(raw) as unknown;
-      return Array.isArray(parsed) ? coerceDrafts(parsed) : [];
-    }
-    // One-time migration: legacy unversioned key → :v1, tolerating the
-    // pre-v1 string[] answer shape. v1 wins once it exists so a cleared
-    // shelf is never resurrected from legacy data.
-    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
-    if (!legacyRaw) return [];
-    if (legacyRaw.length > 500_000) return [];
-    const parsed = JSON.parse(legacyRaw) as unknown;
-    const migrated = Array.isArray(parsed) ? coerceDrafts(parsed) : [];
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-      localStorage.removeItem(LEGACY_STORAGE_KEY);
-    } catch {
-      // Best-effort migration; callers still get the in-memory drafts.
-    }
-    return migrated;
+    if (raw.length > MAX_DRAFTS_JSON) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? parsed.slice(0, QUIZ_LIMITS.drafts) : [];
   } catch {
-    return [];
+    return null;
   }
 }
 
-export function persistQuizDraft(draft: QuizDraft): QuizDraft[] {
-  const [sanitized] = coerceDrafts([{ ...draft, updatedAt: Date.now() }]);
-  const next = sanitized ?? { ...draft, updatedAt: Date.now() };
+/**
+ * Drafts left in localStorage by earlier versions, raw and unsanitised, ready
+ * to migrate. The versioned key wins over the unversioned one so a cleared
+ * shelf is never resurrected from older data. Read-only — clearing is a
+ * separate step so a failed migration stays retryable — and deliberately not
+ * sanitised, so the migration can lift inline images into the asset store
+ * before the sanitiser drops the legacy `image` field.
+ */
+export function readLegacyDraftsRaw(): unknown[] {
+  return parseStored(V1_STORAGE_KEY) ?? parseStored(LEGACY_STORAGE_KEY) ?? [];
+}
+
+/** True when either legacy key still holds something to migrate. */
+export function hasLegacyDrafts(): boolean {
   try {
-    const prev = loadQuizDrafts();
-    const idx = prev.findIndex((d) => d.id === next.id);
-    const merged =
-      idx >= 0
-        ? prev.map((d, i) => (i === idx ? next : d))
-        : [next, ...prev].slice(0, QUIZ_LIMITS.drafts);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-    return merged;
+    return (
+      localStorage.getItem(V1_STORAGE_KEY) !== null ||
+      localStorage.getItem(LEGACY_STORAGE_KEY) !== null
+    );
   } catch {
-    return [next];
+    return false;
+  }
+}
+
+/** Called only after a successful migration — never on its own. */
+export function clearLegacyDrafts(): void {
+  try {
+    localStorage.removeItem(V1_STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    // storage unavailable — nothing to clear
   }
 }

@@ -15,7 +15,8 @@ export interface MatchingPair {
 interface BaseQuestion {
   id: string;
   prompt: string;
-  description: string;
+  /** Id of an image in the asset store. Empty string = no image. */
+  imageId: string;
   points: number;
   explanation: string;
 }
@@ -56,7 +57,6 @@ export type QuizQuestion =
 export interface QuizDraft {
   id: string;
   title: string;
-  description: string;
   questions: QuizQuestion[];
   createdAt: number;
   updatedAt: number;

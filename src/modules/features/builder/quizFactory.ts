@@ -26,7 +26,13 @@ function blankPairs(): MatchingPair[] {
 
 export function createQuestion(type: QuestionType): QuizQuestion {
   const id = uid("q");
-  const base = { id, prompt: "", description: "", points: 1, explanation: "" };
+  const base = {
+    id,
+    prompt: "",
+    imageId: "",
+    points: 1,
+    explanation: "",
+  };
   switch (type) {
     case "multiple-choice": {
       const options = blankOptions();
@@ -56,7 +62,6 @@ export function createQuizDraft(): QuizDraft {
   return {
     id: uid("quiz"),
     title: "Untitled garden quiz",
-    description: "",
     questions: [createQuestion("multiple-choice")],
     createdAt: now,
     updatedAt: now,
@@ -66,8 +71,8 @@ export function createQuizDraft(): QuizDraft {
 // Re-exports so existing `quizFactory` imports keep working.
 export { uid } from "./quizIds";
 export {
+  duplicateOptionIds,
   isQuestionComplete,
   quizTotals,
   questionLabel,
 } from "./quizValidation";
-export { loadQuizDrafts, persistQuizDraft } from "./quizStorage";

@@ -37,7 +37,7 @@
 
 Most learning apps are noisy dashboards bolted onto a CMS. Petals is the opposite: a **quiet, garden-like study surface** that is fast by default, themeable to the pixel, and structured so any feature can be replaced without touching the rest.
 
-- **No backend required.** Hash routing, local state + `localStorage`. Clone it, `npm run dev`, it works — offline-capable static build ships to Vercel, Netlify, or Capacitor.
+- **No backend required.** Hash routing, local state + IndexedDB for saved work. Clone it, `npm run dev`, it works — offline-capable static build ships to Vercel, Netlify, or Capacitor.
 - **Theme engine, not a toggle.** 18 hand-tuned palettes plus a Stargaze night-sky layer with adjustable depth. Palette choice, favicon, and pre-paint background all stay in sync — no light-flash on reload.
 - **Built like a product, structured like a library.** Strict layers (`core → hooks → ui → layout → features → App`), ~110 small modules, zero circular imports, per-view error boundaries.
 
@@ -104,17 +104,17 @@ Most learning apps are noisy dashboards bolted onto a CMS. Petals is the opposit
 
 ## Features
 
-| Area                      | What you get                                                                                                                  | Where it lives                                |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| **Bloom Space dashboard** | Continue-learning card, search, streak heatmap, analytics, courses grid                                                       | `src/modules/features/dashboard/`             |
-| **Courses catalog**       | Filterable / sortable grid, toolbar, peek drawer with syllabus + stats                                                        | `src/modules/features/courses/`               |
-| **Quiz Builder**          | Canva-style full-page builder: multiple-choice, identification, true/false, matching; validation + `localStorage` persistence | `src/modules/features/builder/`               |
-| **Library (My Shelf)**    | Saved courses shelf with memoized filtering                                                                                   | `src/modules/features/library/`               |
-| **Streaks**               | Year-selectable streak data, deterministic props-driven rendering                                                             | `src/modules/hooks/useStreakData.ts`          |
-| **Theming**               | 18 palettes in warm / cool / violet families + Stargaze night mode with 0–100 depth                                           | `src/modules/core/constants/paletteGroups/`   |
-| **Navigation**            | Hash routing (`#/garden`, `#/builder`), sidebar + mobile drawer, skip-link + focus management                                 | `src/modules/features/navigation/`            |
-| **Resilience**            | Per-view `ErrorBoundary` + root boundary, global error hooks, leveled logger                                                  | `src/modules/ui/primitives/ErrorBoundary.tsx` |
-| **Observability**         | Zero-dependency Web Vitals (LCP / CLS / INP), validated frontend env                                                          | `src/modules/core/utils/webVitals.ts`         |
+| Area                      | What you get                                                                                                                                     | Where it lives                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| **Bloom Space dashboard** | Continue-learning card, search, streak heatmap, analytics, courses grid                                                                          | `src/modules/features/dashboard/`             |
+| **Courses catalog**       | Filterable / sortable grid, toolbar, peek drawer with syllabus + stats                                                                           | `src/modules/features/courses/`               |
+| **Quiz Builder**          | Canva-style full-page builder: multiple-choice, identification, true/false, matching; validation, autosave, My-quizzes shelf, JSON export/import | `src/modules/features/builder/`               |
+| **Library (My Shelf)**    | Saved courses shelf with memoized filtering                                                                                                      | `src/modules/features/library/`               |
+| **Streaks**               | Year-selectable streak data, deterministic props-driven rendering                                                                                | `src/modules/hooks/useStreakData.ts`          |
+| **Theming**               | 18 palettes in warm / cool / violet families + Stargaze night mode with 0–100 depth                                                              | `src/modules/core/constants/paletteGroups/`   |
+| **Navigation**            | Hash routing (`#/garden`, `#/builder`), sidebar + mobile drawer, skip-link + focus management                                                    | `src/modules/features/navigation/`            |
+| **Resilience**            | Per-view `ErrorBoundary` + root boundary, global error hooks, leveled logger                                                                     | `src/modules/ui/primitives/ErrorBoundary.tsx` |
+| **Observability**         | Zero-dependency Web Vitals (LCP / CLS / INP), validated frontend env                                                                             | `src/modules/core/utils/webVitals.ts`         |
 
 <details>
 <summary><strong>Views at a glance</strong></summary>
@@ -288,7 +288,8 @@ public/
 - **Route splitting:** default dashboard is eager; secondary routes lazy with `Suspense` + skeleton fallback.
 - **Chunking:** `vendor` (React) / `motion` manual chunks in [`vite.config.ts`](./vite.config.ts); no sourcemaps in prod.
 - **Images:** local hero/sidebar artwork optimized; course covers ship as JPG with AVIF `srcSet` via a single shared helper (`courses/courseImage.ts`).
-- **Fonts:** non-blocking Google Fonts load (`display=optional` + preload).
+- **Fonts:** self-hosted woff2 (latin + latin-ext subsets) bundled in `src/assets/fonts` — no CDN, so offline loads and the APK keep the real typography.
+- **Storage:** IndexedDB for saved work (drafts, images), `localStorage` only for the handful of values the pre-paint theme script reads synchronously.
 - **Pre-paint theme:** blocking inline script in [`index.html`](./index.html) restores palette + Stargaze before first paint — no theme flash.
 - **Shipping:** SEO/OG/Twitter meta, `manifest.webmanifest`, `robots.txt`, `sitemap.xml`, security headers (`vercel.json`, `netlify.toml`).
 
@@ -311,7 +312,8 @@ Switching purges stale CSS vars, re-applies favicon colors, and updates `theme-c
 - [x] Quiz Builder (4 question types, validation, persistence)
 - [x] 18 palettes + Stargaze night mode
 - [x] CI gates + production hardening (headers, SEO, PWA manifest)
-- [ ] Builder: import / export + share links
+- [x] Builder: JSON import / export
+- [ ] Builder: share links
 - [ ] Spaced-repetition practice mode
 - [ ] E2E coverage (Playwright) + visual regression for themes
 - [ ] Public demo deployment link
@@ -340,7 +342,7 @@ Copyright (c) 2026 Petals.
 
 - [Best-README-Template](https://github.com/othneildrew/Best-README-Template) and [awesome-readme](https://github.com/matiassingers/awesome-readme) for README structure conventions.
 - [Phosphor Icons](https://phosphoricons.com/), [Tailwind CSS](https://tailwindcss.com/), [Motion](https://motion.dev/), [Vite](https://vite.dev/) — the core visual and build stack.
-- Course and dashboard artwork in [`public/`](./public) is part of this repo; fonts served via Google Fonts (Poppins, Geist Mono, Newsreader).
+- Course and dashboard artwork in [`public/`](./public) is part of this repo; Poppins, Geist Mono and Newsreader are self-hosted from [`src/assets/fonts`](./src/assets/fonts) (SIL Open Font License).
 
 ---
 

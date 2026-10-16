@@ -17,6 +17,10 @@ export function useQuizBuilder(initial?: QuizDraft) {
   const [activeId, setActiveId] = useState<string>(
     () => (initial ?? draft).questions[0]?.id ?? "",
   );
+  const [lastDeleted, setLastDeleted] = useState<{
+    question: QuizQuestion;
+    index: number;
+  } | null>(null);
 
   const activeIndex = useMemo(
     () => draft.questions.findIndex((q) => q.id === activeId),
@@ -33,11 +37,6 @@ export function useQuizBuilder(initial?: QuizDraft) {
 
   const setTitle = useCallback(
     (title: string) => touch({ ...draft, title }),
-    [draft, touch],
-  );
-
-  const setDescription = useCallback(
-    (description: string) => touch({ ...draft, description }),
     [draft, touch],
   );
 
@@ -96,13 +95,30 @@ export function useQuizBuilder(initial?: QuizDraft) {
     (id: string) => {
       if (draft.questions.length <= 1) return;
       const idx = draft.questions.findIndex((q) => q.id === id);
+      if (idx < 0) return;
+      const removed = draft.questions[idx]!;
       const questions = draft.questions.filter((q) => q.id !== id);
       touch({ ...draft, questions });
       const fallback = questions[Math.max(0, idx - 1)] ?? questions[0];
       if (fallback) setActiveId(fallback.id);
+      // Autosave makes deletion durable within a second, so the removed slide
+      // is held here for an undo rather than being gone for good.
+      setLastDeleted({ question: removed, index: idx });
     },
     [draft, touch],
   );
+
+  const undoDelete = useCallback(() => {
+    if (!lastDeleted) return;
+    const questions = [...draft.questions];
+    const at = Math.max(0, Math.min(lastDeleted.index, questions.length));
+    questions.splice(at, 0, lastDeleted.question);
+    touch({ ...draft, questions });
+    setActiveId(lastDeleted.question.id);
+    setLastDeleted(null);
+  }, [draft, lastDeleted, touch]);
+
+  const dismissDelete = useCallback(() => setLastDeleted(null), []);
 
   const moveQuestion = useCallback(
     (id: string, dir: -1 | 1) => {
@@ -135,6 +151,14 @@ export function useQuizBuilder(initial?: QuizDraft) {
     const fresh = createQuizDraft();
     setDraft(fresh);
     setActiveId(fresh.questions[0]?.id ?? "");
+    setLastDeleted(null);
+  }, []);
+
+  /** Swap in a stored draft — opening one from the shelf. */
+  const loadDraft = useCallback((next: QuizDraft) => {
+    setDraft(next);
+    setActiveId(next.questions[0]?.id ?? "");
+    setLastDeleted(null);
   }, []);
 
   return {
@@ -145,13 +169,16 @@ export function useQuizBuilder(initial?: QuizDraft) {
     totals,
     setActiveId,
     setTitle,
-    setDescription,
     addQuestion,
     updateQuestion,
     duplicateQuestion,
     deleteQuestion,
+    undoDelete,
+    dismissDelete,
+    lastDeleted,
     moveQuestion,
     moveQuestionTo,
     reset,
+    loadDraft,
   };
 }

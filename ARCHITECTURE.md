@@ -44,6 +44,7 @@ src/
 │   └── features/               # DOMAIN SLICES — never import each other
 │       ├── builder/
 │       │   ├── quizIds / quizValidation / quizStorage / quizFactory (re-export shim)
+│       │   ├── quizDb / quizTransfer / quizImage   (IndexedDB, export-import, crop)
 │       │   └── BuilderView/
 │       │       ├── QuestionEditors/ # MultipleChoice, Identification, TrueFalse, Matching + editorShared
 │       │       └── QuestionCanvas, SeedlingStrip, ToolsSidebar, BuilderPreview, BuilderTopBar
@@ -65,6 +66,8 @@ Maintainability rules enforced by this split:
 - No duplicated helpers — `courseImageAvifSrcSet` lives once in `courses/courseImage.ts`.
 - Data tables split by family/subject (`paletteGroups/`, `courseGroups/`) with order-preserving index.
 - Builder logic split by concern: ids vs validation vs storage, with `quizFactory` as compat re-export.
+- Saved work lives in IndexedDB (`quizDb`): async, transactional, Blobs/strings without a quota ceiling. `localStorage` keeps only what the pre-paint theme script must read synchronously. Legacy localStorage drafts are migrated once, and only cleared after every one is written — a failed migration stays retryable.
+- Export/import (`quizTransfer`) is the durability path: local storage is a working store, not a vault.
 
 ## Key decisions for reliability
 
@@ -101,7 +104,7 @@ CI (`.github/workflows/ci.yml`) runs all five gates on every PR.
 - `src/modules/core/utils/webVitals.ts:1` — LCP/CLS/INP via `PerformanceObserver`, no dep
 - `src/App.tsx:1` — eager default dashboard + lazy secondary routes with `Suspense`, skip-link, focus to `#main-content` on nav
 - `vite.config.ts:1` — `vendor`/`motion` manual chunks, no sourcemaps, security headers for dev/preview
-- `index.html:1` — SEO/OG/Twitter meta, non-blocking font loading, manifest, apple-touch icon
+- `index.html:1` — SEO/OG/Twitter meta, pre-paint theme restore, manifest, apple-touch icon (fonts are bundled via `src/styles/fonts.css`)
 - `public/` — `manifest.webmanifest`, `robots.txt`, `sitemap.xml`
 - `.env.example:1` + `src/modules/core/config/env.ts:1` — validated frontend env
 - `vercel.json:1`, `netlify.toml:1` — security headers + immutable asset caching

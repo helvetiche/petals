@@ -27,6 +27,14 @@ export type UseOverlayDismissOptions = {
 };
 
 /**
+ * Open overlay layers, innermost last. Only the top layer answers Escape/Tab:
+ * without this a nested panel (e.g. the image cropper inside the builder) and
+ * the overlay beneath it would both act on the same keydown, so one Escape
+ * would dismiss a whole page instead of the dialog on top of it.
+ */
+const overlayLayers: symbol[] = [];
+
+/**
  * Locks body scroll, handles Escape, traps focus inside the panel and restores
  * focus to the previously active element on close. Runs only while `open` is
  * true, so a caller can keep the component mounted and flip the flag.
@@ -49,7 +57,13 @@ export function useOverlayDismiss({
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
 
+    const layer = Symbol("overlay-layer");
+    overlayLayers.push(layer);
+
     const onKeyDown = (event: KeyboardEvent) => {
+      // Only the topmost layer reacts — see `overlayLayers` above.
+      if (overlayLayers[overlayLayers.length - 1] !== layer) return;
+
       if (event.key === "Escape") {
         onClose();
         return;
@@ -88,6 +102,8 @@ export function useOverlayDismiss({
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener("keydown", onKeyDown);
+      const index = overlayLayers.indexOf(layer);
+      if (index !== -1) overlayLayers.splice(index, 1);
       previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [open, onClose, panelRef]);

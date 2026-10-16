@@ -90,3 +90,39 @@ html.stargaze {
 .stargaze :focus-visible {
   outline-color: var(--stargaze-glow, #8fa98b);
 }
+
+/* ── Builder (night) — contrast lift ──
+   The night ink scale is tuned for ambient / editorial surfaces, not a dense
+   form. At `.builder-shell` the muted greys land under 4.5:1 (labels and
+   counters ~3.7:1, input placeholders ~3.3:1) and read as muddy, while the
+   accent chips lose their colour against the card. This block only touches
+   the builder so the rest of the shell keeps its calmer night tuning. */
+.stargaze .builder-shell {
+  /* Labels, counters, "empty" states and helper text — lifted to AA. */
+  --color-ink-300: rgba(243, 239, 231, 0.68);
+  --color-ink-500: rgba(243, 239, 231, 0.74);
+}
+
+/* Inputs/texareas: lift both the utility-driven and the global
+   `.stargaze input::placeholder` (0.38) so hints stay legible. */
+.stargaze .builder-shell input::placeholder,
+.stargaze .builder-shell textarea::placeholder {
+  color: rgba(243, 239, 231, 0.52);
+}
+
+/* Accent affordances: chip labels borrow the palette's night glow instead of
+   the dark-mode-invariant sage-700, so "+ Add", "+ Add pair" etc. read as
+   colour rather than grey-green. */
+.stargaze .builder-shell .text-sage-700 {
+  color: var(--stargaze-glow, #8fa98b);
+}
+
+/* Solid accent buttons (Save, selected states) drop to the palette's deeper
+   shade so the white label clears AA instead of sitting at ~4:1. */
+.stargaze .builder-shell .bg-sage-700 {
+  background-color: var(--color-sage-800, #5a7060);
+}
+
+.stargaze .builder-shell input[type="checkbox"] {
+  accent-color: var(--stargaze-glow, #8fa98b);
+}

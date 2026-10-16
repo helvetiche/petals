@@ -1,5 +1,7 @@
+/* Self-hosted fonts — bundled, no CDN (works offline and inside the APK) */
+@import "./styles/fonts.css";
 /* Poppins for body + Newsreader (fancy) for display */
-/* Font CSS is loaded non-blocking from index.html; keep this bundle free of remote @imports. */
+/* Keep this bundle free of remote @imports. */
 @import "./styles/tokens.css";
 @import "./styles/base.css";
 @import "./styles/surfaces.css";

@@ -44,6 +44,13 @@ export default defineConfig({
   },
   server: {
     headers: { ...securityHeaders },
+    watch: {
+      // Self-hosted font binaries are written whole (e.g. when swapping the
+      // set). Watching them crashes the dev server with EBUSY on Windows if a
+      // file is still being written; HMR has nothing to do for them anyway,
+      // and a restart picks up a new set.
+      ignored: ["**/src/assets/fonts/**"],
+    },
   },
   preview: {
     headers: { ...securityHeaders },

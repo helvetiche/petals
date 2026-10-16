@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, ArrowCounterClockwise, Eye } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { useAssetUrl } from "@/modules/features/builder/assetUrls";
 import type { QuizDraft } from "@/modules/core/types";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -9,6 +10,8 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
   const [idx, setIdx] = useState(0);
   const [picked, setPicked] = useState<Record<string, string>>({});
   const q = draft.questions[idx];
+  // Called unconditionally, before the guard below — hooks can't be skipped.
+  const imageUrl = useAssetUrl(q?.imageId ?? "");
   const last = idx === draft.questions.length - 1;
 
   if (!q) return null;
@@ -24,14 +27,16 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
           key={q.id}
           className="rounded-[20px] border border-blush-200 bg-white p-5 shadow-[0_8px_30px_rgba(90,112,96,0.10)] sm:p-7"
         >
-          <p className="font-serif text-[19px] font-semibold leading-snug text-ink-900">
+          {imageUrl ? (
+            <img
+              src={imageUrl}
+              alt={q.prompt.trim() || "Question image"}
+              className="mb-4 max-h-[240px] w-full rounded-2xl object-contain bg-blush-50"
+            />
+          ) : null}
+          <p className="text-[19px] font-semibold leading-snug text-ink-900">
             {q.prompt.trim() || "Untitled question…"}
           </p>
-          {(q.description ?? "").trim() && (
-            <p className="mt-1.5 text-[14px] leading-relaxed text-ink-500">
-              {q.description}
-            </p>
-          )}
           <div className="mt-4">
             <PreviewBody
               q={q}

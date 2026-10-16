@@ -21,6 +21,8 @@ export type DrawerProps = {
   /** Edge the panel slides in from. */
   side?: "right" | "left";
   closeLabel?: string;
+  /** Sit above another overlay (e.g. a drawer opened from the quiz builder). */
+  elevated?: boolean;
   className?: string;
   bodyClassName?: string;
 };
@@ -45,6 +47,7 @@ export function Drawer({
   footer,
   side = "right",
   closeLabel = "Close panel",
+  elevated = false,
   className,
   bodyClassName,
 }: DrawerProps) {
@@ -52,6 +55,8 @@ export function Drawer({
   const titleId = useId();
   const descId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  // Above the quiz builder's full-screen panel when opened from inside it.
+  const layer = elevated ? "z-[80]" : "z-50";
 
   useOverlayDismiss({
     open,
@@ -67,7 +72,7 @@ export function Drawer({
     <AnimatePresence>
       {open && (
         <>
-          <Overlay onClose={onClose} className="z-50" />
+          <Overlay onClose={onClose} className={layer} />
           <m.div
             ref={panelRef}
             role="dialog"
@@ -85,7 +90,8 @@ export function Drawer({
                 : { type: "spring", stiffness: 340, damping: 34 }
             }
             className={cn(
-              "fixed top-0 z-50 flex h-dvh w-full flex-col overscroll-contain border-blush-200 bg-white",
+              "fixed top-0 flex h-dvh w-full flex-col overscroll-contain border-blush-200 bg-white",
+              layer,
               SHADOW,
               side === "right" ? "right-0 border-l" : "left-0 border-r",
               "sm:w-[75vw] sm:max-w-[75vw]",

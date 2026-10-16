@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   Eye,
   FloppyDisk,
+  FolderOpen,
   PencilSimple,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,7 @@ type Props = {
   onSave: () => void;
   savedLabel: string;
   onClose: () => void;
+  onOpenLibrary: () => void;
 };
 
 export function BuilderTopBar({
@@ -26,6 +28,7 @@ export function BuilderTopBar({
   onSave,
   savedLabel,
   onClose,
+  onOpenLibrary,
 }: Props) {
   return (
     <div className="flex shrink-0 items-center gap-2 border-b border-blush-200 bg-white px-3 py-2.5 sm:gap-3 sm:px-5">
@@ -62,6 +65,15 @@ export function BuilderTopBar({
       >
         {savedLabel}
       </span>
+      <button
+        type="button"
+        onClick={onOpenLibrary}
+        aria-label="Open my quizzes"
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 text-[13px] font-medium text-ink-700 ring-1 ring-blush-200 transition hover:bg-blush-50 active:scale-[0.98]"
+      >
+        <FolderOpen size={15} weight="bold" aria-hidden="true" />
+        <span className="hidden sm:inline">My quizzes</span>
+      </button>
       <button
         type="button"
         onClick={onTogglePreview}

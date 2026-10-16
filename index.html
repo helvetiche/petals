@@ -12,25 +12,9 @@
       type="image/avif"
       fetchpriority="high"
     />
-    <!-- Load font CSS after first paint; `optional` avoids slow-network swaps. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&display=optional"
-    />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&display=optional"
-      media="all"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500;6..72,600&display=optional"
-      />
-    </noscript>
+    <!-- Fonts are self-hosted: src/styles/fonts.css bundles Poppins, Geist Mono
+      and Newsreader from src/assets/fonts. No font CDN, so the Capacitor APK and
+      offline loads keep the real typography instead of falling back to Times. -->
     <meta name="theme-color" content="#FFF7F8" />
     <meta
       name="viewport"
