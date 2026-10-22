@@ -9,7 +9,7 @@ import { DRAFTS, db } from "./quizConnection";
 import { deleteAsset } from "./quizAssets";
 import { isQuestionComplete } from "./quizValidation";
 import { sanitizeDraft } from "./quizStorage";
-import type { QuizDraft } from "@/modules/core/types";
+import type { QuestionType, QuizDraft } from "@/modules/core/types";
 
 /**
  * The saved-quiz store.
@@ -27,6 +27,14 @@ export type DraftSummary = {
   questionCount: number;
   readyCount: number;
   hasImage: boolean;
+  /** Total marks across every slide. */
+  totalPoints: number;
+  /** How many slides carry a picture. */
+  imageCount: number;
+  /** Slide mix, so the shelf can show what kind of exam this is. */
+  typeCounts: Record<QuestionType, number>;
+  /** First filled prompt — a one-line preview of the quiz. */
+  preview: string;
 };
 
 export type StorageStatus = {
@@ -37,6 +45,14 @@ export type StorageStatus = {
 };
 
 function summarize(draft: QuizDraft): DraftSummary {
+  const typeCounts: Record<QuestionType, number> = {
+    "multiple-choice": 0,
+    identification: 0,
+    "true-false": 0,
+    matching: 0,
+  };
+  for (const question of draft.questions) typeCounts[question.type] += 1;
+
   return {
     id: draft.id,
     title: draft.title,
@@ -44,6 +60,10 @@ function summarize(draft: QuizDraft): DraftSummary {
     questionCount: draft.questions.length,
     readyCount: draft.questions.filter(isQuestionComplete).length,
     hasImage: draft.questions.some((q) => q.imageId !== ""),
+    totalPoints: draft.questions.reduce((sum, q) => sum + q.points, 0),
+    imageCount: draft.questions.filter((q) => q.imageId !== "").length,
+    typeCounts,
+    preview: draft.questions.find((q) => q.prompt.trim())?.prompt.trim() ?? "",
   };
 }
 

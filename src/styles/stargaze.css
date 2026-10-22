@@ -110,6 +110,17 @@ html.stargaze {
   color: rgba(243, 239, 231, 0.52);
 }
 
+/* Accent text steps don't follow the ink scale, so on night cards the dark
+   end of the sage ramp (500–900) sinks into the surface. Lift accents to the
+   palette's glow — the same treatment the builder already gives sage-700. */
+.stargaze .text-sage-500,
+.stargaze .text-sage-600,
+.stargaze .text-sage-700,
+.stargaze .text-sage-800,
+.stargaze .text-sage-900 {
+  color: var(--stargaze-glow, #8fa98b);
+}
+
 /* Accent affordances: chip labels borrow the palette's night glow instead of
    the dark-mode-invariant sage-700, so "+ Add", "+ Add pair" etc. read as
    colour rather than grey-green. */

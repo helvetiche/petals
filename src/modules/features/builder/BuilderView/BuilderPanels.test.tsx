@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToolsSidebar } from "./ToolsSidebar";
 import { SeedlingStrip } from "./SeedlingStrip";
 import { createQuestion } from "@/modules/features/builder/quizFactory";
+import { QUESTION_DRAG_TYPE } from "@/modules/features/builder/questionDrag";
 
 afterEach(cleanup);
 
@@ -57,6 +58,61 @@ describe("SeedlingStrip", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /duplicate/i }));
     expect(onDuplicate).toHaveBeenCalledWith(a.id);
+  });
+
+  it("adds a question when a tool is dropped on the bed", () => {
+    const a = createQuestion("multiple-choice");
+    const onAddType = vi.fn();
+
+    render(
+      <SeedlingStrip
+        questions={[a]}
+        activeId={a.id}
+        onSelect={vi.fn()}
+        onDuplicate={vi.fn()}
+        onDelete={vi.fn()}
+        onMove={vi.fn()}
+        onMoveTo={vi.fn()}
+        onAddType={onAddType}
+      />,
+    );
+
+    fireEvent.drop(screen.getByRole("region", { name: "Seedlings" }), {
+      dataTransfer: {
+        types: [QUESTION_DRAG_TYPE],
+        getData: () => "matching",
+        dropEffect: "copy",
+      },
+    });
+
+    expect(onAddType).toHaveBeenCalledWith("matching");
+  });
+
+  it("opens a short exam tip from the mascot", () => {
+    const a = createQuestion("multiple-choice");
+
+    render(
+      <SeedlingStrip
+        questions={[a]}
+        activeId={a.id}
+        onSelect={vi.fn()}
+        onDuplicate={vi.fn()}
+        onDelete={vi.fn()}
+        onMove={vi.fn()}
+        onMoveTo={vi.fn()}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Tip" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(trigger);
+
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Less is More")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Tip 2 of/i }));
+    expect(screen.getByText("Plausible Wrongs")).toBeTruthy();
   });
 
   it("drags a seedling onto another to realign", () => {

@@ -2,11 +2,10 @@ import {
   ArrowsLeftRight,
   CheckCircle,
   ListChecks,
-  Plus,
   TextAa,
-  Wrench,
 } from "@phosphor-icons/react";
 import type { QuestionType } from "@/modules/core/types";
+import { QUESTION_DRAG_TYPE } from "@/modules/features/builder/questionDrag";
 
 const TOOLS: ReadonlyArray<{
   type: QuestionType;
@@ -28,7 +27,7 @@ const TOOLS: ReadonlyArray<{
   },
   {
     type: "true-false",
-    label: "T / F",
+    label: "True / False",
     hint: "True or False — binary pick",
     icon: CheckCircle,
   },
@@ -45,39 +44,44 @@ type Props = {
 };
 
 /**
- * ToolsSidebar — concise left tool rail. One job: add a slide of a given
- * question type. Icon-over-label buttons, tooltips carry the detail.
+ * ToolsSidebar — the add-a-slide toolbar. One job: add a question of a given
+ * type. It rides along the top of the builder (same layout on every breakpoint),
+ * so the canvas keeps the full width instead of losing a rail.
+ *
+ * A tool can be tapped, or dragged down onto the seedling bed — the drag is a
+ * shortcut, never the only route.
  */
 export function ToolsSidebar({ onAdd }: Props) {
   return (
     <nav
       aria-label="Question tools"
-      className="flex shrink-0 flex-row items-center gap-1 overflow-x-auto border-b border-blush-200 bg-white px-2 py-2 lg:h-full lg:w-[84px] lg:flex-col lg:items-stretch lg:overflow-y-auto lg:overflow-x-hidden lg:border-b-0 lg:border-r lg:py-3"
+      className="flex shrink-0 flex-row items-center gap-3 overflow-x-auto border-b border-blush-200 bg-white px-3 py-2"
     >
-      <p
-        aria-hidden="true"
-        className="hidden items-center justify-center gap-1 px-1 text-center text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-300 lg:flex"
-      >
-        <Wrench size={11} weight="bold" aria-hidden="true" />
-        Tools
-      </p>
-      <ul className="flex flex-row gap-1 lg:flex-col">
+      <ul className="flex flex-row items-center gap-1.5">
         {TOOLS.map((tool) => (
           <li key={tool.type}>
             <button
               type="button"
               onClick={() => onAdd(tool.type)}
-              title={tool.hint}
+              draggable
+              onDragStart={(e) => {
+                if (!e.dataTransfer) return;
+                e.dataTransfer.effectAllowed = "copy";
+                try {
+                  e.dataTransfer.setData(QUESTION_DRAG_TYPE, tool.type);
+                  e.dataTransfer.setData("text/plain", tool.hint);
+                } catch {
+                  /* the click path still adds the slide */
+                }
+              }}
+              title={`${tool.hint} — click or drag into the seedlings`}
               aria-label={`Add ${tool.hint}`}
-              className="group flex w-[68px] flex-col items-center gap-1 rounded-xl px-1 py-2 transition hover:bg-sage-50 active:scale-[0.96] lg:w-full"
+              className="group inline-flex h-10 shrink-0 cursor-grab items-center gap-2 rounded-xl border border-blush-200 bg-white py-1 pl-1.5 pr-3.5 text-[12.5px] font-medium text-ink-700 shadow-[0_1px_2px_rgba(26,30,29,0.04)] transition hover:border-sage-300 hover:bg-sage-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-400 focus-visible:ring-offset-2 active:cursor-grabbing active:scale-[0.98]"
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blush-100 text-ink-700 transition group-hover:bg-sage-700 group-hover:text-white">
-                <tool.icon size={17} weight="bold" aria-hidden="true" />
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blush-100 text-sage-700 transition group-hover:bg-sage-700 group-hover:text-white">
+                <tool.icon size={15} weight="bold" aria-hidden="true" />
               </span>
-              <span className="flex items-center gap-0.5 text-[10px] font-medium leading-none text-ink-700">
-                <Plus size={8} weight="bold" aria-hidden="true" />
-                {tool.label}
-              </span>
+              <span className="whitespace-nowrap">{tool.label}</span>
             </button>
           </li>
         ))}

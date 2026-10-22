@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Background } from "@/modules/layout/Background/Background";
 import { PageHeader } from "@/modules/layout/PageHeader/PageHeader";
 import { DesktopSidebar } from "@/modules/features/navigation/DesktopSidebar/DesktopSidebar";
@@ -25,6 +25,7 @@ export function AppShell({
   children,
 }: Props) {
   const mascot = PAGE_MASCOTS[activeNav];
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   return (
     <div className="relative min-h-dvh text-ink-900 selection:bg-sage-200">
@@ -34,8 +35,16 @@ export function AppShell({
         setActiveNav={setActiveNav}
         navItems={NAV_ITEMS}
         onCreate={onCreateGarden}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={() => setSidebarCollapsed((v) => !v)}
       />
-      <div className="lg:pl-[300px]">
+      <div
+        className={
+          sidebarCollapsed
+            ? "transition-[padding-left] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pl-[88px]"
+            : "transition-[padding-left] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:pl-[300px]"
+        }
+      >
         <main
           id="main-content"
           className="relative w-full px-5 pb-32 pt-[calc(1.5rem+env(safe-area-inset-top))] [padding-left:calc(1.25rem+env(safe-area-inset-left))] [padding-right:calc(1.25rem+env(safe-area-inset-right))] lg:px-10 lg:pb-10 lg:pt-10"

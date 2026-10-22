@@ -7,6 +7,7 @@ import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { ArrowRight, BookOpen, X, type Icon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { Mascot } from "@/modules/ui/primitives/Mascot";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { Overlay } from "@/modules/ui/primitives/Overlay/Overlay";
 
@@ -47,7 +48,17 @@ export function CreateModal({ open, onClose, onSelectStudyMaterials }: Props) {
       {open && (
         <>
           <Overlay onClose={onClose} className="z-50" />
-          <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
+          <div className="pointer-events-none fixed inset-0 z-50 flex flex-col items-center justify-center overflow-y-auto p-4 sm:p-6">
+            <m.div
+              aria-hidden="true"
+              initial={reduce ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="pointer-events-none relative -mb-7 shrink-0"
+            >
+              <Mascot expression="thinking" width={104} glow />
+            </m.div>
             <m.div
               ref={panelRef}
               role="dialog"

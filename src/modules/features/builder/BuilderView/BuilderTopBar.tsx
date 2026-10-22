@@ -10,7 +10,6 @@ import { cn } from "@/lib/utils";
 type Props = {
   title: string;
   onTitleChange: (v: string) => void;
-  meta: string;
   previewing: boolean;
   onTogglePreview: () => void;
   onSave: () => void;
@@ -22,7 +21,6 @@ type Props = {
 export function BuilderTopBar({
   title,
   onTitleChange,
-  meta,
   previewing,
   onTogglePreview,
   onSave,
@@ -56,15 +54,11 @@ export function BuilderTopBar({
             maxLength={80}
             className="w-full min-w-0 truncate bg-transparent text-[15px] font-semibold tracking-tight text-ink-900 placeholder:text-ink-300 focus:outline-none sm:text-base"
           />
-          <p className="truncate text-[11px] text-ink-500">{meta}</p>
+          <p role="status" className="truncate text-[11px] text-ink-500">
+            {savedLabel}
+          </p>
         </div>
       </div>
-      <span
-        role="status"
-        className={cn("hidden shrink-0 text-[11px] text-ink-500 md:inline")}
-      >
-        {savedLabel}
-      </span>
       <button
         type="button"
         onClick={onOpenLibrary}

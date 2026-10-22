@@ -1,22 +1,31 @@
 import { Component, type ReactNode, type ErrorInfo } from "react";
 import { logger } from "@/modules/core/utils/logger";
+import { ErrorFallback } from "./ErrorFallback";
 
 type Props = {
   children: ReactNode;
+  /** Logged with the report; never shown to the learner. */
   label?: string;
+  /** Full-page recovery for the root boundary, inline card for features. */
+  variant?: "page" | "section";
+  /** Extra cleanup before a retry re-mounts the failed subtree. */
+  onReset?: () => void;
 };
 
-type State = { hasError: boolean; error?: Error };
+type State = { hasError: boolean };
 
 /**
  * Isolated error boundary per feature — prevents one module crash
  * from taking down the entire app. Reliability primitive.
+ *
+ * The thrown error is reported to the logger but never rendered: the UI shows
+ * a branded recovery screen instead of a stack trace or raw message.
  */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { hasError: false };
 
-  static getDerivedStateFromError(error: Error): State {
-    return { hasError: true, error };
+  static getDerivedStateFromError(): State {
+    return { hasError: true };
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
@@ -26,23 +35,23 @@ export class ErrorBoundary extends Component<Props, State> {
     });
   }
 
+  private handleRetry = (): void => {
+    this.props.onReset?.();
+    this.setState({ hasError: false });
+  };
+
+  private handleReload = (): void => {
+    if (typeof window !== "undefined") window.location.reload();
+  };
+
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-          <p className="text-sm font-medium text-red-700">
-            Something went wrong in {this.props.label ?? "this section"}
-          </p>
-          <p className="mt-1 text-xs text-red-500">
-            {this.state.error?.message ?? "Unknown error"}
-          </p>
-          <button
-            onClick={() => this.setState({ hasError: false, error: undefined })}
-            className="mt-3 rounded-xl bg-white px-4 py-2 text-sm font-medium text-red-700 ring-1 ring-red-200 hover:bg-red-50"
-          >
-            Try again
-          </button>
-        </div>
+        <ErrorFallback
+          variant={this.props.variant}
+          onRetry={this.handleRetry}
+          onReload={this.handleReload}
+        />
       );
     }
     return this.props.children;

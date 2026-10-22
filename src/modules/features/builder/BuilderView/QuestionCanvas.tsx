@@ -1,8 +1,10 @@
+import { useRef } from "react";
 import { Question as QuestionIcon } from "@phosphor-icons/react";
 import type { QuizQuestion } from "@/modules/core/types";
 import { questionLabel } from "@/modules/features/builder/quizValidation";
 import { QuestionEditors } from "@/modules/features/builder/BuilderView/QuestionEditors";
 import { ImageCropDialog } from "@/modules/features/builder/BuilderView/ImageCropDialog";
+import { AiPromptButton } from "@/modules/features/builder/BuilderView/AiPromptMenu";
 import { useQuestionImage } from "@/modules/features/builder/BuilderView/useQuestionImage";
 import {
   QuestionImageButton,
@@ -21,6 +23,7 @@ type Props = {
 };
 
 export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
+  const promptRef = useRef<HTMLTextAreaElement>(null);
   const {
     imageId,
     inputRef,
@@ -74,12 +77,20 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
                 <QuestionIcon size={12} weight="bold" aria-hidden="true" />
                 Question
               </label>
-              <QuestionImageButton
-                hasImage={imageId !== ""}
-                onClick={openPicker}
-              />
+              <div className="flex items-center gap-1.5">
+                <AiPromptButton
+                  prompt={question.prompt}
+                  onChange={(prompt) => onUpdate({ id: question.id, prompt })}
+                  onApplied={() => promptRef.current?.focus()}
+                />
+                <QuestionImageButton
+                  hasImage={imageId !== ""}
+                  onClick={openPicker}
+                />
+              </div>
             </div>
             <textarea
+              ref={promptRef}
               id="q-prompt"
               value={question.prompt}
               onChange={(e) =>

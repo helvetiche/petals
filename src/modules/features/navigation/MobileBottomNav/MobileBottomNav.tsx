@@ -97,7 +97,7 @@ export function MobileBottomNav({ activeNav, onNavigate, onCreate }: Props) {
               type="button"
               onClick={onCreate}
               aria-label="Create study material"
-              className="group relative -mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-sage-700 text-white shadow-[0_12px_24px_-8px_rgba(107,132,112,0.8)] ring-4 ring-white transition hover:bg-sage-800 active:scale-95"
+              className="group relative -mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-sage-700 text-white create-glow ring-4 ring-white transition hover:bg-sage-800 active:scale-95"
             >
               <Plant
                 size={26}

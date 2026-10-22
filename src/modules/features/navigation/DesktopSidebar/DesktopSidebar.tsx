@@ -1,4 +1,7 @@
-import { Fire, ShareNetwork } from "@phosphor-icons/react";
+import { useState } from "react";
+import { Fire, ShareNetwork, SidebarSimple } from "@phosphor-icons/react";
+import { useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
 import { Mascot } from "@/modules/ui/primitives/Mascot";
 import type { NavItem } from "@/modules/core/types";
@@ -12,34 +15,56 @@ type Props = {
   navItems: NavItem[];
   /** Opens the study-material creator (quiz builder). */
   onCreate?: () => void;
+  /** Icon-only rail; labels move into hover tooltips. */
+  collapsed?: boolean;
+  onToggleCollapsed?: () => void;
 };
+
+type TooltipState = { label: string; top: number } | null;
 
 function NavButton({
   label,
   icon: Icon,
   active,
+  collapsed,
   onSelect,
+  onTooltip,
 }: {
   label: string;
   icon: NavItem["icon"];
   active: boolean;
+  collapsed: boolean;
   onSelect: (v: string) => void;
+  onTooltip: (label: string | null, el?: HTMLElement) => void;
 }) {
   return (
     <button
       type="button"
       onClick={() => onSelect(label)}
       aria-current={active ? "page" : undefined}
+      aria-label={collapsed ? label : undefined}
+      onMouseEnter={(e) => onTooltip(label, e.currentTarget)}
+      onMouseLeave={() => onTooltip(null)}
+      onFocus={(e) => onTooltip(label, e.currentTarget)}
+      onBlur={() => onTooltip(null)}
       className={cn(
-        "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+        "group flex min-h-11 w-full items-center rounded-xl text-sm font-medium transition-colors",
+        collapsed ? "justify-center px-0 py-2.5" : "gap-3 px-3 py-2.5",
         active
           ? "bg-sage-700 text-white shadow-sm"
           : "text-ink-500 hover:bg-blush-50 hover:text-ink-900",
       )}
     >
-      <Icon size={18} weight={active ? "fill" : "regular"} aria-hidden="true" />
-      <span className="flex-1 text-left leading-none">{label}</span>
-      {active && (
+      <Icon
+        size={18}
+        weight={active ? "fill" : "regular"}
+        aria-hidden="true"
+        className="shrink-0"
+      />
+      {!collapsed && (
+        <span className="flex-1 text-left leading-none">{label}</span>
+      )}
+      {!collapsed && active && (
         <span
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full bg-white"
@@ -54,17 +79,41 @@ export function DesktopSidebar({
   setActiveNav,
   navItems,
   onCreate,
+  collapsed = false,
+  onToggleCollapsed,
 }: Props) {
   const profile = USER_PROFILE;
+  const reduce = useReducedMotion();
+  const [tooltip, setTooltip] = useState<TooltipState>(null);
   const levelPercent = Math.min(
     100,
     Math.round((profile.xp / profile.xpToNextLevel) * 100),
   );
 
+  // Anchored to the hovered/focused icon and rendered `fixed`, so it escapes
+  // the nav's scroll clipping instead of being cut off at the rail edge.
+  const handleTooltip = (label: string | null, el?: HTMLElement) => {
+    if (!collapsed || !label || !el) {
+      setTooltip(null);
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    setTooltip({ label, top: rect.top + rect.height / 2 });
+  };
+
+  const toggleCollapsed = () => {
+    setTooltip(null);
+    onToggleCollapsed?.();
+  };
+
   return (
     <aside
+      id="app-sidebar"
       aria-label="App sidebar"
-      className="fixed left-0 top-0 z-30 hidden h-dvh w-[300px] flex-col border-r border-black/[0.06] bg-white lg:flex"
+      className={cn(
+        "fixed left-0 top-0 z-30 hidden h-dvh flex-col border-r border-black/[0.06] bg-white transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:flex",
+        collapsed ? "w-[88px]" : "w-[300px]",
+      )}
     >
       {/* ── Learner card — mono header art + glass card inside it ── */}
       <section
@@ -89,8 +138,18 @@ export function DesktopSidebar({
         </div>
 
         {/* Glass card inside the backdrop — m-2.5 gives the equal padding frame */}
-        <div className="profile-glass relative m-2.5 rounded-[22px] p-4">
-          <header className="flex min-h-12 items-center gap-3">
+        <div
+          className={cn(
+            "profile-glass relative m-2.5 rounded-[22px]",
+            collapsed ? "p-2.5" : "p-4",
+          )}
+        >
+          <header
+            className={cn(
+              "flex min-h-12 items-center gap-3",
+              collapsed && "justify-center",
+            )}
+          >
             <span className="relative shrink-0">
               <img
                 src={profile.avatar}
@@ -105,80 +164,130 @@ export function DesktopSidebar({
                 className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-sage-600 ring-2 ring-white"
               />
             </span>
-            <h2
-              id="sidebar-profile-name"
-              className="min-w-0 flex-1 truncate text-[15px] font-medium leading-none tracking-[-0.02em] text-ink-900"
-            >
-              {profile.name}
-            </h2>
-            <span className="shrink-0 rounded-full bg-sage-800 px-2 py-1 font-mono text-[10px] font-medium leading-none text-white ring-1 ring-white/40">
-              {profile.shared} SHARED
-            </span>
+            {!collapsed && (
+              <>
+                <h2
+                  id="sidebar-profile-name"
+                  className="min-w-0 flex-1 truncate text-[15px] font-medium leading-none tracking-[-0.02em] text-ink-900"
+                >
+                  {profile.name}
+                </h2>
+                <span className="shrink-0 rounded-full bg-sage-800 px-2 py-1 font-mono text-[10px] font-medium leading-none text-white ring-1 ring-white/40">
+                  {profile.shared} SHARED
+                </span>
+              </>
+            )}
           </header>
 
-          <dl className="mt-4 grid grid-cols-3 divide-x divide-white/70 overflow-hidden rounded-[14px] bg-white/55 ring-1 ring-white/60">
-            <div className="px-2 py-2.5 text-center">
-              <dt className="flex h-4 items-center justify-center gap-1 text-[9px] font-medium uppercase tracking-[0.16em] text-ink-500">
-                <ShareNetwork size={9} weight="fill" aria-hidden="true" />{" "}
-                Shared
-              </dt>
-              <dd className="mt-1.5 text-[13px] font-medium leading-none text-ink-900">
-                {profile.shared}
-              </dd>
-            </div>
-            <div className="px-2 py-2.5 text-center">
-              <dt className="flex h-4 items-center justify-center gap-1 text-[9px] font-medium uppercase tracking-[0.16em] text-ink-500">
-                <Fire size={9} weight="fill" aria-hidden="true" /> Streak
-              </dt>
-              <dd className="mt-1.5 text-[13px] font-medium leading-none text-ink-900">
-                {profile.streak}d
-              </dd>
-            </div>
-            <div className="px-2 py-2.5 text-center">
-              <dt className="flex h-4 items-center justify-center text-[9px] font-medium uppercase tracking-[0.16em] text-ink-500">
-                XP
-              </dt>
-              <dd className="mt-1.5 text-[13px] font-medium leading-none text-ink-900">
-                {profile.xp.toLocaleString()}
-              </dd>
-            </div>
-          </dl>
+          {!collapsed && (
+            <>
+              <dl className="mt-4 grid grid-cols-3 divide-x divide-white/70 overflow-hidden rounded-[14px] bg-white/55 ring-1 ring-white/60">
+                <div className="px-2 py-2.5 text-center">
+                  <dt className="flex h-4 items-center justify-center gap-1 text-[9px] font-medium uppercase tracking-[0.16em] text-ink-500">
+                    <ShareNetwork size={9} weight="fill" aria-hidden="true" />{" "}
+                    Shared
+                  </dt>
+                  <dd className="mt-1.5 text-[13px] font-medium leading-none text-ink-900">
+                    {profile.shared}
+                  </dd>
+                </div>
+                <div className="px-2 py-2.5 text-center">
+                  <dt className="flex h-4 items-center justify-center gap-1 text-[9px] font-medium uppercase tracking-[0.16em] text-ink-500">
+                    <Fire size={9} weight="fill" aria-hidden="true" /> Streak
+                  </dt>
+                  <dd className="mt-1.5 text-[13px] font-medium leading-none text-ink-900">
+                    {profile.streak}d
+                  </dd>
+                </div>
+                <div className="px-2 py-2.5 text-center">
+                  <dt className="flex h-4 items-center justify-center text-[9px] font-medium uppercase tracking-[0.16em] text-ink-500">
+                    XP
+                  </dt>
+                  <dd className="mt-1.5 text-[13px] font-medium leading-none text-ink-900">
+                    {profile.xp.toLocaleString()}
+                  </dd>
+                </div>
+              </dl>
 
-          <div className="mt-3.5">
-            <div className="flex h-4 items-center justify-between">
-              <span className="text-[11px] font-medium leading-none text-ink-700">
-                Level {profile.level}
-              </span>
-              <span className="font-mono text-[10px] leading-none text-ink-700">
-                {profile.xp}/{profile.xpToNextLevel}
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-valuenow={levelPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`Level ${profile.level} progress ${levelPercent}%`}
-              className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/70 ring-1 ring-white/60"
-            >
-              <div
-                className="h-full rounded-full bg-sage-700"
-                style={{ width: `${levelPercent}%` }}
-              />
-            </div>
-          </div>
+              <div className="mt-3.5">
+                <div className="flex h-4 items-center justify-between">
+                  <span className="text-[11px] font-medium leading-none text-ink-700">
+                    Level {profile.level}
+                  </span>
+                  <span className="font-mono text-[10px] leading-none text-ink-700">
+                    {profile.xp}/{profile.xpToNextLevel}
+                  </span>
+                </div>
+                <div
+                  role="progressbar"
+                  aria-valuenow={levelPercent}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`Level ${profile.level} progress ${levelPercent}%`}
+                  className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/70 ring-1 ring-white/60"
+                >
+                  <div
+                    className="h-full rounded-full bg-sage-700"
+                    style={{ width: `${levelPercent}%` }}
+                  />
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
-      <div className="flex-1 overflow-y-auto px-4 py-8">
-        <SidebarCreateButton onCreate={onCreate} />
-        <h2
-          id="sidebar-menu-heading"
-          className="mb-4 px-3 text-[11px] font-medium tracking-[0.14em] text-ink-300"
+      <div
+        className={cn(
+          "flex-1 px-4 py-8",
+          collapsed ? "overflow-visible" : "overflow-y-auto",
+        )}
+      >
+        <div
+          className={cn(
+            "mb-6 flex gap-2",
+            collapsed ? "flex-col items-center" : "items-end",
+          )}
         >
-          MENU
-        </h2>
-        <nav aria-labelledby="sidebar-menu-heading">
+          <SidebarCreateButton onCreate={onCreate} collapsed={collapsed} />
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-controls="app-sidebar"
+            aria-expanded={!collapsed}
+            onMouseEnter={
+              collapsed
+                ? (e) => handleTooltip("Expand sidebar", e.currentTarget)
+                : undefined
+            }
+            onMouseLeave={collapsed ? () => handleTooltip(null) : undefined}
+            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-sage-700 text-white transition hover:bg-sage-800 active:scale-[0.97]"
+          >
+            <SidebarSimple
+              size={18}
+              weight="regular"
+              aria-hidden="true"
+              className={cn(
+                "transition-transform duration-300",
+                collapsed && "scale-x-[-1]",
+              )}
+            />
+          </button>
+        </div>
+
+        {!collapsed && (
+          <h2
+            id="sidebar-menu-heading"
+            className="mb-4 px-3 text-[11px] font-medium tracking-[0.14em] text-ink-300"
+          >
+            MENU
+          </h2>
+        )}
+        <nav
+          aria-labelledby={collapsed ? undefined : "sidebar-menu-heading"}
+          aria-label={collapsed ? "Menu" : undefined}
+        >
           <ul className="flex flex-col gap-1.5">
             {navItems.map((item) => (
               <li key={item.label}>
@@ -186,19 +295,32 @@ export function DesktopSidebar({
                   label={item.label}
                   icon={item.icon}
                   active={activeNav === item.label}
+                  collapsed={collapsed}
                   onSelect={setActiveNav}
+                  onTooltip={handleTooltip}
                 />
               </li>
             ))}
           </ul>
         </nav>
-        <h2
-          id="sidebar-account-heading"
-          className="mb-4 mt-10 px-3 text-[11px] font-medium tracking-[0.14em] text-ink-300"
+
+        {!collapsed ? (
+          <h2
+            id="sidebar-account-heading"
+            className="mb-4 mt-10 px-3 text-[11px] font-medium tracking-[0.14em] text-ink-300"
+          >
+            ACCOUNT
+          </h2>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="my-4 border-t border-black/[0.06]"
+          />
+        )}
+        <nav
+          aria-labelledby={collapsed ? undefined : "sidebar-account-heading"}
+          aria-label={collapsed ? "Account" : undefined}
         >
-          ACCOUNT
-        </h2>
-        <nav aria-labelledby="sidebar-account-heading">
           <ul className="flex flex-col gap-1.5">
             {ACCOUNT_ITEMS.map((item) => (
               <li key={item.label}>
@@ -206,23 +328,49 @@ export function DesktopSidebar({
                   label={item.label}
                   icon={item.icon}
                   active={activeNav === item.label}
+                  collapsed={collapsed}
                   onSelect={setActiveNav}
+                  onTooltip={handleTooltip}
                 />
               </li>
             ))}
           </ul>
         </nav>
       </div>
-      <footer className="shrink-0 px-4 pt-1">
-        {/* She rests on the sidebar floor — off-centre to the left, so the column
-            reads a little asymmetric instead of neatly stacked. */}
-        <Mascot
-          expression="happy-laying-down"
-          width={112}
-          glow
-          className="-ml-2"
-        />
-      </footer>
+
+      {!collapsed && (
+        <footer className="shrink-0 px-4 pt-1">
+          {/* She rests on the sidebar floor — off-centre to the left, so the column
+              reads a little asymmetric instead of neatly stacked. */}
+          <Mascot
+            expression="happy-laying-down"
+            width={112}
+            glow
+            className="-ml-2"
+          />
+        </footer>
+      )}
+
+      {tooltip && (
+        <span
+          className="pointer-events-none fixed z-40 -translate-y-1/2"
+          style={{ top: tooltip.top, left: 100 }}
+        >
+          <m.span
+            role="tooltip"
+            initial={reduce ? false : { opacity: 0, x: -6 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            className="relative block whitespace-nowrap rounded-lg bg-ink-900 px-2.5 py-1.5 text-xs font-medium text-white shadow-[0_8px_24px_rgba(0,0,0,0.2)]"
+          >
+            {tooltip.label}
+            <span
+              aria-hidden="true"
+              className="absolute right-full top-1/2 h-2 w-2 -translate-y-1/2 translate-x-1/2 rotate-45 bg-ink-900"
+            />
+          </m.span>
+        </span>
+      )}
     </aside>
   );
 }

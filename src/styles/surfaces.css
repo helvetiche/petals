@@ -115,6 +115,14 @@
   );
 }
 
+/* ── Create CTA glow ──
+   Drop shadow tinted from the palette's primary, so the button never drops a
+   hard-coded sage green under a theme that is violet, sky, or clay. */
+.create-glow {
+  box-shadow: 0 12px 28px -12px
+    color-mix(in srgb, var(--color-sage-700, #6b8470) 82%, transparent);
+}
+
 /* ── Mascot glow ──
    A soft halo behind the chibi so she isn't floating on a flat panel. Blush in
    daylight, the palette's own night glow in Stargaze — so it follows all 18

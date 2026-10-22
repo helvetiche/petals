@@ -57,7 +57,7 @@ window.addEventListener("pagehide", (event) => {
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ErrorBoundary label="root">
+    <ErrorBoundary label="root" variant="page">
       <App />
     </ErrorBoundary>
   </StrictMode>,

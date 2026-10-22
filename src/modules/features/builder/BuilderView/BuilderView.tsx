@@ -49,18 +49,15 @@ export function BuilderView({
 
   useOverlayDismiss({ open, onClose, panelRef });
 
-  const meta = useMemo(() => {
-    const n = builder.draft.questions.length;
-    return `${n} ${n === 1 ? "slide" : "slides"} · ${builder.totals.complete}/${n} ready · ${builder.totals.totalPoints} pts`;
-  }, [builder.draft.questions.length, builder.totals]);
-
   // Autosave is the safety net; this label tells the truth about it. The
   // banner carries the detail, so the status stays a short state word.
   const savedLabel = useMemo(() => {
     if (autosave.error) return "Not saved";
     if (autosave.saving) return "Saving…";
     if (autosave.savedAt) {
-      return `Saved ${new Date(autosave.savedAt).toLocaleTimeString([], {
+      return `Saved ${new Date(autosave.savedAt).toLocaleString([], {
+        month: "short",
+        day: "numeric",
         hour: "2-digit",
         minute: "2-digit",
       })}`;
@@ -150,7 +147,6 @@ export function BuilderView({
           <BuilderTopBar
             title={builder.draft.title}
             onTitleChange={builder.setTitle}
-            meta={meta}
             previewing={previewing}
             onTogglePreview={() => setPreviewing((v) => !v)}
             onSave={handleSave}
@@ -173,7 +169,7 @@ export function BuilderView({
             />
           ) : null}
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+            <div className="flex min-h-0 flex-1 flex-col">
               {!previewing && <ToolsSidebar onAdd={builder.addQuestion} />}
               {previewing ? (
                 <BuilderPreview draft={builder.draft} />
@@ -198,16 +194,18 @@ export function BuilderView({
                 onDelete={builder.deleteQuestion}
                 onMove={builder.moveQuestion}
                 onMoveTo={builder.moveQuestionTo}
+                onAddType={builder.addQuestion}
               />
             )}
           </div>
-          <div className="shrink-0 border-t border-blush-200 bg-white px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 text-center text-[11px] text-ink-300 lg:hidden">
+          <div className="shrink-0 border-t border-blush-200 bg-white px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 text-center text-[11px] text-ink-300">
             Tools up top · seedlings below
           </div>
           <QuizLibraryDrawer
             open={libraryOpen}
             onClose={() => setLibraryOpen(false)}
             onOpenDraft={handleOpenDraft}
+            activeDraftId={builder.draft.id}
             refreshKey={autosave.savedAt ?? 0}
             saveError={autosave.error}
           />
@@ -229,7 +227,7 @@ export function BuilderView({
                   <button
                     type="button"
                     onClick={undoDelete}
-                    className="font-semibold text-sage-200 underline underline-offset-2 transition hover:text-white"
+                    className="font-semibold text-white/85 underline underline-offset-2 transition hover:text-white"
                   >
                     Undo
                   </button>
