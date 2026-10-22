@@ -6,6 +6,13 @@ import { X } from "@phosphor-icons/react";
 import type { QuizDraft } from "@/modules/core/types";
 import { useQuizBuilder } from "@/modules/features/builder/useQuizBuilder";
 import { useDraftAutosave } from "@/modules/features/builder/useDraftAutosave";
+import { useStorageHealth } from "@/modules/features/builder/useStorageHealth";
+import {
+  buildDraftFile,
+  downloadTextFile,
+  draftFilename,
+  markBackedUp,
+} from "@/modules/features/builder/quizTransfer";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { BuilderTopBar } from "@/modules/features/builder/BuilderView/BuilderTopBar";
 import { Background } from "@/modules/layout/Background/Background";
@@ -14,6 +21,7 @@ import { SeedlingStrip } from "@/modules/features/builder/BuilderView/SeedlingSt
 import { QuestionCanvas } from "@/modules/features/builder/BuilderView/QuestionCanvas";
 import { BuilderPreview } from "@/modules/features/builder/BuilderView/BuilderPreview";
 import { QuizLibraryDrawer } from "@/modules/features/builder/BuilderView/QuizLibraryDrawer";
+import { StorageAlert } from "@/modules/features/builder/BuilderView/StorageAlert";
 
 type Props = {
   open: boolean;
@@ -34,8 +42,10 @@ export function BuilderView({
   const panelRef = useRef<HTMLDivElement>(null);
   const builder = useQuizBuilder(initial);
   const autosave = useDraftAutosave(builder.draft);
+  const { probe, recheck } = useStorageHealth();
   const [previewing, setPreviewing] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   useOverlayDismiss({ open, onClose, panelRef });
 
@@ -44,9 +54,10 @@ export function BuilderView({
     return `${n} ${n === 1 ? "slide" : "slides"} · ${builder.totals.complete}/${n} ready · ${builder.totals.totalPoints} pts`;
   }, [builder.draft.questions.length, builder.totals]);
 
-  // Autosave is the safety net; this label tells the truth about it.
+  // Autosave is the safety net; this label tells the truth about it. The
+  // banner carries the detail, so the status stays a short state word.
   const savedLabel = useMemo(() => {
-    if (autosave.error) return autosave.error;
+    if (autosave.error) return "Not saved";
     if (autosave.saving) return "Saving…";
     if (autosave.savedAt) {
       return `Saved ${new Date(autosave.savedAt).toLocaleTimeString([], {
@@ -79,6 +90,40 @@ export function BuilderView({
     builder.loadDraft(draft);
     setPreviewing(false);
   };
+
+  /**
+   * Last resort when storage can't hold the work: write what is in memory
+   * straight to a file. Deliberately independent of the database.
+   */
+  const handleEmergencyDownload = async () => {
+    setDownloading(true);
+    try {
+      downloadTextFile(
+        await buildDraftFile(builder.draft),
+        draftFilename(builder.draft),
+      );
+      markBackedUp();
+    } catch {
+      // Nothing left to try — but never let this throw inside a render path.
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const storageAlert =
+    probe && !probe.available
+      ? {
+          kind: "unavailable" as const,
+          title: "Saving is unavailable on this device.",
+          detail: `${probe.reason ? `${probe.reason} ` : ""}Your work isn't being kept — download a copy before closing.`,
+        }
+      : autosave.error
+        ? {
+            kind: "failed" as const,
+            title: "Couldn't save your latest changes.",
+            detail: `${autosave.error}. Download a copy to keep it.`,
+          }
+        : null;
 
   return createPortal(
     <AnimatePresence>
@@ -113,6 +158,20 @@ export function BuilderView({
             onClose={onClose}
             onOpenLibrary={() => setLibraryOpen(true)}
           />
+          {storageAlert ? (
+            <StorageAlert
+              kind={storageAlert.kind}
+              title={storageAlert.title}
+              detail={storageAlert.detail}
+              onDownload={() => void handleEmergencyDownload()}
+              downloading={downloading}
+              onRetry={
+                storageAlert.kind === "failed"
+                  ? () => void autosave.saveNow()
+                  : recheck
+              }
+            />
+          ) : null}
           <div className="flex min-h-0 flex-1 flex-col">
             <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
               {!previewing && <ToolsSidebar onAdd={builder.addQuestion} />}
@@ -150,6 +209,7 @@ export function BuilderView({
             onClose={() => setLibraryOpen(false)}
             onOpenDraft={handleOpenDraft}
             refreshKey={autosave.savedAt ?? 0}
+            saveError={autosave.error}
           />
 
           {/* Undo for a removed slide — dismissal is automatic, undo is one tap. */}

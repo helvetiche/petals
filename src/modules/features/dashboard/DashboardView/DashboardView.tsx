@@ -6,15 +6,13 @@ import { AnalyticsCard } from "@/modules/features/dashboard/AnalyticsCard/Analyt
 import { CoursesGrid } from "@/modules/features/dashboard/CoursesGrid/CoursesGrid";
 import { STREAK_YEAR_DATA } from "@/modules/core/data/streak";
 import type { StreakCell } from "@/modules/core/types";
-import { Plant } from "@phosphor-icons/react";
 
 type Props = {
   isDark: boolean;
   reduce: boolean | null;
-  onCreate?: () => void;
 };
 
-export function DashboardView({ isDark, reduce, onCreate }: Props) {
+export function DashboardView({ isDark, reduce }: Props) {
   const [selectedYear, setSelectedYear] = useState(2026);
   const [yearOpen, setYearOpen] = useState(false);
 
@@ -23,18 +21,6 @@ export function DashboardView({ isDark, reduce, onCreate }: Props) {
 
   return (
     <>
-      {onCreate && (
-        <div className="mb-4 lg:hidden">
-          <button
-            type="button"
-            onClick={onCreate}
-            className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-2xl bg-sage-700 text-[13px] font-medium text-white transition hover:bg-sage-800 active:scale-[0.99]"
-          >
-            <Plant size={15} weight="fill" aria-hidden="true" />
-            Create a quiz
-          </button>
-        </div>
-      )}
       <div className="grid grid-cols-12 gap-4 lg:gap-6">
         <ContinueCard reduce={reduce} />
       </div>

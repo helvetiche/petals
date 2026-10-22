@@ -35,3 +35,26 @@ export function db(): Promise<IDBDatabase> {
   }
   return database;
 }
+
+export type StorageProbe = { available: boolean; reason: string | null };
+
+/**
+ * Can this origin actually store work right now? Private mode, a blocked
+ * database or a hostile browser all fail here — and failing quietly is how a
+ * learner loses an afternoon, so the answer is surfaced in the UI.
+ */
+export async function probeStorage(): Promise<StorageProbe> {
+  if (typeof indexedDB === "undefined") {
+    return { available: false, reason: "This browser has no IndexedDB." };
+  }
+  try {
+    await db();
+    return { available: true, reason: null };
+  } catch (error) {
+    return {
+      available: false,
+      reason:
+        error instanceof Error ? error.message : "Storage is unavailable.",
+    };
+  }
+}

@@ -41,7 +41,6 @@ export type ActiveViewProps = {
   nightDepth: number;
   setNightDepth: (d: number) => void;
   setActiveNav: (v: string) => void;
-  onCreate: () => void;
 };
 
 export function ActiveView({
@@ -55,7 +54,6 @@ export function ActiveView({
   nightDepth,
   setNightDepth,
   setActiveNav,
-  onCreate,
 }: ActiveViewProps) {
   if (activeNav === "Settings") {
     return (
@@ -84,7 +82,7 @@ export function ActiveView({
     );
   }
   if (activeNav === "Garden" || activeNav === "Builder") {
-    return <DashboardView isDark={night} reduce={reduce} onCreate={onCreate} />;
+    return <DashboardView isDark={night} reduce={reduce} />;
   }
   return <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />;
 }

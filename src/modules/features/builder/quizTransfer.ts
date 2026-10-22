@@ -34,6 +34,59 @@ export function shelfFilename(date: Date = new Date()): string {
   return `petals-quizzes-${date.toISOString().slice(0, 10)}.json`;
 }
 
+const LAST_BACKUP_KEY = "petals:last-backup";
+
+/** When a copy of the work last left this device, if ever. */
+export function readLastBackupAt(): number | null {
+  try {
+    const raw = localStorage.getItem(LAST_BACKUP_KEY);
+    const value = raw === null ? NaN : Number(raw);
+    return Number.isFinite(value) ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+export function markBackedUp(at: number = Date.now()): void {
+  try {
+    localStorage.setItem(LAST_BACKUP_KEY, String(at));
+  } catch {
+    // Nothing to do — the file itself is the backup.
+  }
+}
+
+/**
+ * One draft as a standalone file.
+ *
+ * This is the degraded path: when the store is full, blocked or unavailable,
+ * downloading the draft in memory is the only thing standing between the
+ * learner and losing it. Asset reads are best-effort for the same reason — a
+ * copy without its picture still beats no copy.
+ */
+export async function buildDraftFile(draft: QuizDraft): Promise<string> {
+  const file: ShelfFile = {
+    kind: FILE_KIND,
+    version: FILE_VERSION,
+    exportedAt: Date.now(),
+    drafts: [await inlineDraftImages(draft)] as QuizDraft[],
+  };
+  return JSON.stringify(file, null, 2);
+}
+
+export function draftFilename(
+  draft: QuizDraft,
+  date: Date = new Date(),
+): string {
+  const slug =
+    draft.title
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "quiz";
+  return `petals-${slug}-${date.toISOString().slice(0, 10)}.json`;
+}
+
 /**
  * Every saved draft, newest first, as one portable JSON document.
  *
@@ -65,13 +118,16 @@ async function inlineDraftImages(draft: QuizDraft): Promise<unknown> {
       questions.push(question);
       continue;
     }
-    const asset = await readAsset(question.imageId);
+    let image = "";
+    try {
+      const asset = await readAsset(question.imageId);
+      if (asset) image = await blobToDataUrl(assetBlob(asset));
+    } catch {
+      // The store may be unavailable — export the draft without the picture
+      // rather than failing the whole copy.
+    }
     const { imageId: _assetId, ...rest } = question;
-    questions.push(
-      asset
-        ? { ...rest, image: await blobToDataUrl(assetBlob(asset)) }
-        : { ...rest, image: "" },
-    );
+    questions.push({ ...rest, image });
   }
   return { ...draft, questions };
 }

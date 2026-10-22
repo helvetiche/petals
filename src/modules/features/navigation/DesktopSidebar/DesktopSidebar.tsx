@@ -1,13 +1,17 @@
 import { Fire, ShareNetwork } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { Mascot } from "@/modules/ui/primitives/Mascot";
 import type { NavItem } from "@/modules/core/types";
 import { ACCOUNT_ITEMS } from "@/modules/core/data/navigation";
 import { USER_PROFILE } from "@/modules/core/data/profile";
+import { SidebarCreateButton } from "@/modules/features/navigation/SidebarCreateButton/SidebarCreateButton";
 
 type Props = {
   activeNav: string;
   setActiveNav: (v: string) => void;
   navItems: NavItem[];
+  /** Opens the study-material creator (quiz builder). */
+  onCreate?: () => void;
 };
 
 function NavButton({
@@ -45,7 +49,12 @@ function NavButton({
   );
 }
 
-export function DesktopSidebar({ activeNav, setActiveNav, navItems }: Props) {
+export function DesktopSidebar({
+  activeNav,
+  setActiveNav,
+  navItems,
+  onCreate,
+}: Props) {
   const profile = USER_PROFILE;
   const levelPercent = Math.min(
     100,
@@ -162,6 +171,7 @@ export function DesktopSidebar({ activeNav, setActiveNav, navItems }: Props) {
       </section>
 
       <div className="flex-1 overflow-y-auto px-4 py-8">
+        <SidebarCreateButton onCreate={onCreate} />
         <h2
           id="sidebar-menu-heading"
           className="mb-4 px-3 text-[11px] font-medium tracking-[0.14em] text-ink-300"
@@ -203,10 +213,15 @@ export function DesktopSidebar({ activeNav, setActiveNav, navItems }: Props) {
           </ul>
         </nav>
       </div>
-      <footer className="border-t border-black/[0.06] px-5 py-4">
-        <p className="text-center text-[11px] font-light leading-none text-ink-300">
-          <small>© 2026 Petals Learn</small>
-        </p>
+      <footer className="shrink-0 px-4 pt-1">
+        {/* She rests on the sidebar floor — off-centre to the left, so the column
+            reads a little asymmetric instead of neatly stacked. */}
+        <Mascot
+          expression="happy-laying-down"
+          width={112}
+          glow
+          className="-ml-2"
+        />
       </footer>
     </aside>
   );

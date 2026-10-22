@@ -114,3 +114,26 @@
     transparent
   );
 }
+
+/* ── Mascot glow ──
+   A soft halo behind the chibi so she isn't floating on a flat panel. Blush in
+   daylight, the palette's own night glow in Stargaze — so it follows all 18
+   palettes instead of hard-coding a colour. */
+.mascot-glow {
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-blush-300, #f2d5d9) 80%, transparent) 0%,
+    color-mix(in srgb, var(--color-blush-200, #fce7ea) 42%, transparent) 58%,
+    transparent 100%
+  );
+}
+
+.stargaze .mascot-glow {
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--stargaze-glow, #8fa98b) 26%, transparent) 0%,
+    color-mix(in srgb, var(--stargaze-glow, #8fa98b) 11%, transparent) 58%,
+    transparent 100%
+  );
+}

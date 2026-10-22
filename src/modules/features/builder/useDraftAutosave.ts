@@ -10,6 +10,8 @@ export type AutosaveState = {
   savedAt: number | null;
   saving: boolean;
   error: string | null;
+  /** Consecutive failures — used to distinguish a blip from a broken store. */
+  failureCount: number;
   /** Force a write now (the explicit Save button). */
   saveNow: () => Promise<void>;
 };
@@ -29,6 +31,7 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failureCount, setFailureCount] = useState(0);
 
   // Revision of the last write, plus the id it belongs to. Both start empty on
   // purpose: the first draft we ever see is treated as already saved, whatever
@@ -81,10 +84,12 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
       written.current = current.updatedAt;
       setSavedAt(Date.now());
       setError(null);
+      setFailureCount(0);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not save this quiz.",
       );
+      setFailureCount((count) => count + 1);
     } finally {
       setSaving(false);
     }
@@ -96,5 +101,5 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
     persistRef.current = persist;
   }, [persist]);
 
-  return { savedAt, saving, error, saveNow: persist };
+  return { savedAt, saving, error, failureCount, saveNow: persist };
 }

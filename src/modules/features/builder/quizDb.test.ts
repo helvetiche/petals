@@ -7,8 +7,11 @@ import {
   saveDraft,
 } from "@/modules/features/builder/quizDb";
 import {
+  buildDraftFile,
   buildShelfExport,
   importShelf,
+  markBackedUp,
+  readLastBackupAt,
 } from "@/modules/features/builder/quizTransfer";
 import { QUIZ_LIMITS } from "@/modules/features/builder/quizValidation";
 import {
@@ -302,5 +305,42 @@ describe("quizTransfer", () => {
         JSON.stringify({ kind: "petals.quiz-shelf", version: 99, drafts: [] }),
       ),
     ).rejects.toThrow(/newer version/i);
+  });
+
+  it("builds a single-draft file with its image inlined", async () => {
+    const id = await putAsset(
+      new Blob([new Uint8Array([1, 2, 3])], { type: "image/webp" }),
+    );
+    const draft = createQuizDraft();
+    draft.title = "Emergency copy";
+    draft.questions[0]!.imageId = id;
+    await saveDraft(draft);
+
+    const file = JSON.parse(await buildDraftFile(draft)) as {
+      kind: string;
+      drafts: { questions: { image?: string; imageId?: string }[] }[];
+    };
+    const question = file.drafts[0]!.questions[0]!;
+
+    expect(file.kind).toBe("petals.quiz-shelf");
+    expect(question.imageId).toBeUndefined();
+    expect(question.image).toMatch(/^data:image\/webp;base64,/);
+  });
+
+  it("still produces a copy when an image cannot be read", async () => {
+    // The degraded path: the store may be broken, but the work still leaves.
+    const draft = createQuizDraft();
+    draft.questions[0]!.imageId = "img_missing";
+
+    const file = JSON.parse(await buildDraftFile(draft)) as {
+      drafts: { questions: { image?: string }[] }[];
+    };
+    expect(file.drafts[0]!.questions[0]!.image).toBe("");
+  });
+
+  it("remembers when a backup was last taken", () => {
+    expect(readLastBackupAt()).toBeNull();
+    markBackedUp(1_730_000_000_000);
+    expect(readLastBackupAt()).toBe(1_730_000_000_000);
   });
 });

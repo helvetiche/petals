@@ -4,17 +4,16 @@ import {
   LIBRARY_RESOURCES,
 } from "@/modules/core/data/library";
 import type { LibraryCategory } from "@/modules/core/types";
-
-const INITIAL_SAVED_IDS = LIBRARY_RESOURCES.filter(
-  (resource) => resource.id !== CURRENT_LIBRARY_RESOURCE.id,
-).map((resource) => resource.id);
+import {
+  DEFAULT_SAVED_IDS,
+  readSavedIds,
+  writeSavedIds,
+} from "./libraryShelfStorage";
 
 export function useLibraryShelf() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<LibraryCategory>("All");
-  const [savedIds, setSavedIds] = useState<Set<string>>(
-    () => new Set(INITIAL_SAVED_IDS),
-  );
+  const [savedIds, setSavedIds] = useState<Set<string>>(() => readSavedIds());
 
   const filteredResources = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -41,15 +40,16 @@ export function useLibraryShelf() {
   const hasSavedResources = savedIds.size > 0;
 
   function removeSavedResource(resourceId: string) {
-    setSavedIds((current) => {
-      const next = new Set(current);
-      next.delete(resourceId);
-      return next;
-    });
+    const next = new Set(savedIds);
+    next.delete(resourceId);
+    writeSavedIds(next);
+    setSavedIds(next);
   }
 
   function restoreSavedResources() {
-    setSavedIds(new Set(INITIAL_SAVED_IDS));
+    const next = new Set(DEFAULT_SAVED_IDS);
+    writeSavedIds(next);
+    setSavedIds(next);
   }
 
   function clearFilters() {

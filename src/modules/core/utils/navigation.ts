@@ -33,7 +33,10 @@ export function navSlug(label: string): string {
 
 /** Canonical `#/courses` form for a nav label. */
 export function hashForNav(label: string): string {
-  return `#/${navSlug(label)}`;
+  // Percent-encode so the value compares equal to `location.hash` — browsers
+  // encode the space in "My Shelf" and would otherwise cause a redundant write
+  // on every navigation.
+  return `#/${encodeURIComponent(navSlug(label))}`;
 }
 
 /**
@@ -45,12 +48,16 @@ export function parseHashToNav(
   hash: string,
   validLabels: string[],
 ): string | null {
-  const slug = hash
-    .replace(/^#\/?/, "")
-    .split("?")[0]
-    .split("/")[0]
-    .trim()
-    .toLowerCase();
+  const raw = hash.replace(/^#\/?/, "").split("?")[0].split("/")[0].trim();
+  // Browsers percent-encode spaces in the hash (`#/my%20shelf`), and a label
+  // like "My Shelf" must survive a reload, a bookmark or a shared link.
+  let decoded = raw;
+  try {
+    decoded = decodeURIComponent(raw);
+  } catch {
+    // Malformed escape — compare the raw value instead of throwing.
+  }
+  const slug = decoded.toLowerCase();
   if (!slug) return null;
   // Legacy hash (e.g. #/dashboard) → canonical label.
   const aliased = LEGACY_NAV_ALIASES[slug];

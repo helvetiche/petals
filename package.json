@@ -14,12 +14,15 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
     "coverage": "vitest run --coverage",
     "preview": "vite preview",
     "build:mobile": "npm run build && npx cap sync",
     "cap:sync": "npx cap sync",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "mascots": "node scripts/optimize-mascots.mjs",
     "doctor": "npx react-doctor@latest",
     "security:check": "node scripts/check-csp-hash.mjs"
   },
@@ -35,6 +38,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
+    "@playwright/test": "^1.64.1",
     "@rolldown/plugin-babel": "^0.2.3",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -49,6 +53,7 @@
     "oxlint": "^1.79.0",
     "prettier": "^3.9.9",
     "react-doctor": "^0.9.13",
+    "sharp": "^0.35.5",
     "typescript": "~6.0.2",
     "vite": "^8.2.2",
     "vitest": "^5.0.1"

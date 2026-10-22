@@ -115,7 +115,6 @@ export default function App() {
                 nightDepth={nightDepth}
                 setNightDepth={setNightDepth}
                 setActiveNav={setActiveNav}
-                onCreate={openBuilder}
               />
             </Suspense>
           </ErrorBoundary>

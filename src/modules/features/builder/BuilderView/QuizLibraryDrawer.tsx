@@ -19,6 +19,8 @@ import {
   buildShelfExport,
   downloadTextFile,
   importShelf,
+  markBackedUp,
+  readLastBackupAt,
 } from "@/modules/features/builder/quizTransfer";
 
 type Props = {
@@ -28,7 +30,24 @@ type Props = {
   onOpenDraft: (draft: QuizDraft) => void;
   /** Bumped by the caller after a save so an open list stays current. */
   refreshKey?: number;
+  /** Last autosave error, so a broken store is visible from the shelf too. */
+  saveError?: string | null;
 };
+
+/** A backup older than this earns a nudge. */
+const BACKUP_STALE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function backupLine(lastBackupAt: number | null, hasDrafts: boolean): string {
+  if (!hasDrafts) return "Nothing to back up yet.";
+  if (lastBackupAt === null) {
+    return "Never backed up. A copy is the only thing that survives a cleared browser or a lost device.";
+  }
+  const age = Date.now() - lastBackupAt;
+  if (age > BACKUP_STALE_MS) {
+    return `Last backup ${relativeTime(lastBackupAt)} — worth a fresh copy.`;
+  }
+  return `Last backup ${relativeTime(lastBackupAt)}.`;
+}
 
 function relativeTime(timestamp: number): string {
   const minutes = Math.round((Date.now() - timestamp) / 60000);
@@ -54,6 +73,7 @@ export function QuizLibraryDrawer({
   onClose,
   onOpenDraft,
   refreshKey = 0,
+  saveError = null,
 }: Props) {
   // `null` = never read yet, so "reading…" is derived rather than a flag.
   const [drafts, setDrafts] = useState<DraftSummary[] | null>(null);
@@ -62,6 +82,9 @@ export function QuizLibraryDrawer({
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [lastBackupAt, setLastBackupAt] = useState<number | null>(() =>
+    readLastBackupAt(),
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const readSnapshot = useCallback(async () => {
@@ -92,6 +115,9 @@ export function QuizLibraryDrawer({
         const { list, storage } = await readSnapshot();
         if (cancelled) return;
         applySnapshot(list, storage);
+        // The backup timestamp can change while the drawer is mounted (an
+        // emergency copy from the alert banner), so re-read it on every open.
+        setLastBackupAt(readLastBackupAt());
         setError(null);
       } catch (err: unknown) {
         if (cancelled) return;
@@ -134,6 +160,8 @@ export function QuizLibraryDrawer({
   async function handleExport() {
     try {
       downloadTextFile(await buildShelfExport());
+      markBackedUp();
+      setLastBackupAt(Date.now());
       setNotice("Exported every saved quiz to a file.");
       setError(null);
     } catch (err) {
@@ -177,16 +205,26 @@ export function QuizLibraryDrawer({
       elevated
       bodyClassName="px-5 py-5 sm:px-6"
       footer={
-        status ? (
+        <div className="flex flex-col gap-1.5">
+          {saveError ? (
+            <p className="text-[11px] font-medium leading-relaxed text-red-600">
+              Last save failed: {saveError}
+            </p>
+          ) : null}
           <p className="text-[11px] leading-relaxed text-ink-500">
-            {status.persisted
-              ? "Saved on this device and protected from cleanup."
-              : "Saved on this device. The browser may clear it — export a copy to be safe."}
-            {status.quotaMB > 0
+            {status
+              ? status.persisted
+                ? "Saved on this device and protected from cleanup."
+                : "Saved on this device. The browser may clear it — export a copy to be safe."
+              : "Checking this device's storage…"}
+            {status && status.quotaMB > 0
               ? ` · ${status.usageMB.toFixed(1)} MB of ${Math.round(status.quotaMB)} MB used`
               : ""}
           </p>
-        ) : null
+          <p className="text-[11px] leading-relaxed text-ink-500">
+            {backupLine(lastBackupAt, count > 0)}
+          </p>
+        </div>
       }
     >
       <input

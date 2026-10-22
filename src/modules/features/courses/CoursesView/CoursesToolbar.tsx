@@ -41,32 +41,6 @@ export function CoursesToolbar({
       className="pb-8"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative w-full sm:max-w-[420px] sm:flex-none flex-1">
-          <MagnifyingGlass
-            size={16}
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300"
-          />
-          <label htmlFor="courses-search-card" className="sr-only">
-            Search shared gardens
-          </label>
-          <input
-            id="courses-search-card"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search gardens"
-            className="h-[42px] w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[14px] placeholder:text-ink-300 focus:border-black/15 focus:outline-none focus:ring-4 focus:ring-black/[0.04]"
-          />
-          {query && (
-            <button
-              onClick={() => setQuery("")}
-              aria-label="Clear search"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/[0.04] p-1.5 text-ink-500 hover:bg-black/[0.06]"
-            >
-              <X size={14} weight="bold" />
-            </button>
-          )}
-        </div>
-
         <div className="flex items-center gap-3">
           <div className="relative">
             <button
@@ -172,10 +146,32 @@ export function CoursesToolbar({
               )}
             </AnimatePresence>
           </div>
+        </div>
 
-          <span className="hidden text-xs font-light tracking-wide text-ink-400 sm:inline">
-            {shown} / {total}
-          </span>
+        <div className="relative w-full min-w-0 flex-1">
+          <MagnifyingGlass
+            size={16}
+            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-300"
+          />
+          <label htmlFor="courses-search-card" className="sr-only">
+            Search shared gardens
+          </label>
+          <input
+            id="courses-search-card"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search gardens"
+            className="h-[42px] w-full rounded-full border border-black/[0.08] bg-white pl-10 pr-10 text-[14px] placeholder:text-ink-300 focus:border-black/15 focus:outline-none focus:ring-4 focus:ring-black/[0.04]"
+          />
+          {query && (
+            <button
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-full bg-black/[0.04] p-1.5 text-ink-500 hover:bg-black/[0.06]"
+            >
+              <X size={14} weight="bold" />
+            </button>
+          )}
         </div>
       </div>
 

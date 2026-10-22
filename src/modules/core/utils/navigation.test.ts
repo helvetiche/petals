@@ -17,12 +17,21 @@ describe("navigation utils", () => {
   it("builds canonical hashes", () => {
     expect(hashForNav("Explore")).toBe("#/explore");
     expect(hashForNav("Garden")).toBe("#/garden");
+    expect(hashForNav("My Shelf")).toBe("#/my%20shelf");
   });
 
   it("parses hashes case-insensitively", () => {
     expect(parseHashToNav("#/explore", LABELS)).toBe("Explore");
     expect(parseHashToNav("#explore", LABELS)).toBe("Explore");
     expect(parseHashToNav("#/Explore?x=1", LABELS)).toBe("Explore");
+  });
+
+  it("survives the percent-encoding browsers apply to a space", () => {
+    // `location.hash = "#/my shelf"` is reported back as "#/my%20shelf".
+    expect(parseHashToNav("#/my%20shelf", LABELS)).toBe("My Shelf");
+    expect(parseHashToNav("#/my shelf", LABELS)).toBe("My Shelf");
+    // A malformed escape must not throw.
+    expect(parseHashToNav("#/%E0%A4%A", LABELS)).toBeNull();
   });
 
   it("resolves legacy aliases", () => {
