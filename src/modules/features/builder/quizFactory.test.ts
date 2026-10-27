@@ -45,6 +45,21 @@ describe("quizFactory", () => {
     const match = createQuestion("matching");
     if (match.type === "matching")
       expect(match.pairs.length).toBeGreaterThanOrEqual(2);
+    const essay = createQuestion("essay");
+    if (essay.type === "essay") {
+      expect(essay.sampleAnswer).toBe("");
+      expect(essay.minWords).toBeGreaterThan(0);
+    }
+    const reflection = createQuestion("reflection");
+    if (reflection.type === "reflection")
+      expect(reflection.guidingQuestions).toHaveLength(1);
+    const enumeration = createQuestion("enumeration");
+    if (enumeration.type === "enumeration") {
+      expect(enumeration.items).toHaveLength(3);
+      expect(enumeration.requiredCount).toBe(3);
+    }
+    const sequence = createQuestion("sequence");
+    if (sequence.type === "sequence") expect(sequence.steps).toHaveLength(3);
   });
 
   it("validates completeness per type", () => {
@@ -68,6 +83,26 @@ describe("quizFactory", () => {
       idq.acceptedAnswers = [{ id: "ans_test", text: "Mitochondria" }];
       expect(isQuestionComplete(idq)).toBe(true);
     }
+    const enumeration = createQuestion("enumeration");
+    enumeration.prompt = "Name the three states of matter.";
+    expect(isQuestionComplete(enumeration)).toBe(false);
+    if (enumeration.type === "enumeration") {
+      enumeration.items[0]!.text = "Solid";
+      expect(isQuestionComplete(enumeration)).toBe(true);
+    }
+    const sequence = createQuestion("sequence");
+    sequence.prompt = "Order the brewing steps.";
+    if (sequence.type === "sequence") {
+      sequence.steps[0]!.text = "Boil water";
+      expect(isQuestionComplete(sequence)).toBe(false);
+      sequence.steps[1]!.text = "Add leaves";
+      expect(isQuestionComplete(sequence)).toBe(true);
+    }
+    // Open-response slides are complete with a prompt alone.
+    const essay = createQuestion("essay");
+    expect(isQuestionComplete(essay)).toBe(false);
+    essay.prompt = "Explain why leaves change colour.";
+    expect(isQuestionComplete(essay)).toBe(true);
   });
 
   it("flags duplicate option text and blocks readiness", () => {

@@ -74,4 +74,55 @@ describe("BuilderPreview", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset" }));
     expect(screen.getByRole("timer").textContent).toBe("1:30");
   });
+
+  it("collects an essay response with a live word count", () => {
+    const draft = createQuizDraft();
+    draft.questions = [
+      { ...createQuestion("essay"), prompt: "Why do leaves change colour?" },
+    ];
+    render(<BuilderPreview draft={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Your response"), {
+      target: { value: "shorter days and cooler nights" },
+    });
+    expect(screen.getByText(/5 words/)).toBeTruthy();
+  });
+
+  it("counts listed enumeration items against the target", () => {
+    const draft = createQuizDraft();
+    const q = createQuestion("enumeration");
+    if (q.type !== "enumeration") throw new Error("wrong type");
+    q.prompt = "Name three states of matter.";
+    q.items[0]!.text = "Solid";
+    q.items[1]!.text = "Liquid";
+    q.items[2]!.text = "Gas";
+    draft.questions = [q];
+    render(<BuilderPreview draft={draft} />);
+
+    fireEvent.change(screen.getByLabelText("Your list"), {
+      target: { value: "Solid\nLiquid" },
+    });
+    expect(screen.getByText("2 of 3 listed")).toBeTruthy();
+  });
+
+  it("places sequence steps in the tapped order", () => {
+    const draft = createQuizDraft();
+    const q = createQuestion("sequence");
+    if (q.type !== "sequence") throw new Error("wrong type");
+    q.prompt = "Order the tea ritual.";
+    q.steps = [
+      { id: "step_a", text: "Boil water" },
+      { id: "step_b", text: "Add leaves" },
+      { id: "step_c", text: "Pour and sip" },
+    ];
+    draft.questions = [q];
+    render(<BuilderPreview draft={draft} />);
+
+    for (const label of ["Boil water", "Add leaves", "Pour and sip"]) {
+      const button = screen.getByText(label).closest("button");
+      if (!button) throw new Error("step button missing");
+      fireEvent.click(button);
+    }
+    expect(screen.getByText("3 of 3 placed")).toBeTruthy();
+  });
 });

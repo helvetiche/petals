@@ -17,6 +17,12 @@ export type {
   IdentificationQuestion,
   TrueFalseQuestion,
   MatchingQuestion,
+  EnumerationItem,
+  SequenceStep,
+  EssayQuestion,
+  ReflectionQuestion,
+  EnumerationQuestion,
+  SequenceQuestion,
   QuizQuestion,
   QuizDraft,
 } from "./quiz";

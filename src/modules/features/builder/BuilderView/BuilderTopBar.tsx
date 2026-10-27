@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { useAssetUrl } from "@/modules/features/builder/assetUrls";
 import { useCoverImage } from "@/modules/features/builder/BuilderView/useCoverImage";
 import { ImageCropDialog } from "@/modules/features/builder/BuilderView/ImageCropDialog";
+import { BuilderMascotTip } from "@/modules/features/builder/BuilderView/BuilderMascotTip";
 import { usePopoverDismiss } from "@/modules/hooks/usePopoverDismiss";
 import { QUIZ_LIMITS } from "@/modules/features/builder/quizValidation";
 
@@ -412,6 +413,10 @@ export function BuilderTopBar({
             </div>
           ) : null}
         </div>
+
+        {/* The bedsitter lives at the far right of the header now — same
+            mascot, same tips, but out of the seedling bed's way. */}
+        <BuilderMascotTip className="-my-1" />
       </div>
 
       {/* Kept mounted outside the menu so the picker survives its exit. */}

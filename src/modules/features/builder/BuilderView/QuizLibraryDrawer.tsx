@@ -7,6 +7,7 @@ import {
   CheckCircle,
   Clock,
   CloudArrowUp,
+  CloudCheck,
   DownloadSimple,
   Feather,
   HardDrive,
@@ -15,6 +16,8 @@ import {
   ListNumbers,
   MagnifyingGlass,
   Notebook,
+  PencilLine,
+  PencilSimple,
   Plant,
   ShieldCheck,
   SortAscending,
@@ -25,6 +28,7 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { useAssetUrl } from "@/modules/features/builder/assetUrls";
 import { Drawer } from "@/modules/ui/primitives/Drawer/Drawer";
 import { Mascot } from "@/modules/ui/primitives/Mascot";
 import { useToast } from "@/modules/ui/primitives/Toast/toastContext";
@@ -104,6 +108,52 @@ const CARD_WASH = {
   ready: { tint: "var(--color-sage-500, #8fa98b)", percent: 8 },
   draft: { tint: "var(--color-orange-400, #fb923c)", percent: 7 },
 } as const;
+
+type ShelfStatus = "editing" | "cloud" | "saved" | "draft";
+
+/** Status reads as icon + word, not a coloured pill. */
+const STATUS_META: Record<
+  ShelfStatus,
+  { label: string; icon: typeof CheckCircle; tone: string }
+> = {
+  editing: {
+    label: "Editing",
+    icon: PencilSimple,
+    tone: "text-sage-700",
+  },
+  cloud: {
+    label: "Saved on Cloud",
+    icon: CloudCheck,
+    tone: "text-sage-700",
+  },
+  saved: {
+    label: "Saved",
+    icon: CheckCircle,
+    tone: "text-sage-700",
+  },
+  draft: {
+    label: "Draft",
+    icon: PencilLine,
+    tone: "text-orange-500",
+  },
+};
+
+/** A quiz cover thumbnail, or nothing when the draft has no picture. */
+function DraftCover({ imageId }: { imageId: string }) {
+  const url = useAssetUrl(imageId);
+  if (!url) return null;
+  return (
+    <img
+      src={url}
+      alt=""
+      aria-hidden="true"
+      loading="lazy"
+      decoding="async"
+      draggable={false}
+      className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/10"
+    />
+  );
+}
 
 function relativeTime(timestamp: number): string {
   const minutes = Math.round((Date.now() - timestamp) / 60000);
@@ -602,6 +652,24 @@ export function QuizLibraryDrawer({
                   const wash =
                     CARD_WASH[active ? "active" : ready ? "ready" : "draft"];
                   const titleId = `quiz-${draft.id}-title`;
+                  const backedUp =
+                    lastBackupAt !== null && draft.updatedAt <= lastBackupAt;
+                  const statusKey: ShelfStatus = active
+                    ? "editing"
+                    : backedUp
+                      ? "cloud"
+                      : ready
+                        ? "saved"
+                        : "draft";
+                  const {
+                    icon: StatusIcon,
+                    label: statusLabel,
+                    tone: statusTone,
+                  } = STATUS_META[statusKey];
+                  const blurb =
+                    draft.description.trim() ||
+                    draft.preview ||
+                    "No description yet — open it and plant the first slide.";
 
                   return (
                     <m.li
@@ -660,40 +728,31 @@ export function QuizLibraryDrawer({
                               </span>
                             )}
                           </div>
-                          {active ? (
-                            <span className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-sage-800 px-2 text-[9px] font-semibold uppercase tracking-[0.05em] text-white">
-                              <span
-                                aria-hidden="true"
-                                className="size-1.5 rounded-full bg-sage-300"
-                              />
-                              Editing
-                            </span>
-                          ) : ready ? (
-                            <span className="inline-flex h-5 shrink-0 items-center gap-1 rounded-full bg-sage-100 px-2 text-[9px] font-semibold uppercase tracking-[0.05em] text-sage-800">
-                              <CheckCircle
-                                size={10}
-                                weight="fill"
-                                aria-hidden="true"
-                              />
-                              Ready
-                            </span>
-                          ) : (
-                            <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-blush-200 bg-blush-50 px-2 text-[9px] font-semibold uppercase tracking-[0.05em] text-ink-500">
-                              Draft
-                            </span>
-                          )}
+                          <span className="inline-flex shrink-0 items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-ink-500">
+                            <StatusIcon
+                              size={11}
+                              weight="bold"
+                              aria-hidden="true"
+                              className={statusTone}
+                            />
+                            {statusLabel}
+                          </span>
                         </div>
 
-                        <h3
-                          id={titleId}
-                          className="mt-2 line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-ink-900"
-                        >
-                          {label}
-                        </h3>
-                        <p className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-500">
-                          {draft.preview ||
-                            "No prompt yet — open it and plant the first slide."}
-                        </p>
+                        <div className="mt-2 flex items-start gap-2.5">
+                          <DraftCover imageId={draft.coverImageId} />
+                          <div className="min-w-0 flex-1">
+                            <h3
+                              id={titleId}
+                              className="line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-ink-900"
+                            >
+                              {label}
+                            </h3>
+                            <p className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-500">
+                              {blurb}
+                            </p>
+                          </div>
+                        </div>
 
                         <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] text-ink-500">
                           <span className="inline-flex items-center gap-1">

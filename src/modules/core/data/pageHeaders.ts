@@ -44,7 +44,7 @@ export const PAGE_HEADERS: Record<string, PageMeta> = {
   Builder: {
     title: "Builder",
     description:
-      "Grow a quiz slide by slide — choice, identification, true or false, matching.",
+      "Grow a quiz slide by slide — choice, short answer, essays, lists, ordering and more.",
   },
 };
 

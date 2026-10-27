@@ -2,14 +2,17 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ToolsSidebar } from "./ToolsSidebar";
 import { SeedlingStrip } from "./SeedlingStrip";
+import { BuilderMascotTip } from "./BuilderMascotTip";
 import { QuizDetailsBar } from "./QuizDetailsBar";
+import { QuestionEditors } from "./QuestionEditors";
 import { createQuestion } from "@/modules/features/builder/quizFactory";
 import { QUESTION_DRAG_TYPE } from "@/modules/features/builder/questionDrag";
+import type { QuestionType } from "@/modules/core/types";
 
 afterEach(cleanup);
 
 describe("ToolsSidebar", () => {
-  it("offers all four question tools and adds on pick", () => {
+  it("offers every question tool and adds on pick", () => {
     const onAdd = vi.fn();
     render(<ToolsSidebar onAdd={onAdd} />);
 
@@ -17,16 +20,41 @@ describe("ToolsSidebar", () => {
       screen.getByRole("navigation", { name: "Question tools" }),
     ).toBeTruthy();
     const buttons = screen.getAllByRole("button");
-    expect(buttons).toHaveLength(4);
+    expect(buttons).toHaveLength(8);
 
     fireEvent.click(screen.getByRole("button", { name: /matching/i }));
     expect(onAdd).toHaveBeenCalledTimes(1);
     expect(onAdd).toHaveBeenCalledWith("matching");
+
+    fireEvent.click(screen.getByRole("button", { name: /essay/i }));
+    expect(onAdd).toHaveBeenCalledWith("essay");
+    fireEvent.click(screen.getByRole("button", { name: /sequence/i }));
+    expect(onAdd).toHaveBeenCalledWith("sequence");
   });
 });
 
-describe("QuizDetailsBar", () => {
-  it("edits the quiz description", () => {
+describe("QuestionEditors", () => {
+  it("has an editor for every slide type", () => {
+    const types: QuestionType[] = [
+      "multiple-choice",
+      "identification",
+      "true-false",
+      "matching",
+      "essay",
+      "reflection",
+      "enumeration",
+      "sequence",
+    ];
+    for (const type of types) {
+      const { unmount } = render(
+        <QuestionEditors question={createQuestion(type)} onUpdate={vi.fn()} />,
+      );
+      unmount();
+    }
+  });
+});
+
+describe("QuizDetailsBar", () => {  it("edits the quiz description", () => {
     const onDescriptionChange = vi.fn();
     render(
       <QuizDetailsBar
@@ -168,33 +196,6 @@ describe("SeedlingStrip", () => {
     expect(onAddType).toHaveBeenCalledWith("matching");
   });
 
-  it("opens a short exam tip from the mascot", () => {
-    const a = createQuestion("multiple-choice");
-
-    render(
-      <SeedlingStrip
-        questions={[a]}
-        activeId={a.id}
-        onSelect={vi.fn()}
-        onDuplicate={vi.fn()}
-        onDelete={vi.fn()}
-        onMove={vi.fn()}
-        onMoveTo={vi.fn()}
-      />,
-    );
-
-    const trigger = screen.getByRole("button", { name: "Tip" });
-    expect(trigger.getAttribute("aria-expanded")).toBe("false");
-
-    fireEvent.click(trigger);
-
-    expect(trigger.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByText("Less is More")).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: /Tip 2 of/i }));
-    expect(screen.getByText("Plausible Wrongs")).toBeTruthy();
-  });
-
   it("drags a seedling onto another to realign", () => {
     const a = { ...createQuestion("multiple-choice"), prompt: "First?" };
     const b = { ...createQuestion("true-false"), prompt: "Second?" };
@@ -249,5 +250,22 @@ describe("SeedlingStrip", () => {
     fireEvent.drop(only);
 
     expect(onMoveTo).not.toHaveBeenCalled();
+  });
+});
+
+describe("BuilderMascotTip", () => {
+  it("opens a short exam tip from the header mascot", () => {
+    render(<BuilderMascotTip />);
+
+    const trigger = screen.getByRole("button", { name: "Tip" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(trigger);
+
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByText("Less is More")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /Tip 2 of/i }));
+    expect(screen.getByText("Plausible Wrongs")).toBeTruthy();
   });
 });

@@ -11,7 +11,6 @@ import {
   DotsSixVertical,
   Feather,
   ImageSquare,
-  Lightbulb,
   ListChecks,
   ListNumbers,
   Notebook,
@@ -20,14 +19,11 @@ import {
   SortAscending,
   TextAa,
   Trash,
-  X,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import type { QuestionType, QuizQuestion } from "@/modules/core/types";
 import { isQuestionComplete } from "@/modules/features/builder/quizValidation";
 import { QUESTION_DRAG_TYPE } from "@/modules/features/builder/questionDrag";
-import { usePopoverDismiss } from "@/modules/hooks/usePopoverDismiss";
-import { Mascot } from "@/modules/ui/primitives/Mascot";
 
 const TYPE_ICON: Record<QuestionType, typeof ListChecks> = {
   "multiple-choice": ListChecks,
@@ -54,30 +50,6 @@ const TYPE_SHORT: Record<QuestionType, string> = {
 /** Respects the repo's relative `base` (Vercel, Netlify and Capacitor). */
 const BANNER_DAY_URL = `${import.meta.env.BASE_URL}mascots/banner-bottom-dark.webp`;
 const BANNER_NIGHT_URL = `${import.meta.env.BASE_URL}mascots/banner-bottom.webp`;
-
-/** Short enough to read at a glance — one rule per card, not an essay. */
-const EXAM_TIPS = [
-  {
-    title: "Less is More",
-    body: "We tend to understand more with fewer, clearer ideas per slide.",
-  },
-  {
-    title: "Plausible Wrongs",
-    body: "Make every wrong option believable — nothing that gives the answer away.",
-  },
-  {
-    title: "Mix It Up",
-    body: "Vary the four seedling types; ten identical formats test stamina, not knowledge.",
-  },
-  {
-    title: "Ask Why",
-    body: "Ask why and how, not just what — recall fades, understanding grows.",
-  },
-  {
-    title: "Keep It Clear",
-    body: "Say it plainly. Ambiguity tests reading speed, not the subject.",
-  },
-] as const;
 
 type Props = {
   questions: QuizQuestion[];
@@ -115,13 +87,9 @@ export function SeedlingStrip({
   const [overId, setOverId] = useState<string | null>(null);
   const [toolOver, setToolOver] = useState(false);
   const [open, setOpen] = useState(true);
-  const [tipOpen, setTipOpen] = useState(false);
-  const [tipIndex, setTipIndex] = useState(0);
-  const tipRef = useRef<HTMLDivElement>(null);
   const bedRef = useRef<HTMLOListElement>(null);
   const prevCount = useRef(questions.length);
   const reduce = useReducedMotion();
-  const tip = EXAM_TIPS[tipIndex];
 
   // New seedlings are appended on the right; keep them in view instead of
   // leaving the user to hunt for the card that was just created.
@@ -135,14 +103,6 @@ export function SeedlingStrip({
     }
     prevCount.current = questions.length;
   }, [questions.length, reduce]);
-
-  // Mascot tip is a real disclosure: click, tap, Escape and outside-press all
-  // work, and Escape won't take the builder down with it.
-  usePopoverDismiss({
-    open: tipOpen,
-    onClose: () => setTipOpen(false),
-    ref: tipRef,
-  });
 
   const readyCount = questions.filter(isQuestionComplete).length;
 
@@ -201,96 +161,6 @@ export function SeedlingStrip({
         aria-hidden="true"
         className="mascot-glow pointer-events-none absolute -right-6 bottom-1 z-0 h-[150px] w-[220px] opacity-70"
       />
-      {/* Bedsitter mascot — perched on the top edge, outside the bed itself,
-          so she never competes with the seedlings for room. She is also the
-          way into a short exam-writing tip, since the builder is where it
-          matters. */}
-      <div
-        ref={tipRef}
-        data-testid="seedling-mascot"
-        className="absolute bottom-full right-3 z-20 lg:right-6"
-      >
-        <button
-          type="button"
-          onClick={() => setTipOpen((prev) => !prev)}
-          aria-expanded={tipOpen}
-          aria-controls="seedling-exam-tip"
-          aria-label="Tip"
-          className="block cursor-pointer select-none rounded-2xl outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-sage-300 focus-visible:ring-offset-2 active:translate-y-0"
-        >
-          <span className="block lg:hidden">
-            <Mascot
-              expression="happy-laying-down"
-              width={84}
-              className="-scale-x-100"
-            />
-          </span>
-          <span className="hidden lg:block">
-            <Mascot
-              expression="happy-laying-down"
-              width={132}
-              className="-scale-x-100"
-            />
-          </span>
-        </button>
-        <AnimatePresence>
-          {tipOpen && (
-            <m.div
-              id="seedling-exam-tip"
-              key="exam-tip"
-              initial={reduce ? false : { opacity: 0, y: 6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.98 }}
-              transition={
-                reduce ? { duration: 0 } : { duration: 0.18, ease: "easeOut" }
-              }
-              className="absolute bottom-full right-0 mb-1.5 w-[min(19rem,calc(100vw-1.5rem))] rounded-2xl border border-blush-200 bg-white p-3.5 text-left shadow-[0_16px_40px_-16px_rgba(26,30,29,0.35)]"
-            >
-              <div className="flex items-center gap-2">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-blush-100 text-sage-700">
-                  <Lightbulb size={13} weight="bold" aria-hidden="true" />
-                </span>
-                <p className="min-w-0 flex-1 text-[13px] font-semibold leading-snug text-ink-900">
-                  {tip.title}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setTipOpen(false)}
-                  aria-label="Close tip"
-                  className="-mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-ink-300 transition hover:bg-blush-100 hover:text-ink-700"
-                >
-                  <X size={12} weight="bold" />
-                </button>
-              </div>
-              <p className="mt-2 text-[11.5px] leading-snug text-ink-500">
-                {tip.body}
-              </p>
-              <div className="mt-2.5 flex items-center gap-1">
-                {EXAM_TIPS.map((entry, index) => (
-                  <button
-                    key={entry.title}
-                    type="button"
-                    onClick={() => setTipIndex(index)}
-                    aria-label={`Tip ${index + 1} of ${EXAM_TIPS.length}: ${entry.title}`}
-                    aria-current={index === tipIndex ? "true" : undefined}
-                    className="flex h-4 w-4 items-center justify-center rounded-full transition hover:bg-blush-100"
-                  >
-                    <span
-                      className={cn(
-                        "h-1.5 w-1.5 rounded-full transition-colors",
-                        index === tipIndex ? "bg-sage-500" : "bg-blush-300",
-                      )}
-                    />
-                  </button>
-                ))}
-                <span className="ml-auto text-[10px] font-medium tabular-nums text-ink-300">
-                  {tipIndex + 1}/{EXAM_TIPS.length}
-                </span>
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
-      </div>
       {/* Collapsible bed header — stays a one-line summary when closed so the
           canvas can breathe, and always reports how many seedlings exist. */}
       <button

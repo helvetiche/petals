@@ -46,6 +46,13 @@ export function MultipleChoiceEditor({
       <ul className="grid grid-cols-2 gap-2 max-[420px]:grid-cols-1">
         {q.options.map((opt, i) => {
           const correct = q.correctOptionIds.includes(opt.id);
+          const toggleCorrect = () =>
+            onUpdate({
+              id: q.id,
+              correctOptionIds: correct
+                ? q.correctOptionIds.filter((id) => id !== opt.id)
+                : [...q.correctOptionIds, opt.id],
+            } as Partial<MultipleChoiceQuestion> & { id: string });
           return (
             <li
               key={opt.id}
@@ -67,16 +74,7 @@ export function MultipleChoiceEditor({
               <span className="relative shrink-0">
                 <button
                   type="button"
-                  onClick={() =>
-                    onUpdate({
-                      id: q.id,
-                      correctOptionIds: correct
-                        ? q.correctOptionIds.filter((id) => id !== opt.id)
-                        : [...q.correctOptionIds, opt.id],
-                    } as Partial<MultipleChoiceQuestion> & {
-                      id: string;
-                    })
-                  }
+                  onClick={toggleCorrect}
                   aria-pressed={correct}
                   aria-label={`Mark option ${LETTERS[i] ?? i + 1} as correct`}
                   className={cn(
@@ -131,6 +129,18 @@ export function MultipleChoiceEditor({
                   <Trash size={14} />
                 </button>
               )}
+              <label
+                className="ml-0.5 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg transition hover:bg-sage-50"
+                title={`Mark option ${LETTERS[i] ?? i + 1} as correct`}
+              >
+                <input
+                  type="checkbox"
+                  checked={correct}
+                  onChange={toggleCorrect}
+                  aria-label={`Mark option ${LETTERS[i] ?? i + 1} as correct`}
+                  className="h-[18px] w-[18px] cursor-pointer rounded accent-[var(--color-sage-700)]"
+                />
+              </label>
             </li>
           );
         })}

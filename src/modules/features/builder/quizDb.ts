@@ -23,6 +23,10 @@ import type { QuestionType, QuizDraft } from "@/modules/core/types";
 export type DraftSummary = {
   id: string;
   title: string;
+  /** The quiz's own short description, independent of any slide. */
+  description: string;
+  /** Cover asset id, so the shelf can show the quiz's face. */
+  coverImageId: string;
   updatedAt: number;
   questionCount: number;
   readyCount: number;
@@ -60,6 +64,8 @@ function summarize(draft: QuizDraft): DraftSummary {
   return {
     id: draft.id,
     title: draft.title,
+    description: draft.description ?? "",
+    coverImageId: draft.coverImageId ?? "",
     updatedAt: draft.updatedAt,
     questionCount: draft.questions.length,
     readyCount: draft.questions.filter(isQuestionComplete).length,

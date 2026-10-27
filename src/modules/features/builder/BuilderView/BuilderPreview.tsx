@@ -447,10 +447,40 @@ function EmptyPreview() {
 
 /** Matching is view-only in this preview, so it never counts as answered. */
 function isAnswered(question: QuizQuestion, picked: string[]): boolean {
-  if (question.type === "matching") return false;
-  if (question.type === "identification")
-    return (picked[0] ?? "").trim().length > 0;
-  return picked.length > 0;
+  switch (question.type) {
+    case "matching":
+      return false;
+    case "sequence":
+      return (
+        question.steps.length > 0 && picked.length === question.steps.length
+      );
+    case "identification":
+    case "essay":
+    case "reflection":
+    case "enumeration":
+      return (picked[0] ?? "").trim().length > 0;
+    default:
+      return picked.length > 0;
+  }
+}
+
+/** Words are whitespace-separated runs — good enough for a live target hint. */
+function countWords(value: string): number {
+  const trimmed = value.trim();
+  return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+/** Stable pseudo-shuffle so the sequence order never jumps between renders. */
+function scrambleSteps<T extends { id: string }>(steps: readonly T[]): T[] {
+  const rank = (id: string) => {
+    let hash = 2166136261;
+    for (let i = 0; i < id.length; i += 1) {
+      hash ^= id.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return hash >>> 0;
+  };
+  return [...steps].sort((a, b) => rank(a.id) - rank(b.id));
 }
 
 function formatClock(seconds: number): string {
@@ -599,6 +629,139 @@ function PreviewBody({
             Matching is view-only in this preview.
           </p>
         </>
+      );
+    case "essay": {
+      const response = picked[0] ?? "";
+      const words = countWords(response);
+      return (
+        <div>
+          <textarea
+            value={response}
+            onChange={(e) => onPick([e.target.value])}
+            placeholder="Write your response…"
+            aria-label="Your response"
+            rows={6}
+            className="w-full resize-y rounded-xl border border-blush-200 bg-white px-3.5 py-3 text-sm leading-relaxed text-ink-900 placeholder:text-ink-300 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200"
+          />
+          <p className="mt-1.5 text-[11px] text-ink-300">
+            {words} {words === 1 ? "word" : "words"}
+            {q.minWords > 0 ? ` · target ${q.minWords}` : ""}
+          </p>
+        </div>
+      );
+    }
+    case "reflection": {
+      const response = picked[0] ?? "";
+      const words = countWords(response);
+      const guiding = q.guidingQuestions.filter((guide) => guide.trim());
+      return (
+        <div>
+          {guiding.length > 0 ? (
+            <ul className="mb-2 space-y-1 rounded-2xl bg-sage-50 px-3 py-2 ring-1 ring-sage-100">
+              {guiding.map((guide, i) => (
+                <li
+                  key={i}
+                  className="flex gap-1.5 text-[12px] leading-snug text-ink-700"
+                >
+                  <span aria-hidden="true" className="text-sage-700">
+                    •
+                  </span>
+                  {guide}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <textarea
+            value={response}
+            onChange={(e) => onPick([e.target.value])}
+            placeholder="Take a moment to reflect…"
+            aria-label="Your reflection"
+            rows={5}
+            className="w-full resize-y rounded-xl border border-blush-200 bg-white px-3.5 py-3 text-sm leading-relaxed text-ink-900 placeholder:text-ink-300 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200"
+          />
+          <p className="mt-1.5 text-[11px] text-ink-300">
+            {words} {words === 1 ? "word" : "words"}
+            {q.minWords > 0 ? ` · target ${q.minWords}` : ""}
+          </p>
+        </div>
+      );
+    }
+    case "enumeration": {
+      const response = picked[0] ?? "";
+      const listed = response
+        .split("\n")
+        .filter((line) => line.trim().length > 0).length;
+      return (
+        <div>
+          <textarea
+            value={response}
+            onChange={(e) => onPick([e.target.value])}
+            placeholder="List one item per line…"
+            aria-label="Your list"
+            rows={5}
+            className="w-full resize-y rounded-xl border border-blush-200 bg-white px-3.5 py-3 text-sm leading-relaxed text-ink-900 placeholder:text-ink-300 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200"
+          />
+          <p className="mt-1.5 text-[11px] text-ink-300">
+            {listed} of {q.requiredCount} listed
+          </p>
+        </div>
+      );
+    }
+    case "sequence":
+      return (
+        <div>
+          <p className="mb-2 text-[11px] font-medium text-ink-400">
+            Tap the steps in the correct order.
+          </p>
+          <ol className="space-y-2">
+            {scrambleSteps(q.steps).map((step) => {
+              const position = picked.indexOf(step.id);
+              const placed = position >= 0;
+              return (
+                <li key={step.id}>
+                  <button
+                    type="button"
+                    aria-pressed={placed}
+                    onClick={() =>
+                      onPick(
+                        placed
+                          ? picked.filter((id) => id !== step.id)
+                          : [...picked, step.id],
+                      )
+                    }
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-2xl border p-2.5 text-left text-sm transition active:scale-[0.99]",
+                      placed
+                        ? "border-sage-500 bg-sage-50 font-medium text-ink-900"
+                        : "border-blush-200 bg-white text-ink-700 hover:border-sage-300",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold tabular-nums",
+                        placed
+                          ? "bg-sage-700 text-white"
+                          : "bg-blush-100 text-ink-500",
+                      )}
+                    >
+                      {placed ? position + 1 : "–"}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      {step.text.trim() || (
+                        <span className="italic text-ink-300">
+                          Empty step…
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <p className="mt-2 text-[11px] text-ink-300">
+            {picked.length} of {q.steps.length} placed
+          </p>
+        </div>
       );
   }
 }
