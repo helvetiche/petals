@@ -35,7 +35,7 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
     draft.questions.length * SECONDS_PER_SLIDE,
   );
   const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [picked, setPicked] = useState<Record<string, string[]>>({});
   const [remaining, setRemaining] = useState(totalSeconds);
   const [running, setRunning] = useState(true);
   const [finished, setFinished] = useState(false);
@@ -62,7 +62,7 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
   if (!q) return <EmptyPreview />;
 
   const answered = draft.questions.filter((question) =>
-    isAnswered(question, picked[question.id] ?? ""),
+    isAnswered(question, picked[question.id] ?? []),
   ).length;
   const answerable = draft.questions.filter(
     (question) => question.type !== "matching",
@@ -308,7 +308,7 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
                 <div className="mt-4">
                   <PreviewBody
                     q={q}
-                    picked={picked[q.id] ?? ""}
+                    picked={picked[q.id] ?? []}
                     onPick={(v) => setPicked((p) => ({ ...p, [q.id]: v }))}
                   />
                 </div>
@@ -446,9 +446,10 @@ function EmptyPreview() {
 }
 
 /** Matching is view-only in this preview, so it never counts as answered. */
-function isAnswered(question: QuizQuestion, picked: string): boolean {
+function isAnswered(question: QuizQuestion, picked: string[]): boolean {
   if (question.type === "matching") return false;
-  if (question.type === "identification") return picked.trim().length > 0;
+  if (question.type === "identification")
+    return (picked[0] ?? "").trim().length > 0;
   return picked.length > 0;
 }
 
@@ -465,59 +466,77 @@ function PreviewBody({
   onPick,
 }: {
   q: QuizQuestion;
-  picked: string;
-  onPick: (v: string) => void;
+  picked: string[];
+  onPick: (v: string[]) => void;
 }) {
   switch (q.type) {
     case "multiple-choice":
       return (
-        <ul className="space-y-2">
-          {q.options.map((o, i) => (
-            <li key={o.id}>
-              <button
-                type="button"
-                onClick={() => onPick(o.id)}
-                aria-pressed={picked === o.id}
-                className={cn(
-                  "flex w-full items-center gap-2.5 rounded-2xl border p-2.5 text-left text-sm transition active:scale-[0.99]",
-                  picked === o.id
-                    ? "border-sage-500 bg-sage-50 font-medium text-ink-900"
-                    : "border-blush-200 bg-white text-ink-700 hover:border-sage-300",
-                )}
-              >
-                <span
-                  className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold",
-                    picked === o.id
-                      ? "bg-sage-700 text-white"
-                      : "bg-blush-100 text-ink-500",
-                  )}
-                >
-                  {LETTERS[i] ?? i + 1}
-                </span>
-                <span className="min-w-0 flex-1">
-                  {o.text.trim() || (
-                    <span className="italic text-ink-300">Empty option…</span>
-                  )}
-                </span>
-                {picked === o.id ? (
-                  <CheckCircle
-                    size={17}
-                    weight="fill"
-                    aria-hidden="true"
-                    className="shrink-0 text-sage-700"
-                  />
-                ) : null}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <>
+          {q.correctOptionIds.length > 1 ? (
+            <p className="mb-2 text-[11px] font-medium text-ink-400">
+              Select all that apply.
+            </p>
+          ) : null}
+          <ul className="space-y-2">
+            {q.options.map((o, i) => {
+              const active = picked.includes(o.id);
+              return (
+                <li key={o.id}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onPick(
+                        active
+                          ? picked.filter((id) => id !== o.id)
+                          : [...picked, o.id],
+                      )
+                    }
+                    aria-pressed={active}
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-2xl border p-2.5 text-left text-sm transition active:scale-[0.99]",
+                      active
+                        ? "border-sage-500 bg-sage-50 font-medium text-ink-900"
+                        : "border-blush-200 bg-white text-ink-700 hover:border-sage-300",
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[12px] font-bold",
+                        active
+                          ? "bg-sage-700 text-white"
+                          : "bg-blush-100 text-ink-500",
+                      )}
+                    >
+                      {LETTERS[i] ?? i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      {o.text.trim() || (
+                        <span className="italic text-ink-300">
+                          Empty option…
+                        </span>
+                      )}
+                    </span>
+                    {active ? (
+                      <CheckCircle
+                        size={17}
+                        weight="fill"
+                        aria-hidden="true"
+                        className="shrink-0 text-sage-700"
+                      />
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       );
     case "identification":
       return (
         <input
-          value={picked}
-          onChange={(e) => onPick(e.target.value)}
+          value={picked[0] ?? ""}
+          onChange={(e) => onPick([e.target.value])}
           placeholder="Type your answer…"
           aria-label="Your answer"
           className="w-full rounded-xl border border-blush-200 bg-white px-3.5 py-3 text-sm text-ink-900 placeholder:text-ink-300 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200"
@@ -527,12 +546,12 @@ function PreviewBody({
       return (
         <div className="grid grid-cols-2 gap-2">
           {(["True", "False"] as const).map((label) => {
-            const active = picked === label;
+            const active = picked.includes(label);
             return (
               <button
                 key={label}
                 type="button"
-                onClick={() => onPick(label)}
+                onClick={() => onPick([label])}
                 aria-pressed={active}
                 className={cn(
                   "inline-flex items-center justify-center gap-1.5 rounded-2xl border py-4 text-[15px] font-semibold transition active:scale-[0.98]",

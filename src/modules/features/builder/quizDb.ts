@@ -50,6 +50,10 @@ function summarize(draft: QuizDraft): DraftSummary {
     identification: 0,
     "true-false": 0,
     matching: 0,
+    essay: 0,
+    reflection: 0,
+    enumeration: 0,
+    sequence: 0,
   };
   for (const question of draft.questions) typeCounts[question.type] += 1;
 

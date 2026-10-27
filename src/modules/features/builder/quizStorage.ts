@@ -61,6 +61,40 @@ function normalizeAcceptedAnswers(
   return next.length > 0 ? next : [{ id: uid("ans"), text: "" }];
 }
 
+/** Shared sanitiser for enumeration items and sequence steps. */
+function normalizeTextItems(
+  value: unknown,
+  prefix: "item" | "step",
+  max: number,
+): { id: string; text: string }[] {
+  const next: { id: string; text: string }[] = [];
+  if (!Array.isArray(value)) return next;
+  for (const item of value as Array<{ id?: unknown; text?: unknown }>) {
+    if (!item || typeof item !== "object" || typeof item.text !== "string") {
+      continue;
+    }
+    next.push({
+      id:
+        typeof item.id === "string" && item.id
+          ? item.id.slice(0, 64)
+          : uid(prefix),
+      text: truncateText(item.text, QUIZ_LIMITS.option),
+    });
+    if (next.length >= max) break;
+  }
+  return next;
+}
+
+function clampNumber(
+  value: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
 function sanitizeQuestion(raw: QuizQuestion): QuizQuestion {
   // Legacy drafts stored the picture inline on the question; the asset
   // reference replaces it, so the old field is dropped rather than carried.
@@ -130,6 +164,70 @@ function sanitizeQuestion(raw: QuizQuestion): QuizQuestion {
               right: truncateText(p.right, QUIZ_LIMITS.option),
             }))
           : [],
+      };
+    case "essay":
+      return {
+        ...q,
+        ...base,
+        minWords: clampNumber(
+          (q as { minWords?: unknown }).minWords,
+          0,
+          QUIZ_LIMITS.minWords,
+          0,
+        ),
+        sampleAnswer: truncateText(
+          (q as { sampleAnswer?: unknown }).sampleAnswer,
+          QUIZ_LIMITS.explanation,
+        ),
+      };
+    case "reflection": {
+      const raw = (q as { guidingQuestions?: unknown }).guidingQuestions;
+      const guidingQuestions = Array.isArray(raw)
+        ? raw
+            .filter((g): g is string => typeof g === "string")
+            .slice(0, QUIZ_LIMITS.guidingQuestions)
+            .map((g) => truncateText(g, QUIZ_LIMITS.option))
+        : [];
+      return {
+        ...q,
+        ...base,
+        minWords: clampNumber(
+          (q as { minWords?: unknown }).minWords,
+          0,
+          QUIZ_LIMITS.minWords,
+          0,
+        ),
+        guidingQuestions,
+      };
+    }
+    case "enumeration": {
+      const items = normalizeTextItems(
+        (q as { items?: unknown }).items,
+        "item",
+        QUIZ_LIMITS.itemsPerQuestion,
+      );
+      const ceiling = Math.max(1, items.length);
+      return {
+        ...q,
+        ...base,
+        items,
+        requiredCount: clampNumber(
+          (q as { requiredCount?: unknown }).requiredCount,
+          1,
+          ceiling,
+          ceiling,
+        ),
+      };
+    }
+    case "sequence":
+      return {
+        ...q,
+        ...base,
+        steps: normalizeTextItems(
+          (q as { steps?: unknown }).steps,
+          "step",
+          QUIZ_LIMITS.stepsPerQuestion,
+        ),
       };
     default:
       return { ...q, ...base };

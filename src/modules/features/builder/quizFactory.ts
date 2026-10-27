@@ -23,6 +23,22 @@ function blankPairs(): MatchingPair[] {
   ];
 }
 
+function blankItems() {
+  return [
+    { id: uid("item"), text: "" },
+    { id: uid("item"), text: "" },
+    { id: uid("item"), text: "" },
+  ];
+}
+
+function blankSteps() {
+  return [
+    { id: uid("step"), text: "" },
+    { id: uid("step"), text: "" },
+    { id: uid("step"), text: "" },
+  ];
+}
+
 export function createQuestion(type: QuestionType): QuizQuestion {
   const id = uid("q");
   const base = {
@@ -53,6 +69,24 @@ export function createQuestion(type: QuestionType): QuizQuestion {
       return { ...base, type: "true-false", correctAnswer: null };
     case "matching":
       return { ...base, type: "matching", pairs: blankPairs() };
+    case "essay":
+      return { ...base, type: "essay", minWords: 80, sampleAnswer: "" };
+    case "reflection":
+      return {
+        ...base,
+        type: "reflection",
+        minWords: 40,
+        guidingQuestions: [""],
+      };
+    case "enumeration":
+      return {
+        ...base,
+        type: "enumeration",
+        items: blankItems(),
+        requiredCount: 3,
+      };
+    case "sequence":
+      return { ...base, type: "sequence", steps: blankSteps() };
   }
 }
 

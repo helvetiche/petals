@@ -84,7 +84,9 @@ describe("quizDb", () => {
     if (newer.questions[0]!.type === "multiple-choice") {
       newer.questions[0]!.options[0]!.text = "Yes";
       newer.questions[0]!.options[1]!.text = "No";
-      newer.questions[0]!.correctOptionId = newer.questions[0]!.options[0]!.id;
+      newer.questions[0]!.correctOptionIds = [
+        newer.questions[0]!.options[0]!.id,
+      ];
     }
     newer.questions[0]!.imageId = "img_11111111-2222-3333-4444-555555555555";
     await saveDraft({ ...newer, updatedAt: 2000 }, { touch: false });

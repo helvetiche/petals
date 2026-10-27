@@ -53,6 +53,15 @@ export function isQuestionComplete(q: QuizQuestion): boolean {
       const filled = q.pairs.filter((p) => p.left.trim() && p.right.trim());
       return filled.length >= 2;
     }
+    // Open-response slides are complete once there is a prompt; the word target
+    // is guidance for the learner, never a gate.
+    case "essay":
+    case "reflection":
+      return true;
+    case "enumeration":
+      return q.items.some((item) => item.text.trim());
+    case "sequence":
+      return q.steps.filter((step) => step.text.trim()).length >= 2;
   }
 }
 
@@ -81,6 +90,13 @@ export const QUIZ_LIMITS = {
   questionsPerQuiz: 50,
   optionsPerQuestion: 10,
   pairsPerQuestion: 20,
+  /** Enumeration items and ordered steps share the pair budget shape. */
+  itemsPerQuestion: 20,
+  stepsPerQuestion: 20,
+  /** Guiding prompts on a reflection slide. */
+  guidingQuestions: 6,
+  /** Upper bound for the "target words" field, not a storage cap. */
+  minWords: 2000,
   drafts: 20,
 } as const;
 
@@ -99,5 +115,13 @@ export function questionLabel(type: QuestionType): string {
       return "True or False";
     case "matching":
       return "Matching";
+    case "essay":
+      return "Essay";
+    case "reflection":
+      return "Reflection";
+    case "enumeration":
+      return "Enumeration";
+    case "sequence":
+      return "Sequence";
   }
 }

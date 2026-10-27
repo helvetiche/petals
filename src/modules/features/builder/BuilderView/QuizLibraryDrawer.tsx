@@ -8,12 +8,16 @@ import {
   Clock,
   CloudArrowUp,
   DownloadSimple,
+  Feather,
   HardDrive,
   ImageSquare,
   ListChecks,
+  ListNumbers,
   MagnifyingGlass,
+  Notebook,
   Plant,
   ShieldCheck,
+  SortAscending,
   TextAa,
   Trash,
   UploadSimple,
@@ -23,6 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Drawer } from "@/modules/ui/primitives/Drawer/Drawer";
 import { Mascot } from "@/modules/ui/primitives/Mascot";
+import { useToast } from "@/modules/ui/primitives/Toast/toastContext";
 import type { QuestionType, QuizDraft } from "@/modules/core/types";
 import {
   deleteDraft,
@@ -64,6 +69,10 @@ const TYPE_META: Array<{
   { type: "identification", label: "identify", Icon: TextAa },
   { type: "true-false", label: "true or false", Icon: CheckCircle },
   { type: "matching", label: "match", Icon: ArrowsLeftRight },
+  { type: "essay", label: "essay", Icon: Notebook },
+  { type: "reflection", label: "reflection", Icon: Feather },
+  { type: "enumeration", label: "list", Icon: ListNumbers },
+  { type: "sequence", label: "order", Icon: SortAscending },
 ];
 
 /** A backup older than this earns a nudge. */
@@ -84,6 +93,17 @@ function backupLine(lastBackupAt: number | null, hasDrafts: boolean): string {
   }
   return `Last backup ${relativeTime(lastBackupAt)}.`;
 }
+
+function messageFor(err: unknown, fallback: string): string {
+  return err instanceof Error ? err.message : fallback;
+}
+
+/** Muted status wash for a shelf card — the same colour logic as the toaster. */
+const CARD_WASH = {
+  active: { tint: "var(--color-sage-500, #8fa98b)", percent: 14 },
+  ready: { tint: "var(--color-sage-500, #8fa98b)", percent: 8 },
+  draft: { tint: "var(--color-orange-400, #fb923c)", percent: 7 },
+} as const;
 
 function relativeTime(timestamp: number): string {
   const minutes = Math.round((Date.now() - timestamp) / 60000);
@@ -124,7 +144,6 @@ export function QuizLibraryDrawer({
   const [drafts, setDrafts] = useState<DraftSummary[] | null>(null);
   const [status, setStatus] = useState<StorageStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -134,6 +153,33 @@ export function QuizLibraryDrawer({
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
   const reduce = useReducedMotion();
+  const { toast } = useToast();
+
+  const notifyError = useCallback(
+    (title: string, err: unknown, fallback: string) => {
+      toast({
+        title,
+        description: messageFor(err, fallback),
+        tone: "error",
+        mascot: "sad",
+        duration: 8000,
+      });
+    },
+    [toast],
+  );
+
+  const notifySuccess = useCallback(
+    (title: string, description?: string) => {
+      toast({
+        title,
+        description,
+        tone: "success",
+        mascot: "thumbs-up",
+        duration: 6000,
+      });
+    },
+    [toast],
+  );
 
   const readSnapshot = useCallback(async () => {
     const [list, storage] = await Promise.all([
@@ -142,9 +188,6 @@ export function QuizLibraryDrawer({
     ]);
     return { list, storage };
   }, []);
-
-  const messageFor = (err: unknown, fallback: string) =>
-    err instanceof Error ? err.message : fallback;
 
   const applySnapshot = useCallback(
     (list: DraftSummary[], storage: StorageStatus) => {
@@ -167,7 +210,6 @@ export function QuizLibraryDrawer({
         // emergency copy from the alert banner), so re-read it on every open.
         setLastBackupAt(readLastBackupAt());
         setError(null);
-        setNotice(null);
       } catch (err: unknown) {
         if (cancelled) return;
         setError(messageFor(err, "Could not read your saved quizzes."));
@@ -185,7 +227,7 @@ export function QuizLibraryDrawer({
       if (draft) onOpenDraft(draft);
       onClose();
     } catch (err) {
-      setError(messageFor(err, "Could not open that quiz."));
+      notifyError("Couldn't open that quiz", err, "Could not open that quiz.");
     } finally {
       setBusyId(null);
     }
@@ -198,9 +240,13 @@ export function QuizLibraryDrawer({
       await deleteDraft(id);
       const { list, storage } = await readSnapshot();
       applySnapshot(list, storage);
-      setNotice("Quiz deleted.");
+      notifySuccess("Quiz deleted", "It is off your shelf.");
     } catch (err) {
-      setError(messageFor(err, "Could not remove that quiz."));
+      notifyError(
+        "Couldn't remove that quiz",
+        err,
+        "Could not remove that quiz.",
+      );
     } finally {
       setBusyId(null);
     }
@@ -211,10 +257,13 @@ export function QuizLibraryDrawer({
       downloadTextFile(await buildShelfExport());
       markBackedUp();
       setLastBackupAt(Date.now());
-      setNotice("Exported every saved quiz to a file.");
-      setError(null);
+      notifySuccess("Shelf exported", "Every saved quiz is in the file.");
     } catch (err) {
-      setError(messageFor(err, "Could not export your quizzes."));
+      notifyError(
+        "Couldn't export your quizzes",
+        err,
+        "Could not export your quizzes.",
+      );
     }
   }
 
@@ -224,15 +273,19 @@ export function QuizLibraryDrawer({
       const result = await importShelf(await file.text());
       const { list, storage } = await readSnapshot();
       applySnapshot(list, storage);
-      setNotice(
+      notifySuccess(
+        "Backup imported",
         `Imported ${result.imported} ${result.imported === 1 ? "quiz" : "quizzes"}` +
           (result.skipped > 0
             ? ` · kept ${result.skipped} newer ${result.skipped === 1 ? "copy" : "copies"} already here`
             : ""),
       );
-      setError(null);
     } catch (err) {
-      setError(messageFor(err, "Could not import that file."));
+      notifyError(
+        "Couldn't import that file",
+        err,
+        "Could not import that file.",
+      );
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
@@ -305,7 +358,13 @@ export function QuizLibraryDrawer({
               Last save failed: {saveError}
             </p>
           ) : null}
-          <div className="rounded-xl border border-blush-100 bg-blush-50/60 px-3 py-2.5">
+          <div
+            style={{
+              backgroundColor:
+                "color-mix(in srgb, var(--color-sage-500, #8fa98b) 6%, var(--card))",
+            }}
+            className="rounded-xl border border-blush-100 px-3 py-2.5"
+          >
             <div className="flex items-center gap-2 text-[11px] font-medium text-ink-700">
               <HardDrive
                 size={13}
@@ -374,7 +433,11 @@ export function QuizLibraryDrawer({
       {error ? (
         <div
           role="alert"
-          className="mb-3 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2 text-[11.5px] leading-snug text-red-500"
+          style={{
+            backgroundColor:
+              "color-mix(in srgb, var(--color-red-500, #ef4444) 10%, var(--card))",
+          }}
+          className="mb-3 flex items-start gap-2 rounded-xl border border-red-500/25 px-3 py-2 text-[11.5px] leading-snug text-red-500"
         >
           <WarningCircle
             size={14}
@@ -383,20 +446,6 @@ export function QuizLibraryDrawer({
             className="mt-0.5 shrink-0"
           />
           <span>{error}</span>
-        </div>
-      ) : null}
-      {notice && !error ? (
-        <div
-          role="status"
-          className="mb-3 flex items-start gap-2 rounded-xl border border-sage-200 bg-sage-50 px-3 py-2 text-[11.5px] leading-snug text-sage-800"
-        >
-          <CheckCircle
-            size={14}
-            weight="fill"
-            aria-hidden="true"
-            className="mt-0.5 shrink-0"
-          />
-          <span>{notice}</span>
         </div>
       ) : null}
 
@@ -497,7 +546,13 @@ export function QuizLibraryDrawer({
           </div>
 
           {visible.length === 0 ? (
-            <div className="mt-3 rounded-2xl border border-dashed border-blush-200 bg-white px-6 py-10 text-center">
+            <div
+              style={{
+                backgroundColor:
+                  "color-mix(in srgb, var(--color-sage-500, #8fa98b) 6%, var(--card))",
+              }}
+              className="mt-3 rounded-2xl border border-dashed border-blush-200 px-6 py-10 text-center"
+            >
               <span className="mx-auto flex size-10 items-center justify-center rounded-2xl bg-blush-50 text-ink-300 ring-1 ring-blush-200">
                 <MagnifyingGlass size={18} weight="bold" />
               </span>
@@ -519,7 +574,7 @@ export function QuizLibraryDrawer({
                   setQuery("");
                   setFilter("all");
                 }}
-                className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg border border-blush-200 bg-white px-3 text-[11px] font-medium text-ink-700 transition hover:bg-blush-50 active:scale-[0.98]"
+                className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#ffffff] px-3 text-[11px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98]"
               >
                 Show all quizzes
               </button>
@@ -544,6 +599,9 @@ export function QuizLibraryDrawer({
                   const types = TYPE_META.filter(
                     ({ type }) => draft.typeCounts[type] > 0,
                   );
+                  const wash =
+                    CARD_WASH[active ? "active" : ready ? "ready" : "draft"];
+                  const titleId = `quiz-${draft.id}-title`;
 
                   return (
                     <m.li
@@ -565,11 +623,16 @@ export function QuizLibraryDrawer({
                       }
                     >
                       <article
+                        aria-labelledby={titleId}
+                        aria-current={active ? "true" : undefined}
+                        style={{
+                          backgroundColor: `color-mix(in srgb, ${wash.tint} ${wash.percent}%, var(--card))`,
+                        }}
                         className={cn(
-                          "group flex h-full flex-col rounded-2xl border bg-white p-3.5 transition",
+                          "group flex h-full flex-col rounded-2xl border p-3.5 transition",
                           active
                             ? "border-sage-300 ring-1 ring-sage-200"
-                            : "border-black/[0.06] hover:border-blush-300 hover:shadow-[0_12px_28px_-22px_rgba(26,30,29,0.4)]",
+                            : "border-blush-200 hover:border-blush-300 hover:shadow-[0_12px_28px_-22px_rgba(26,30,29,0.4)]",
                         )}
                       >
                         <div className="flex items-start justify-between gap-2">
@@ -621,10 +684,13 @@ export function QuizLibraryDrawer({
                           )}
                         </div>
 
-                        <h3 className="mt-2.5 line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-ink-900">
+                        <h3
+                          id={titleId}
+                          className="mt-2 line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-ink-900"
+                        >
                           {label}
                         </h3>
-                        <p className="mt-1 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-500">
+                        <p className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-500">
                           {draft.preview ||
                             "No prompt yet — open it and plant the first slide."}
                         </p>
@@ -690,8 +756,14 @@ export function QuizLibraryDrawer({
                         </div>
 
                         {confirming ? (
-                          <div className="mt-auto pt-3">
-                            <div className="rounded-lg border border-red-500/25 bg-red-500/[0.07] p-2">
+                          <div className="mt-auto pt-2.5">
+                            <div
+                              style={{
+                                backgroundColor:
+                                  "color-mix(in srgb, var(--color-red-500, #ef4444) 8%, var(--card))",
+                              }}
+                              className="rounded-lg border border-red-500/25 p-2"
+                            >
                               <p className="flex items-start gap-1.5 text-[10.5px] leading-snug text-red-500">
                                 <WarningCircle
                                   size={12}
@@ -706,7 +778,7 @@ export function QuizLibraryDrawer({
                                 <button
                                   type="button"
                                   onClick={() => setConfirmId(null)}
-                                  className="inline-flex h-7 flex-1 items-center justify-center rounded-md border border-blush-200 bg-white text-[10.5px] font-medium text-ink-700 transition hover:bg-blush-50"
+                                  className="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-[#ffffff] text-[10.5px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed]"
                                 >
                                   Keep
                                 </button>
@@ -722,12 +794,12 @@ export function QuizLibraryDrawer({
                             </div>
                           </div>
                         ) : (
-                          <div className="mt-auto flex items-center gap-1.5 pt-3">
+                          <div className="mt-auto flex items-center gap-1.5 pt-2.5">
                             <button
                               type="button"
                               disabled={busyId === draft.id}
                               onClick={() => void handleOpen(draft.id)}
-                              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-sage-800 px-2 text-[11px] font-semibold text-white transition hover:bg-sage-900 active:scale-[0.98] disabled:opacity-40"
+                              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#ffffff] px-2 text-[11px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98] disabled:opacity-40"
                             >
                               {active
                                 ? "Resume"
@@ -757,7 +829,13 @@ export function QuizLibraryDrawer({
       ) : null}
 
       {drafts !== null && count === 0 && !error ? (
-        <div className="rounded-[20px] border border-dashed border-blush-200 bg-white px-6 py-8 text-center sm:py-10">
+        <div
+          style={{
+            backgroundColor:
+              "color-mix(in srgb, var(--color-sage-500, #8fa98b) 6%, var(--card))",
+          }}
+          className="rounded-[20px] border border-dashed border-blush-200 px-6 py-8 text-center sm:py-10"
+        >
           <Mascot expression="sleeping" width={118} glow className="mx-auto" />
           <h3 className="mt-2 text-sm font-semibold tracking-[-0.01em] text-ink-900">
             The shelf is still bare
@@ -770,7 +848,7 @@ export function QuizLibraryDrawer({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-sage-800 px-3.5 text-[12px] font-semibold text-white transition hover:bg-sage-900 active:scale-[0.98]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#ffffff] px-3.5 text-[12px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98]"
             >
               <UploadSimple size={14} weight="bold" aria-hidden="true" />
               Import a backup

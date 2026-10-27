@@ -106,6 +106,12 @@ export function useQuizBuilder(initial?: QuizDraft) {
       if (copy.type === "matching") {
         copy.pairs = copy.pairs.map((p) => ({ ...p, id: uid("pair") }));
       }
+      if (copy.type === "enumeration") {
+        copy.items = copy.items.map((item) => ({ ...item, id: uid("item") }));
+      }
+      if (copy.type === "sequence") {
+        copy.steps = copy.steps.map((step) => ({ ...step, id: uid("step") }));
+      }
       const idx = draft.questions.findIndex((q) => q.id === id);
       const questions = [...draft.questions];
       questions.splice(idx + 1, 0, copy);

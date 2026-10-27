@@ -9,11 +9,15 @@ import {
   CheckCircle,
   Copy,
   DotsSixVertical,
+  Feather,
   ImageSquare,
   Lightbulb,
   ListChecks,
+  ListNumbers,
+  Notebook,
   Plant,
   Plus,
+  SortAscending,
   TextAa,
   Trash,
   X,
@@ -30,6 +34,10 @@ const TYPE_ICON: Record<QuestionType, typeof ListChecks> = {
   identification: TextAa,
   "true-false": CheckCircle,
   matching: ArrowsLeftRight,
+  essay: Notebook,
+  reflection: Feather,
+  enumeration: ListNumbers,
+  sequence: SortAscending,
 };
 
 const TYPE_SHORT: Record<QuestionType, string> = {
@@ -37,6 +45,10 @@ const TYPE_SHORT: Record<QuestionType, string> = {
   identification: "Identify",
   "true-false": "True/False",
   matching: "Match",
+  essay: "Essay",
+  reflection: "Reflect",
+  enumeration: "List",
+  sequence: "Order",
 };
 
 /** Respects the repo's relative `base` (Vercel, Netlify and Capacitor). */
@@ -550,6 +562,10 @@ const ADD_TYPES: QuestionType[] = [
   "identification",
   "true-false",
   "matching",
+  "essay",
+  "reflection",
+  "enumeration",
+  "sequence",
 ];
 
 /**
@@ -607,7 +623,7 @@ function AddSeedlingCard({
                 ? { duration: 0 }
                 : { duration: 0.16, ease: [0.16, 1, 0.3, 1] }
             }
-            className="absolute inset-0 grid grid-cols-2 gap-1 rounded-2xl border border-blush-200 bg-white p-1.5 shadow-[0_14px_32px_-18px_rgba(26,30,29,0.45)]"
+            className="absolute inset-0 grid grid-cols-3 gap-0.5 rounded-2xl border border-blush-200 bg-white p-1 shadow-[0_14px_32px_-18px_rgba(26,30,29,0.45)]"
           >
             {ADD_TYPES.map((type) => {
               const Icon = TYPE_ICON[type];
@@ -620,12 +636,12 @@ function AddSeedlingCard({
                     setOpen(false);
                     onAdd(type);
                   }}
-                  className="flex flex-col items-center justify-center gap-1 rounded-xl text-ink-600 transition hover:bg-sage-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-300"
+                  className="flex flex-col items-center justify-center gap-0.5 rounded-lg text-ink-600 transition hover:bg-sage-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-300"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blush-100 text-sage-700">
-                    <Icon size={14} weight="bold" aria-hidden="true" />
+                  <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blush-100 text-sage-700">
+                    <Icon size={12} weight="bold" aria-hidden="true" />
                   </span>
-                  <span className="text-[11px] font-medium">
+                  <span className="text-[10px] font-medium leading-tight">
                     {TYPE_SHORT[type]}
                   </span>
                 </button>

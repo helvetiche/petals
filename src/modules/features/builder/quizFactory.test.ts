@@ -38,7 +38,7 @@ describe("quizFactory", () => {
     const mc = createQuestion("multiple-choice");
     if (mc.type === "multiple-choice") {
       expect(mc.options).toHaveLength(2);
-      expect(mc.correctOptionId).toBeNull();
+      expect(mc.correctOptionIds).toEqual([]);
     }
     const tf = createQuestion("true-false");
     if (tf.type === "true-false") expect(tf.correctAnswer).toBeNull();
@@ -55,7 +55,10 @@ describe("quizFactory", () => {
       mc.options[0]!.text = "Golgi";
       mc.options[1]!.text = "Ribosome";
       expect(isQuestionComplete(mc)).toBe(false);
-      mc.correctOptionId = mc.options[0]!.id;
+      mc.correctOptionIds = [mc.options[0]!.id];
+      expect(isQuestionComplete(mc)).toBe(true);
+      // Multi-answer is allowed, as long as every marked id is a filled option.
+      mc.correctOptionIds = [mc.options[0]!.id, mc.options[1]!.id];
       expect(isQuestionComplete(mc)).toBe(true);
     }
     const idq = createQuestion("identification");
@@ -74,7 +77,7 @@ describe("quizFactory", () => {
     mc.options[0]!.text = "Golgi";
     mc.options[1]!.text = "Ribosome";
     mc.options.push({ id: "opt_test_third", text: "  golgi " });
-    mc.correctOptionId = mc.options[0]!.id;
+    mc.correctOptionIds = [mc.options[0]!.id];
 
     expect([...duplicateOptionIds(mc.options)].sort()).toEqual(
       [mc.options[0]!.id, mc.options[2]!.id].sort(),
@@ -174,6 +177,45 @@ describe("quizStorage", () => {
 
     question.imageId = "img_" + "x".repeat(200);
     expect(sanitizeDraft(draft).questions[0]?.imageId).toBe("");
+  });
+
+  it("lifts a legacy single correct option into the multi-answer list", () => {
+    const draft = createQuizDraft();
+    const mc = draft.questions[0]!;
+    if (mc.type !== "multiple-choice") throw new Error("wrong type");
+    mc.options[0]!.text = "Golgi";
+    mc.options[1]!.text = "Ribosome";
+    const legacy = {
+      ...draft,
+      questions: [
+        {
+          ...mc,
+          correctOptionId: mc.options[1]!.id,
+          correctOptionIds: undefined,
+        },
+      ],
+    };
+
+    const stored = sanitizeDraft(legacy as never).questions[0]!;
+    if (stored.type !== "multiple-choice") throw new Error("wrong type");
+    expect(stored.correctOptionIds).toEqual([mc.options[1]!.id]);
+    expect("correctOptionId" in stored).toBe(false);
+  });
+
+  it("keeps several correct options and drops ids that no longer exist", () => {
+    const draft = createQuizDraft();
+    const mc = draft.questions[0]!;
+    if (mc.type !== "multiple-choice") throw new Error("wrong type");
+    mc.options[0]!.text = "Golgi";
+    mc.options[1]!.text = "Ribosome";
+    mc.correctOptionIds = [mc.options[0]!.id, mc.options[1]!.id, "opt_gone"];
+
+    const stored = sanitizeDraft(draft).questions[0]!;
+    if (stored.type !== "multiple-choice") throw new Error("wrong type");
+    expect(stored.correctOptionIds).toEqual([
+      mc.options[0]!.id,
+      mc.options[1]!.id,
+    ]);
   });
 
   it("strips a legacy inline image instead of carrying it forward", () => {

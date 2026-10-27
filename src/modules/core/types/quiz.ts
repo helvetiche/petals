@@ -1,5 +1,12 @@
 export type QuestionType =
-  "multiple-choice" | "identification" | "true-false" | "matching";
+  | "multiple-choice"
+  | "identification"
+  | "true-false"
+  | "matching"
+  | "essay"
+  | "reflection"
+  | "enumeration"
+  | "sequence";
 
 export interface ChoiceOption {
   id: string;
@@ -49,11 +56,57 @@ export interface MatchingQuestion extends BaseQuestion {
   pairs: MatchingPair[];
 }
 
+/** One expected item in an enumeration answer. */
+export interface EnumerationItem {
+  id: string;
+  text: string;
+}
+
+/** One step in a sequence — stored in the correct order. */
+export interface SequenceStep {
+  id: string;
+  text: string;
+}
+
+export interface EssayQuestion extends BaseQuestion {
+  type: "essay";
+  /** Soft target for the response, in words. 0 = no target. */
+  minWords: number;
+  /** Author-only model answer — never shown in the learner preview. */
+  sampleAnswer: string;
+}
+
+export interface ReflectionQuestion extends BaseQuestion {
+  type: "reflection";
+  /** Soft target for the response, in words. 0 = no target. */
+  minWords: number;
+  /** Short prompts shown above the response box. */
+  guidingQuestions: string[];
+}
+
+export interface EnumerationQuestion extends BaseQuestion {
+  type: "enumeration";
+  /** The items a complete answer should contain. */
+  items: EnumerationItem[];
+  /** How many items a learner is expected to list. */
+  requiredCount: number;
+}
+
+export interface SequenceQuestion extends BaseQuestion {
+  type: "sequence";
+  /** Authored in the correct order. */
+  steps: SequenceStep[];
+}
+
 export type QuizQuestion =
   | MultipleChoiceQuestion
   | IdentificationQuestion
   | TrueFalseQuestion
-  | MatchingQuestion;
+  | MatchingQuestion
+  | EssayQuestion
+  | ReflectionQuestion
+  | EnumerationQuestion
+  | SequenceQuestion;
 
 export interface QuizDraft {
   id: string;

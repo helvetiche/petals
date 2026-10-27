@@ -1,7 +1,11 @@
 import {
   ArrowsLeftRight,
   CheckCircle,
+  Feather,
   ListChecks,
+  ListNumbers,
+  Notebook,
+  SortAscending,
   TextAa,
 } from "@phosphor-icons/react";
 import type { QuestionType } from "@/modules/core/types";
@@ -36,6 +40,30 @@ const TOOLS: ReadonlyArray<{
     label: "Matching Type",
     hint: "Matching Type — pair this and that",
     icon: ArrowsLeftRight,
+  },
+  {
+    type: "essay",
+    label: "Essay",
+    hint: "Essay — long written response",
+    icon: Notebook,
+  },
+  {
+    type: "reflection",
+    label: "Reflection",
+    hint: "Reflection — personal prompt with nudges",
+    icon: Feather,
+  },
+  {
+    type: "enumeration",
+    label: "Enumeration",
+    hint: "Enumeration — list the expected items",
+    icon: ListNumbers,
+  },
+  {
+    type: "sequence",
+    label: "Sequence",
+    hint: "Sequence — put the steps in order",
+    icon: SortAscending,
   },
 ];
 
