@@ -1,5 +1,22 @@
 import type { Palette } from "@/modules/core/types";
-import { PALETTE_VAR_KEYS } from "@/modules/core/constants/palettes";
+import {
+  DEFAULT_PALETTE_ID,
+  PALETTE_VAR_KEYS,
+  getPaletteById,
+} from "@/modules/core/constants/palettes";
+import { getStored } from "@/modules/core/utils/storage";
+
+export const PALETTE_STORAGE_KEY = "petals-palette";
+
+/**
+ * The stored palette id, validated against the catalogue. Shared by the
+ * palette hook and the pre-render boot path in main.tsx so both read the
+ * same key with the same fallback.
+ */
+export function readStoredPaletteId(): string {
+  const saved = getStored(PALETTE_STORAGE_KEY, DEFAULT_PALETTE_ID);
+  return getPaletteById(saved) ? saved : DEFAULT_PALETTE_ID;
+}
 
 /**
  * Palette utilities — pure, testable, single responsibility.

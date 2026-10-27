@@ -33,9 +33,15 @@ export function isQuestionComplete(q: QuizQuestion): boolean {
   switch (q.type) {
     case "multiple-choice": {
       const filled = q.options.filter((o) => o.text.trim());
+      const correct = new Set(
+        q.options
+          .filter((o) => q.correctOptionIds.includes(o.id) && o.text.trim())
+          .map((o) => o.id),
+      );
       return (
         filled.length >= 2 &&
-        q.correctOptionId !== null &&
+        correct.size > 0 &&
+        correct.size === q.correctOptionIds.length &&
         duplicateOptionIds(q.options).size === 0
       );
     }
@@ -66,6 +72,7 @@ export function quizTotals(draft: QuizDraft): {
 /** Hard caps so a hostile / corrupt localStorage payload can't bloat memory or quota. */
 export const QUIZ_LIMITS = {
   title: 120,
+  description: 280,
   prompt: 2000,
   explanation: 1000,
   option: 500,

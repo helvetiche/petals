@@ -101,8 +101,10 @@ export function useActiveNav(
     return () => window.removeEventListener("storage", onStorage);
   }, [validLabels]);
 
-  // Keep tab title in sync — cheap orientation cue.
+  // Keep tab title in sync — cheap orientation cue. The builder owns its own
+  // title while open (it leads with the material's name), so skip it here.
   useEffect(() => {
+    if (activeNav === "Builder") return;
     if (typeof document !== "undefined") {
       document.title =
         activeNav === "Garden"

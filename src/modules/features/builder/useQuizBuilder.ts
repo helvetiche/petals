@@ -10,17 +10,31 @@ import { uid } from "./quizIds";
 
 type Patch = Partial<QuizQuestion> & { id: string };
 
+/** One removed question, kept until its toast retires or Undo restores it. */
+export type DeletedQuestion = {
+  id: string;
+  question: QuizQuestion;
+  index: number;
+};
+
+/** Match the toast stack: four level-deep undo, no silent pile-up. */
+const MAX_DELETED = 4;
+
 export function useQuizBuilder(initial?: QuizDraft) {
-  const [draft, setDraft] = useState<QuizDraft>(
-    () => initial ?? createQuizDraft(),
+  const [draft, setDraft] = useState<QuizDraft>(() =>
+    initial
+      ? {
+          ...initial,
+          // Drafts stored before covers existed still open cleanly.
+          description: initial.description ?? "",
+          coverImageId: initial.coverImageId ?? "",
+        }
+      : createQuizDraft(),
   );
   const [activeId, setActiveId] = useState<string>(
     () => (initial ?? draft).questions[0]?.id ?? "",
   );
-  const [lastDeleted, setLastDeleted] = useState<{
-    question: QuizQuestion;
-    index: number;
-  } | null>(null);
+  const [deleted, setDeleted] = useState<DeletedQuestion[]>([]);
 
   const activeIndex = useMemo(
     () => draft.questions.findIndex((q) => q.id === activeId),
@@ -37,6 +51,16 @@ export function useQuizBuilder(initial?: QuizDraft) {
 
   const setTitle = useCallback(
     (title: string) => touch({ ...draft, title }),
+    [draft, touch],
+  );
+
+  const setDescription = useCallback(
+    (description: string) => touch({ ...draft, description }),
+    [draft, touch],
+  );
+
+  const setCoverImageId = useCallback(
+    (coverImageId: string) => touch({ ...draft, coverImageId }),
     [draft, touch],
   );
 
@@ -75,9 +99,9 @@ export function useQuizBuilder(initial?: QuizDraft) {
           oldToNew.set(o.id, nid);
           return { ...o, id: nid };
         });
-        if (copy.correctOptionId) {
-          copy.correctOptionId = oldToNew.get(copy.correctOptionId) ?? null;
-        }
+        copy.correctOptionIds = copy.correctOptionIds
+          .map((id) => oldToNew.get(id))
+          .filter((id): id is string => Boolean(id));
       }
       if (copy.type === "matching") {
         copy.pairs = copy.pairs.map((p) => ({ ...p, id: uid("pair") }));
@@ -101,24 +125,35 @@ export function useQuizBuilder(initial?: QuizDraft) {
       touch({ ...draft, questions });
       const fallback = questions[Math.max(0, idx - 1)] ?? questions[0];
       if (fallback) setActiveId(fallback.id);
-      // Autosave makes deletion durable within a second, so the removed slide
-      // is held here for an undo rather than being gone for good.
-      setLastDeleted({ question: removed, index: idx });
+      // Autosave makes deletion durable within a second, so removed slides are
+      // held in a small stack for undo. The oldest falls out once the stack is
+      // full, and it becomes a permanent deletion.
+      setDeleted((prev) =>
+        [...prev, { id: uid("undo"), question: removed, index: idx }].slice(
+          -MAX_DELETED,
+        ),
+      );
     },
     [draft, touch],
   );
 
-  const undoDelete = useCallback(() => {
-    if (!lastDeleted) return;
-    const questions = [...draft.questions];
-    const at = Math.max(0, Math.min(lastDeleted.index, questions.length));
-    questions.splice(at, 0, lastDeleted.question);
-    touch({ ...draft, questions });
-    setActiveId(lastDeleted.question.id);
-    setLastDeleted(null);
-  }, [draft, lastDeleted, touch]);
+  const undoDelete = useCallback(
+    (id: string) => {
+      const entry = deleted.find((d) => d.id === id);
+      if (!entry) return;
+      const questions = [...draft.questions];
+      const at = Math.max(0, Math.min(entry.index, questions.length));
+      questions.splice(at, 0, entry.question);
+      touch({ ...draft, questions });
+      setActiveId(entry.question.id);
+      setDeleted((prev) => prev.filter((d) => d.id !== id));
+    },
+    [draft, deleted, touch],
+  );
 
-  const dismissDelete = useCallback(() => setLastDeleted(null), []);
+  const dismissDelete = useCallback((id: string) => {
+    setDeleted((prev) => prev.filter((d) => d.id !== id));
+  }, []);
 
   const moveQuestion = useCallback(
     (id: string, dir: -1 | 1) => {
@@ -151,14 +186,14 @@ export function useQuizBuilder(initial?: QuizDraft) {
     const fresh = createQuizDraft();
     setDraft(fresh);
     setActiveId(fresh.questions[0]?.id ?? "");
-    setLastDeleted(null);
+    setDeleted([]);
   }, []);
 
   /** Swap in a stored draft — opening one from the shelf. */
   const loadDraft = useCallback((next: QuizDraft) => {
     setDraft(next);
     setActiveId(next.questions[0]?.id ?? "");
-    setLastDeleted(null);
+    setDeleted([]);
   }, []);
 
   return {
@@ -169,13 +204,15 @@ export function useQuizBuilder(initial?: QuizDraft) {
     totals,
     setActiveId,
     setTitle,
+    setDescription,
+    setCoverImageId,
     addQuestion,
     updateQuestion,
     duplicateQuestion,
     deleteQuestion,
     undoDelete,
     dismissDelete,
-    lastDeleted,
+    deleted,
     moveQuestion,
     moveQuestionTo,
     reset,

@@ -1,47 +1,365 @@
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import {
   ArrowLeft,
+  Books,
+  CheckCircle,
+  CircleNotch,
   Eye,
   FloppyDisk,
-  FolderOpen,
+  ImageSquare,
+  List,
   PencilSimple,
+  Trash,
+  WarningCircle,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
+import { useAssetUrl } from "@/modules/features/builder/assetUrls";
+import { useCoverImage } from "@/modules/features/builder/BuilderView/useCoverImage";
+import { ImageCropDialog } from "@/modules/features/builder/BuilderView/ImageCropDialog";
+import { usePopoverDismiss } from "@/modules/hooks/usePopoverDismiss";
+import { QUIZ_LIMITS } from "@/modules/features/builder/quizValidation";
 
 type Props = {
   title: string;
   onTitleChange: (v: string) => void;
+  description: string;
+  onDescriptionChange: (v: string) => void;
   previewing: boolean;
   onTogglePreview: () => void;
   onSave: () => void;
   savedLabel: string;
+  /** When the draft was last written, for the menu's "last saved" readout. */
+  savedAt?: number | null;
+  /** Autosave in flight — only then does the status line appear. */
+  saving?: boolean;
+  /** Last autosave error, mirrored from the drawer/alert surfaces. */
+  saveError?: string | null;
+  /** Quiz cover, shown in the large tile so it can actually be seen. */
+  coverImageId: string;
+  onCoverChange: (id: string) => void;
   onClose: () => void;
   onOpenLibrary: () => void;
 };
 
+const MENU_ITEM_CLASS =
+  "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-left text-[13px] font-medium text-ink-700 transition hover:bg-blush-50 hover:text-ink-900 active:scale-[0.99]";
+
+/** "3h 04m 12s" / "2m 07s" / "9s" — seconds always tick so it feels alive. */
+function formatElapsed(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  if (hours > 0) return `${hours}h ${pad(minutes)}m ${pad(seconds)}s`;
+  if (minutes > 0) return `${minutes}m ${pad(seconds)}s`;
+  return `${seconds}s`;
+}
+
+/**
+ * BuilderTopBar — the workspace header.
+ *
+ * Carries the same botanical language as the app page headers: the Newsreader
+ * display face for the quiz title and a calm, mascot-free action row. The cover
+ * tile doubles as the quiz's identity mark, so the bar earns its height instead
+ * of being a thin toolbar.
+ *
+ * Movement lives behind the hamburger rather than in the bar itself: the quiz
+ * header stays quiet and every action keeps one predictable home.
+ */
 export function BuilderTopBar({
   title,
   onTitleChange,
+  description = "",
+  onDescriptionChange,
   previewing,
   onTogglePreview,
   onSave,
   savedLabel,
+  savedAt = null,
+  saving = false,
+  saveError = null,
+  coverImageId = "",
+  onCoverChange,
   onClose,
   onOpenLibrary,
 }: Props) {
+  const coverUrl = useAssetUrl(coverImageId);
+  const {
+    inputRef,
+    openPicker,
+    acceptFile,
+    removeImage,
+    cropOpen,
+    cropSource,
+    cancelCrop,
+    applyCrop,
+  } = useCoverImage(coverImageId, onCoverChange);
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+  const menuRef = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+
+  usePopoverDismiss({
+    open: menuOpen,
+    onClose: () => setMenuOpen(false),
+    ref: menuRef,
+  });
+
+  // The readout only needs a heartbeat while someone can actually see it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [menuOpen]);
+
+  const toggleMenu = () => {
+    // Re-stamp on open so the first frame is accurate, not up to a second old.
+    setNow(Date.now());
+    setMenuOpen((open) => !open);
+  };
+
+  // The bar itself becomes the cover once its bytes resolve, so the quiz
+  // reads as one image rather than a white strip with a thumbnail.
+  const hasCover = Boolean(coverUrl);
+  const elapsed = savedAt === null ? null : formatElapsed(now - savedAt);
+
+  const run = (action: () => void) => {
+    setMenuOpen(false);
+    action();
+  };
+
   return (
-    <div className="flex shrink-0 items-center gap-2 border-b border-blush-200 bg-white px-3 py-2.5 sm:gap-3 sm:px-5">
-      <button
-        type="button"
-        onClick={onClose}
-        aria-label="Back to Garden"
-        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink-500 transition hover:bg-blush-50 hover:text-ink-900"
-      >
-        <ArrowLeft size={17} weight="bold" />
-      </button>
-      <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sage-700 text-white sm:inline-flex">
-          <PencilSimple size={16} weight="bold" />
-        </span>
+    <div
+      className={cn(
+        "relative flex shrink-0 items-center border-b border-blush-200 px-3 py-2.5 sm:px-5 sm:py-3",
+        hasCover ? "bg-cover bg-center" : "bg-white",
+      )}
+      style={coverUrl ? { backgroundImage: `url("${coverUrl}")` } : undefined}
+    >
+      {/* Theme scrim — fully opaque at the left edge and resolved by 30% of
+          the width, so the title stays on solid colour while the picture owns
+          the rest of the bar. Uses the palette's own card colour. */}
+      {hasCover ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, var(--card) 0%, var(--card) 18%, color-mix(in srgb, var(--card) 55%, transparent) 25%, transparent 30%)",
+          }}
+        />
+      ) : null}
+      <div className="relative z-10 flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
+        {/* Big hamburger — the one door to every builder action. */}
+        <div ref={menuRef} className="relative shrink-0">
+          <button
+            type="button"
+            onClick={toggleMenu}
+            aria-label="Builder menu"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            aria-controls="builder-menu"
+            title="Builder menu"
+            className={cn(
+              "inline-flex h-12 w-12 items-center justify-center rounded-xl ring-1 transition active:scale-[0.96] sm:h-14 sm:w-14",
+              menuOpen
+                ? "bg-ink-900 text-white ring-ink-900"
+                : "bg-white/90 text-ink-700 ring-blush-200 hover:bg-white hover:text-ink-900 hover:ring-blush-300",
+            )}
+          >
+            <List size={26} weight="bold" aria-hidden="true" />
+          </button>
+
+          <AnimatePresence>
+            {menuOpen ? (
+              <m.div
+                key="builder-menu"
+                initial={reduce ? false : { opacity: 0, y: -6, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={
+                  reduce ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.97 }
+                }
+                transition={
+                  reduce ? { duration: 0 } : { duration: 0.16, ease: "easeOut" }
+                }
+                className="absolute left-0 top-full z-50 mt-2 w-[min(17rem,calc(100vw-1.5rem))] origin-top-left"
+              >
+                <div
+                  id="builder-menu"
+                  role="menu"
+                  aria-label="Builder actions"
+                  className="rounded-2xl border border-blush-200 bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(26,30,29,0.45)]"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => run(onOpenLibrary)}
+                    className={MENU_ITEM_CLASS}
+                  >
+                    <Books
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                      className="shrink-0 text-sage-700"
+                    />
+                    Open quizzes
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => run(onTogglePreview)}
+                    className={MENU_ITEM_CLASS}
+                  >
+                    {previewing ? (
+                      <PencilSimple
+                        size={16}
+                        weight="bold"
+                        aria-hidden="true"
+                        className="shrink-0 text-sage-700"
+                      />
+                    ) : (
+                      <Eye
+                        size={16}
+                        weight="bold"
+                        aria-hidden="true"
+                        className="shrink-0 text-sage-700"
+                      />
+                    )}
+                    {previewing ? "Back to editing" : "Preview"}
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => run(onSave)}
+                    className={MENU_ITEM_CLASS}
+                  >
+                    <FloppyDisk
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                      className="shrink-0 text-sage-700"
+                    />
+                    Save draft
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => run(openPicker)}
+                    className={MENU_ITEM_CLASS}
+                  >
+                    <ImageSquare
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                      className="shrink-0 text-sage-700"
+                    />
+                    {coverImageId ? "Change cover image" : "Add cover image"}
+                  </button>
+
+                  {coverImageId ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => run(removeImage)}
+                      className={cn(MENU_ITEM_CLASS, "text-red-500")}
+                    >
+                      <Trash
+                        size={16}
+                        weight="bold"
+                        aria-hidden="true"
+                        className="shrink-0 text-red-500"
+                      />
+                      Remove cover image
+                    </button>
+                  ) : null}
+
+                  <div className="my-1 h-px bg-blush-100" aria-hidden="true" />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => run(onClose)}
+                    className={cn(MENU_ITEM_CLASS, "text-ink-500")}
+                  >
+                    <ArrowLeft
+                      size={16}
+                      weight="bold"
+                      aria-hidden="true"
+                      className="shrink-0 text-ink-400"
+                    />
+                    Back to Garden
+                  </button>
+
+                  {/* Autosave is the promise; this line is its receipt. */}
+                  <div className="mt-1 border-t border-blush-100 px-2.5 pb-1 pt-2">
+                    {saveError ? (
+                      <p className="flex items-center gap-1.5 text-[10.5px] font-medium text-red-500">
+                        <WarningCircle
+                          size={11}
+                          weight="fill"
+                          aria-hidden="true"
+                          className="shrink-0"
+                        />
+                        Last save failed
+                      </p>
+                    ) : saving ? (
+                      <p className="flex items-center gap-1.5 text-[10.5px] font-medium text-ink-500">
+                        <CircleNotch
+                          size={11}
+                          weight="bold"
+                          aria-hidden="true"
+                          className="shrink-0 animate-spin motion-reduce:animate-none"
+                        />
+                        Saving…
+                      </p>
+                    ) : (
+                      <p className="flex items-center gap-1.5 text-[10.5px] leading-relaxed text-ink-500">
+                        <CheckCircle
+                          size={11}
+                          weight="fill"
+                          aria-hidden="true"
+                          className="shrink-0 text-sage-600"
+                        />
+                        <span className="min-w-0 truncate">
+                          Autosave on ·{" "}
+                          <span className="font-medium tabular-nums text-ink-700">
+                            {elapsed
+                              ? `Last saved ${elapsed} ago`
+                              : "Not saved yet"}
+                          </span>
+                        </span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </m.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+
+        {/* Cover mark — only exists once there is a picture to show. */}
+        {coverUrl ? (
+          <div
+            aria-hidden="true"
+            className="relative flex h-12 w-12 shrink-0 items-center justify-center text-white [corner-shape:squircle] sm:h-14 sm:w-14"
+          >
+            <img
+              src={coverUrl}
+              alt=""
+              className="h-full w-full rounded-[30%] object-cover"
+              draggable={false}
+            />
+          </div>
+        ) : null}
+
         <div className="min-w-0 flex-1">
           <label htmlFor="builder-title" className="sr-only">
             Quiz title
@@ -50,49 +368,70 @@ export function BuilderTopBar({
             id="builder-title"
             value={title}
             onChange={(e) => onTitleChange(e.target.value)}
-            placeholder="Untitled garden quiz"
+            placeholder="Untitled Material"
             maxLength={80}
-            className="w-full min-w-0 truncate bg-transparent text-[15px] font-semibold tracking-tight text-ink-900 placeholder:text-ink-300 focus:outline-none sm:text-base"
+            className="w-full min-w-0 truncate bg-transparent font-serif text-[18px] font-semibold leading-tight tracking-[-0.015em] text-ink-900 placeholder:text-ink-300 focus:outline-none sm:text-[21px]"
           />
-          <p role="status" className="truncate text-[11px] text-ink-500">
-            {savedLabel}
-          </p>
+          <label htmlFor="builder-description" className="sr-only">
+            Quiz description
+          </label>
+          <input
+            id="builder-description"
+            value={description}
+            onChange={(e) => onDescriptionChange(e.target.value)}
+            placeholder="Add a short description…"
+            maxLength={QUIZ_LIMITS.description}
+            className="mt-0.5 w-full min-w-0 truncate bg-transparent text-[12px] leading-tight text-ink-500 placeholder:text-ink-300 focus:outline-none"
+          />
+          {/* Quiet by default: the status only surfaces while it has news. */}
+          {saving || saveError ? (
+            <div
+              className={cn(
+                "mt-0.5 flex min-w-0 items-center gap-1 text-[11px]",
+                saveError ? "text-red-500" : "text-ink-500",
+              )}
+            >
+              {saveError ? (
+                <WarningCircle
+                  size={11}
+                  weight="fill"
+                  aria-hidden="true"
+                  className="shrink-0"
+                />
+              ) : (
+                <CircleNotch
+                  size={11}
+                  weight="bold"
+                  aria-hidden="true"
+                  className="shrink-0 animate-spin motion-reduce:animate-none"
+                />
+              )}
+              <p role="status" className="truncate">
+                {saveError ? savedLabel : "Saving…"}
+              </p>
+            </div>
+          ) : null}
         </div>
       </div>
-      <button
-        type="button"
-        onClick={onOpenLibrary}
-        aria-label="Open my quizzes"
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-3 text-[13px] font-medium text-ink-700 ring-1 ring-blush-200 transition hover:bg-blush-50 active:scale-[0.98]"
-      >
-        <FolderOpen size={15} weight="bold" aria-hidden="true" />
-        <span className="hidden sm:inline">My quizzes</span>
-      </button>
-      <button
-        type="button"
-        onClick={onTogglePreview}
-        aria-pressed={previewing}
-        className={cn(
-          "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3 text-[13px] font-medium ring-1 transition active:scale-[0.98]",
-          previewing
-            ? "bg-ink-900 text-white ring-ink-900"
-            : "bg-white text-ink-700 ring-blush-200 hover:bg-blush-50",
-        )}
-      >
-        <Eye size={15} weight="bold" />
-        <span className="hidden sm:inline">
-          {previewing ? "Editing" : "Preview"}
-        </span>
-      </button>
-      <button
-        type="button"
-        onClick={onSave}
-        className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-sage-700 px-3.5 text-[13px] font-medium text-white transition hover:bg-sage-800 active:scale-[0.98]"
-      >
-        <FloppyDisk size={15} weight="bold" />
-        <span className="hidden sm:inline">Save draft</span>
-        <span className="sm:hidden">Save</span>
-      </button>
+
+      {/* Kept mounted outside the menu so the picker survives its exit. */}
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*"
+        className="sr-only"
+        onChange={(e) => {
+          acceptFile(e.target.files?.[0]);
+          // Allow picking the same file again after a cancel.
+          e.target.value = "";
+        }}
+      />
+      <ImageCropDialog
+        open={cropOpen}
+        source={cropSource}
+        onCancel={cancelCrop}
+        onApply={applyCrop}
+      />
     </div>
   );
 }

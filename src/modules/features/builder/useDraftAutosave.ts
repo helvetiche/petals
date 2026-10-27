@@ -46,10 +46,12 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
     latest.current = draft;
 
     // First sight of a draft, or a different one opened: adopt its timestamp so
-    // merely loading something never rewrites it.
+    // merely loading something never rewrites it. The same timestamp seeds the
+    // "last saved" readout, so an opened draft doesn't claim it was never saved.
     if (currentId.current !== draft.id || written.current === null) {
       currentId.current = draft.id;
       written.current = draft.updatedAt;
+      setSavedAt(draft.updatedAt);
       return;
     }
     if (draft.updatedAt === written.current) return;

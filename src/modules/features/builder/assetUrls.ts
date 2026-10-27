@@ -58,5 +58,7 @@ export function useAssetUrl(imageId: string): string | null {
     };
   }, [imageId]);
 
-  return resolved?.id === imageId ? resolved.url : null;
+  // Guard `resolved` itself: older drafts can load with an undefined id, and
+  // `undefined === undefined` would otherwise reach into a null object.
+  return resolved && resolved.id === imageId ? resolved.url : null;
 }

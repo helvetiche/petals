@@ -58,6 +58,17 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
           className="relative overflow-hidden rounded-[20px] border border-blush-200 bg-white shadow-[0_8px_30px_rgba(90,112,96,0.10)]"
           {...dropHandlers}
         >
+          {/* Window chrome — three dots top-left, so the slide reads as a
+              desktop window rather than another form panel. Decorative only. */}
+          <div
+            aria-hidden="true"
+            className="flex h-8 items-center gap-1.5 border-b border-blush-100 bg-blush-50/60 px-4"
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] ring-1 ring-black/5" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] ring-1 ring-black/5" />
+            <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] ring-1 ring-black/5" />
+          </div>
+
           {imageId ? (
             <QuestionImagePreview
               imageId={imageId}

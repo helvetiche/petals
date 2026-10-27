@@ -14,6 +14,7 @@ import {
   sanitizeDraft,
 } from "@/modules/features/builder/quizStorage";
 import { QUIZ_LIMITS } from "@/modules/features/builder/quizValidation";
+import { MATERIAL_ID_PATTERN } from "@/modules/features/builder/materialId";
 import {
   clampOffset,
   coverScale,
@@ -24,6 +25,7 @@ import {
 describe("quizFactory", () => {
   it("creates one starter slide per new draft", () => {
     const draft = createQuizDraft();
+    expect(draft.id).toMatch(MATERIAL_ID_PATTERN);
     expect(draft.title).toBe("Untitled garden quiz");
     expect(draft.questions).toHaveLength(1);
     expect(draft.questions[0]?.type).toBe("multiple-choice");
@@ -35,7 +37,7 @@ describe("quizFactory", () => {
     });
     const mc = createQuestion("multiple-choice");
     if (mc.type === "multiple-choice") {
-      expect(mc.options).toHaveLength(4);
+      expect(mc.options).toHaveLength(2);
       expect(mc.correctOptionId).toBeNull();
     }
     const tf = createQuestion("true-false");
@@ -71,7 +73,7 @@ describe("quizFactory", () => {
     mc.prompt = "Which organelle ships proteins?";
     mc.options[0]!.text = "Golgi";
     mc.options[1]!.text = "Ribosome";
-    mc.options[2]!.text = "  golgi ";
+    mc.options.push({ id: "opt_test_third", text: "  golgi " });
     mc.correctOptionId = mc.options[0]!.id;
 
     expect([...duplicateOptionIds(mc.options)].sort()).toEqual(
@@ -192,6 +194,22 @@ describe("quizStorage", () => {
     const stored = sanitizeDraft({ ...draft, title: "x".repeat(500) });
     expect(stored.title).toHaveLength(QUIZ_LIMITS.title);
     expect(stored.questions).toHaveLength(1);
+  });
+
+  it("keeps a valid cover asset and caps the description", () => {
+    const draft = createQuizDraft();
+    const stored = sanitizeDraft({
+      ...draft,
+      description: "x".repeat(500),
+      coverImageId: "img_abc-123",
+    });
+    expect(stored.description).toHaveLength(QUIZ_LIMITS.description);
+    expect(stored.coverImageId).toBe("img_abc-123");
+
+    expect(
+      sanitizeDraft({ ...draft, coverImageId: "https://example.com/bg.png" })
+        .coverImageId,
+    ).toBe("");
   });
 
   it("reads legacy drafts with the pre-v1 string answer shape", () => {

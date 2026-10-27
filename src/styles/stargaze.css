@@ -137,3 +137,11 @@ html.stargaze {
 .stargaze .builder-shell input[type="checkbox"] {
   accent-color: var(--stargaze-glow, #8fa98b);
 }
+
+/* ── Crash screen (night) — small print ──
+   The 11px hint uses ink-300, which lands around 3.7:1 on a night card. Lift
+   it one step below the body copy so the footer stays readable without
+   competing with the explanation. */
+.stargaze .error-fallback .text-ink-300 {
+  color: rgba(243, 239, 231, 0.55);
+}

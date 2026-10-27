@@ -129,7 +129,19 @@ async function inlineDraftImages(draft: QuizDraft): Promise<unknown> {
     const { imageId: _assetId, ...rest } = question;
     questions.push({ ...rest, image });
   }
-  return { ...draft, questions };
+
+  // The cover follows the same rule: inline it so the file stands alone.
+  const { coverImageId, ...rest } = draft;
+  let cover = "";
+  if (coverImageId) {
+    try {
+      const asset = await readAsset(coverImageId);
+      if (asset) cover = await blobToDataUrl(assetBlob(asset));
+    } catch {
+      // Same graceful degradation as a slide picture.
+    }
+  }
+  return { ...rest, questions, cover };
 }
 
 /**

@@ -4,11 +4,14 @@ import {
   DEFAULT_PALETTE_ID,
   getPaletteById,
 } from "@/modules/core/constants/palettes";
-import { applyPaletteVars } from "@/modules/core/utils/palette";
-import { getStored, persist } from "@/modules/core/utils/storage";
+import {
+  applyPaletteVars,
+  PALETTE_STORAGE_KEY,
+  readStoredPaletteId,
+} from "@/modules/core/utils/palette";
+import { persist } from "@/modules/core/utils/storage";
 import type { Palette } from "@/modules/core/types";
 
-const STORAGE_KEY = "petals-palette";
 const VALID_IDS = PALETTES.map((p) => p.id);
 
 /**
@@ -16,12 +19,9 @@ const VALID_IDS = PALETTES.map((p) => p.id);
  * Isolated hook for reliability — single responsibility: theme state.
  */
 export function usePalette() {
-  const [paletteId, setPaletteId] = useState<string>(() => {
-    if (typeof window === "undefined") return DEFAULT_PALETTE_ID;
-    const saved = getStored(STORAGE_KEY, DEFAULT_PALETTE_ID);
-    if (VALID_IDS.includes(saved)) return saved;
-    return DEFAULT_PALETTE_ID;
-  });
+  const [paletteId, setPaletteId] = useState<string>(() =>
+    typeof window === "undefined" ? DEFAULT_PALETTE_ID : readStoredPaletteId(),
+  );
 
   const palette: Palette | undefined = getPaletteById(paletteId);
 
@@ -36,7 +36,7 @@ export function usePalette() {
   useLayoutEffect(() => {
     if (!palette) return;
     applyPaletteVars(palette);
-    persist(STORAGE_KEY, paletteId);
+    persist(PALETTE_STORAGE_KEY, paletteId);
   }, [palette, paletteId]);
 
   return {

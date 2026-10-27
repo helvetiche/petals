@@ -15,13 +15,13 @@ const TOOLS: ReadonlyArray<{
 }> = [
   {
     type: "multiple-choice",
-    label: "Choice",
-    hint: "Multiple choice — options with one answer",
+    label: "Multiple choice",
+    hint: "Multiple choice — one or more correct options",
     icon: ListChecks,
   },
   {
     type: "identification",
-    label: "Identify",
+    label: "Identification",
     hint: "Identification — short written answer",
     icon: TextAa,
   },
@@ -33,8 +33,8 @@ const TOOLS: ReadonlyArray<{
   },
   {
     type: "matching",
-    label: "Match",
-    hint: "Matching — pair this and that",
+    label: "Matching Type",
+    hint: "Matching Type — pair this and that",
     icon: ArrowsLeftRight,
   },
 ];
@@ -55,7 +55,7 @@ export function ToolsSidebar({ onAdd }: Props) {
   return (
     <nav
       aria-label="Question tools"
-      className="flex shrink-0 flex-row items-center gap-3 overflow-x-auto border-b border-blush-200 bg-white px-3 py-2"
+      className="flex shrink-0 flex-row items-center gap-3 overflow-x-auto border-b border-blush-200 bg-white px-3 py-1.5"
     >
       <ul className="flex flex-row items-center gap-1.5">
         {TOOLS.map((tool) => (

@@ -2,7 +2,7 @@ import { Suspense, useCallback, useEffect, useMemo } from "react";
 import {
   LazyMotion,
   MotionConfig,
-  domAnimation,
+  domMax,
   useReducedMotion,
 } from "motion/react";
 
@@ -15,6 +15,7 @@ import { NAV_ITEMS, ACCOUNT_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
 import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
+import { ToastProvider } from "@/modules/ui/primitives/Toast/Toast";
 import { ActiveView, BuilderView } from "@/ActiveView";
 
 /**
@@ -88,42 +89,44 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <LazyMotion features={domAnimation}>
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
-        >
-          Skip to content
-        </a>
-        <AppShell
-          activeNav={activeNav}
-          setActiveNav={setActiveNav}
-          isDark={night}
-          stargaze={stargaze}
-          onCreateGarden={openBuilder}
-        >
-          <ErrorBoundary label={activeNav} key={activeNav}>
-            <Suspense fallback={<ViewSkeleton view={activeNav} />}>
-              <ActiveView
-                activeNav={activeNav}
-                night={night}
-                reduce={reduce}
-                paletteId={paletteId}
-                setPaletteId={setPaletteId}
-                stargaze={stargaze}
-                toggleStargaze={toggleStargaze}
-                nightDepth={nightDepth}
-                setNightDepth={setNightDepth}
-                setActiveNav={setActiveNav}
-              />
-            </Suspense>
-          </ErrorBoundary>
-        </AppShell>
-        <BuilderView
-          open={activeNav === "Builder"}
-          stargaze={stargaze}
-          onClose={closeBuilder}
-        />
+      <LazyMotion features={domMax}>
+        <ToastProvider>
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium"
+          >
+            Skip to content
+          </a>
+          <AppShell
+            activeNav={activeNav}
+            setActiveNav={setActiveNav}
+            isDark={night}
+            stargaze={stargaze}
+            onCreateGarden={openBuilder}
+          >
+            <ErrorBoundary label={activeNav} key={activeNav}>
+              <Suspense fallback={<ViewSkeleton view={activeNav} />}>
+                <ActiveView
+                  activeNav={activeNav}
+                  night={night}
+                  reduce={reduce}
+                  paletteId={paletteId}
+                  setPaletteId={setPaletteId}
+                  stargaze={stargaze}
+                  toggleStargaze={toggleStargaze}
+                  nightDepth={nightDepth}
+                  setNightDepth={setNightDepth}
+                  setActiveNav={setActiveNav}
+                />
+              </Suspense>
+            </ErrorBoundary>
+          </AppShell>
+          <BuilderView
+            open={activeNav === "Builder"}
+            stargaze={stargaze}
+            onClose={closeBuilder}
+          />
+        </ToastProvider>
       </LazyMotion>
     </MotionConfig>
   );

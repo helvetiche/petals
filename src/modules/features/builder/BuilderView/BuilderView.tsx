@@ -1,12 +1,17 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import { X } from "@phosphor-icons/react";
 import type { QuizDraft } from "@/modules/core/types";
 import { useQuizBuilder } from "@/modules/features/builder/useQuizBuilder";
 import { useDraftAutosave } from "@/modules/features/builder/useDraftAutosave";
 import { useStorageHealth } from "@/modules/features/builder/useStorageHealth";
+import { createQuizDraft } from "@/modules/features/builder/quizFactory";
+import { loadDraft as loadStoredDraft } from "@/modules/features/builder/quizDb";
+import {
+  hashForMaterial,
+  materialIdFromHash,
+} from "@/modules/features/builder/materialId";
 import {
   buildDraftFile,
   downloadTextFile,
@@ -22,6 +27,7 @@ import { QuestionCanvas } from "@/modules/features/builder/BuilderView/QuestionC
 import { BuilderPreview } from "@/modules/features/builder/BuilderView/BuilderPreview";
 import { QuizLibraryDrawer } from "@/modules/features/builder/BuilderView/QuizLibraryDrawer";
 import { StorageAlert } from "@/modules/features/builder/BuilderView/StorageAlert";
+import { useToast } from "@/modules/ui/primitives/Toast/toastContext";
 
 type Props = {
   open: boolean;
@@ -49,32 +55,129 @@ export function BuilderView({
 
   useOverlayDismiss({ open, onClose, panelRef });
 
-  // Autosave is the safety net; this label tells the truth about it. The
-  // banner carries the detail, so the status stays a short state word.
-  const savedLabel = useMemo(() => {
-    if (autosave.error) return "Not saved";
-    if (autosave.saving) return "Saving…";
-    if (autosave.savedAt) {
-      return `Saved ${new Date(autosave.savedAt).toLocaleString([], {
-        month: "short",
-        day: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-      })}`;
-    }
-    return "Saved automatically";
-  }, [autosave.error, autosave.saving, autosave.savedAt]);
+  // Autosave is the safety net, not a status feed. The status line only
+  // appears while saving or when something failed — no permanent "saved"
+  // chatter competing with the quiz title.
+  const savedLabel = autosave.error ? "Not saved" : "";
 
-  const { lastDeleted, dismissDelete, undoDelete } = builder;
+  const { deleted, dismissDelete, undoDelete } = builder;
+  const { toast, dismiss: dismissToast } = useToast();
 
-  // The undo affordance is a safety net for a durable store, so it retires
-  // itself rather than sitting on screen. Declared before the early return
-  // below so the hook order never changes.
+  // Undo closes over the current draft, so its identity changes on every
+  // keystroke. Keep the latest one in a ref — the toast action must stay
+  // stable or the notification would be re-created while typing.
+  const undoRef = useRef(undoDelete);
+  // Deletion id → toast id. Retiring either side retires the other.
+  const deletionToasts = useRef(new Map<string, string>());
+
   useEffect(() => {
-    if (!lastDeleted) return;
-    const timer = window.setTimeout(() => dismissDelete(), 7000);
-    return () => window.clearTimeout(timer);
-  }, [lastDeleted, dismissDelete]);
+    undoRef.current = undoDelete;
+  });
+
+  const handleUndo = useCallback(
+    (deleteId: string) => undoRef.current(deleteId),
+    [],
+  );
+
+  // One toast per removed slide, up to the stack's four slots. Undo restores
+  // that specific slide; letting the toast expire makes the removal final.
+  useEffect(() => {
+    const live = new Set(deleted.map((d) => d.id));
+
+    for (const [deleteId, toastId] of deletionToasts.current) {
+      if (!live.has(deleteId)) {
+        dismissToast(toastId);
+        deletionToasts.current.delete(deleteId);
+      }
+    }
+
+    for (const entry of deleted) {
+      if (deletionToasts.current.has(entry.id)) continue;
+      const toastId = toast({
+        title: "Slide removed",
+        description: entry.question.prompt.trim()
+          ? `“${entry.question.prompt.trim()}” is out of the deck.`
+          : "It is out of the deck — put it back?",
+        tone: "warning",
+        mascot: "shock",
+        duration: 7000,
+        action: { label: "Undo", onClick: () => handleUndo(entry.id) },
+        onDismiss: () => dismissDelete(entry.id),
+      });
+      deletionToasts.current.set(entry.id, toastId);
+    }
+  }, [deleted, toast, dismissToast, handleUndo, dismissDelete]);
+
+  // ── Material route ──────────────────────────────────────────────────
+  // The hash owns which material is open: `#/builder/<id>`. Opening the
+  // builder without an id mints the current draft's id into the URL, and every
+  // shelf pick rewrites it, so each material has its own address.
+  const builderRef = useRef(builder);
+  const resolvingRoute = useRef(false);
+
+  useEffect(() => {
+    builderRef.current = builder;
+  });
+
+  const openMaterial = useCallback(async (id: string) => {
+    resolvingRoute.current = true;
+    try {
+      const stored = await loadStoredDraft(id);
+      // An unknown id is still a material: adopt it rather than silently
+      // swapping the address for a different one.
+      builderRef.current.loadDraft(stored ?? createQuizDraft(id));
+    } catch {
+      // Storage unavailable — keep the address and start a draft under it so
+      // the URL never points somewhere the editor refuses to open.
+      builderRef.current.loadDraft(createQuizDraft(id));
+    } finally {
+      resolvingRoute.current = false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const requested = materialIdFromHash(window.location.hash);
+    if (!requested) {
+      window.history.replaceState(
+        null,
+        "",
+        hashForMaterial(builderRef.current.draft.id),
+      );
+      return;
+    }
+    if (requested !== builderRef.current.draft.id) {
+      void openMaterial(requested);
+    }
+  }, [open, openMaterial]);
+
+  // Keep the address on the draft that is actually open (new draft, shelf pick).
+  useEffect(() => {
+    if (!open || resolvingRoute.current) return;
+    const target = hashForMaterial(builder.draft.id);
+    if (window.location.hash !== target) {
+      window.history.replaceState(null, "", target);
+    }
+  }, [open, builder.draft.id]);
+
+  // A pasted link or back/forward that lands inside the builder.
+  useEffect(() => {
+    if (!open) return;
+    const onHashChange = () => {
+      const requested = materialIdFromHash(window.location.hash);
+      if (!requested || requested === builderRef.current.draft.id) return;
+      void openMaterial(requested);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [open, openMaterial]);
+
+  // The tab names the material being written, not the generic page.
+  useEffect(() => {
+    if (!open) return;
+    const name = builder.draft.title.trim();
+    document.title = name ? `${name} · Garden` : "Builder · Garden";
+  }, [open, builder.draft.title]);
 
   if (typeof document === "undefined") return null;
 
@@ -147,10 +250,17 @@ export function BuilderView({
           <BuilderTopBar
             title={builder.draft.title}
             onTitleChange={builder.setTitle}
+            description={builder.draft.description}
+            onDescriptionChange={builder.setDescription}
             previewing={previewing}
             onTogglePreview={() => setPreviewing((v) => !v)}
             onSave={handleSave}
             savedLabel={savedLabel}
+            savedAt={autosave.savedAt}
+            saving={autosave.saving}
+            saveError={autosave.error}
+            coverImageId={builder.draft.coverImageId}
+            onCoverChange={builder.setCoverImageId}
             onClose={onClose}
             onOpenLibrary={() => setLibraryOpen(true)}
           />
@@ -195,11 +305,9 @@ export function BuilderView({
                 onMove={builder.moveQuestion}
                 onMoveTo={builder.moveQuestionTo}
                 onAddType={builder.addQuestion}
+                stargaze={stargaze}
               />
             )}
-          </div>
-          <div className="shrink-0 border-t border-blush-200 bg-white px-4 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 text-center text-[11px] text-ink-300">
-            Tools up top · seedlings below
           </div>
           <QuizLibraryDrawer
             open={libraryOpen}
@@ -209,40 +317,6 @@ export function BuilderView({
             refreshKey={autosave.savedAt ?? 0}
             saveError={autosave.error}
           />
-
-          {/* Undo for a removed slide — dismissal is automatic, undo is one tap. */}
-          <AnimatePresence>
-            {lastDeleted ? (
-              <m.div
-                key="undo-toast"
-                role="status"
-                initial={reduce ? false : { opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 8 }}
-                transition={{ duration: reduce ? 0 : 0.2 }}
-                className="pointer-events-none absolute inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-[75] flex justify-center px-4"
-              >
-                <div className="pointer-events-auto flex items-center gap-3 rounded-2xl bg-ink-900 px-3.5 py-2.5 text-[12px] font-medium text-white shadow-[0_12px_32px_-12px_rgba(26,30,29,0.7)]">
-                  <span>Slide removed</span>
-                  <button
-                    type="button"
-                    onClick={undoDelete}
-                    className="font-semibold text-white/85 underline underline-offset-2 transition hover:text-white"
-                  >
-                    Undo
-                  </button>
-                  <button
-                    type="button"
-                    onClick={dismissDelete}
-                    aria-label="Dismiss"
-                    className="text-white/50 transition hover:text-white"
-                  >
-                    <X size={13} weight="bold" />
-                  </button>
-                </div>
-              </m.div>
-            ) : null}
-          </AnimatePresence>
         </m.div>
       )}
     </AnimatePresence>,

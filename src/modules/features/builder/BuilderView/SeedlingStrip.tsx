@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import {
@@ -39,6 +39,10 @@ const TYPE_SHORT: Record<QuestionType, string> = {
   matching: "Match",
 };
 
+/** Respects the repo's relative `base` (Vercel, Netlify and Capacitor). */
+const BANNER_DAY_URL = `${import.meta.env.BASE_URL}mascots/banner-bottom-dark.webp`;
+const BANNER_NIGHT_URL = `${import.meta.env.BASE_URL}mascots/banner-bottom.webp`;
+
 /** Short enough to read at a glance — one rule per card, not an essay. */
 const EXAM_TIPS = [
   {
@@ -74,6 +78,8 @@ type Props = {
   onMoveTo: (id: string, toIndex: number) => void;
   /** A question tool was dropped on the bed — add that type. */
   onAddType?: (type: QuestionType) => void;
+  /** Night theme — the banner art flips to the white-ink cut. */
+  stargaze?: boolean;
 };
 
 /**
@@ -90,7 +96,9 @@ export function SeedlingStrip({
   onMove,
   onMoveTo,
   onAddType,
+  stargaze = false,
 }: Props) {
+  const bannerUrl = stargaze ? BANNER_NIGHT_URL : BANNER_DAY_URL;
   const [dragId, setDragId] = useState<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const [toolOver, setToolOver] = useState(false);
@@ -98,8 +106,23 @@ export function SeedlingStrip({
   const [tipOpen, setTipOpen] = useState(false);
   const [tipIndex, setTipIndex] = useState(0);
   const tipRef = useRef<HTMLDivElement>(null);
+  const bedRef = useRef<HTMLOListElement>(null);
+  const prevCount = useRef(questions.length);
   const reduce = useReducedMotion();
   const tip = EXAM_TIPS[tipIndex];
+
+  // New seedlings are appended on the right; keep them in view instead of
+  // leaving the user to hunt for the card that was just created.
+  useEffect(() => {
+    const bed = bedRef.current;
+    if (questions.length > prevCount.current && bed) {
+      bed.scrollTo({
+        left: bed.scrollWidth,
+        behavior: reduce ? "auto" : "smooth",
+      });
+    }
+    prevCount.current = questions.length;
+  }, [questions.length, reduce]);
 
   // Mascot tip is a real disclosure: click, tap, Escape and outside-press all
   // work, and Escape won't take the builder down with it.
@@ -160,6 +183,12 @@ export function SeedlingStrip({
           className="pointer-events-none absolute inset-1 z-30 rounded-xl border-2 border-dashed border-sage-400"
         />
       )}
+      {/* Minimal halo under the banner art so the mascot sits in light rather
+          than floating on a flat bed. Palette-aware via `.mascot-glow`. */}
+      <span
+        aria-hidden="true"
+        className="mascot-glow pointer-events-none absolute -right-6 bottom-1 z-0 h-[150px] w-[220px] opacity-70"
+      />
       {/* Bedsitter mascot — perched on the top edge, outside the bed itself,
           so she never competes with the seedlings for room. She is also the
           way into a short exam-writing tip, since the builder is where it
@@ -178,10 +207,18 @@ export function SeedlingStrip({
           className="block cursor-pointer select-none rounded-2xl outline-none transition-transform hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-sage-300 focus-visible:ring-offset-2 active:translate-y-0"
         >
           <span className="block lg:hidden">
-            <Mascot expression="happy-laying-down" width={84} />
+            <Mascot
+              expression="happy-laying-down"
+              width={84}
+              className="-scale-x-100"
+            />
           </span>
           <span className="hidden lg:block">
-            <Mascot expression="happy-laying-down" width={132} />
+            <Mascot
+              expression="happy-laying-down"
+              width={132}
+              className="-scale-x-100"
+            />
           </span>
         </button>
         <AnimatePresence>
@@ -279,7 +316,19 @@ export function SeedlingStrip({
             }
             className="overflow-hidden"
           >
-            <ol className="flex gap-2 overflow-x-auto pb-1 pt-2">
+            <ol
+              ref={bedRef}
+              className="relative z-10 flex gap-2 overflow-x-auto pb-1 pt-2"
+              style={{
+                // Banner art anchors to the right so an empty bed still feels
+                // tended; cards paint over it as the row fills up. Day mode
+                // needs the dark-ink cut, night the white-ink one.
+                backgroundImage: `url("${bannerUrl}")`,
+                backgroundPosition: "right center",
+                backgroundRepeat: "no-repeat",
+                backgroundSize: "auto 130%",
+              }}
+            >
               {questions.map((q, i) => {
                 const Icon = TYPE_ICON[q.type];
                 const selected = q.id === activeId;

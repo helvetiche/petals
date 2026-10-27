@@ -106,9 +106,10 @@ const FILTERS: Array<{ id: ShelfFilter; label: string }> = [
 /**
  * QuizLibraryDrawer — the learner's shelf.
  *
- * The list is the product, so the drawer leads with shelf health (readiness,
- * marks, slide mix), keeps portability one tap away, then shows each quiz as a
- * small seed packet: what it covers, how complete it is, and where to pick it
+ * Uses the page-header language from Garden / My Shelf so opening it feels like
+ * visiting a page, not a utility panel. The list is the product: search and
+ * readiness filters keep portability one tap away, then each quiz reads as a
+ * small seed packet — what it covers, how complete it is, and where to pick it
  * back up. Deletes take two steps and removal is never one click.
  */
 export function QuizLibraryDrawer({
@@ -239,22 +240,10 @@ export function QuizLibraryDrawer({
 
   const count = drafts?.length ?? 0;
 
-  const stats = useMemo(() => {
+  const shelfCounts = useMemo(() => {
     const list = drafts ?? [];
-    const readyQuizzes = list.filter(isReady).length;
-    const slides = list.reduce((sum, draft) => sum + draft.questionCount, 0);
-    const readySlides = list.reduce((sum, draft) => sum + draft.readyCount, 0);
-    const points = list.reduce((sum, draft) => sum + draft.totalPoints, 0);
-    const images = list.reduce((sum, draft) => sum + draft.imageCount, 0);
-    return {
-      readyQuizzes,
-      inProgress: list.length - readyQuizzes,
-      slides,
-      readySlides,
-      points,
-      images,
-      percent: slides > 0 ? Math.round((readySlides / slides) * 100) : 0,
-    };
+    const ready = list.filter(isReady).length;
+    return { all: list.length, ready, inProgress: list.length - ready };
   }, [drafts]);
 
   const visible = useMemo(() => {
@@ -272,9 +261,9 @@ export function QuizLibraryDrawer({
   }, [drafts, filter, query]);
 
   const filterCount: Record<ShelfFilter, number> = {
-    all: count,
-    "in-progress": stats.inProgress,
-    ready: stats.readyQuizzes,
+    all: shelfCounts.all,
+    "in-progress": shelfCounts.inProgress,
+    ready: shelfCounts.ready,
   };
 
   const usagePercent =
@@ -287,14 +276,17 @@ export function QuizLibraryDrawer({
       open={open}
       onClose={onClose}
       title="My quizzes"
-      description={
-        drafts === null
-          ? "Reading your shelf…"
-          : count === 0
-            ? "Nothing saved on this device yet"
-            : `${count} saved ${count === 1 ? "quiz" : "quizzes"} · ${stats.slides} ${
-                stats.slides === 1 ? "slide" : "slides"
-              }`
+      description="Your saved quizzes — pick up where you left off."
+      headerVariant="page"
+      mascot={
+        <>
+          <span className="block sm:hidden">
+            <Mascot expression="shelf-happy" width={52} glow />
+          </span>
+          <span className="hidden sm:block">
+            <Mascot expression="shelf-happy" width={80} glow />
+          </span>
+        </>
       }
       closeLabel="Close my quizzes"
       elevated
@@ -410,7 +402,7 @@ export function QuizLibraryDrawer({
 
       {drafts === null ? (
         <div className="space-y-3" aria-hidden="true">
-          <div className="h-[112px] animate-pulse rounded-[20px] bg-blush-50 motion-reduce:animate-none" />
+          <div className="h-9 animate-pulse rounded-xl bg-blush-50 motion-reduce:animate-none" />
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="h-[190px] animate-pulse rounded-2xl bg-blush-50 motion-reduce:animate-none" />
             <div className="h-[190px] animate-pulse rounded-2xl bg-blush-50 motion-reduce:animate-none" />
@@ -423,56 +415,8 @@ export function QuizLibraryDrawer({
 
       {drafts && count > 0 ? (
         <>
-          {/* Shelf health — the drawer's one dashboard moment. */}
-          <section
-            aria-label="Shelf overview"
-            className="relative overflow-hidden rounded-[20px] border border-blush-200 bg-blush-50/60 px-4 py-4 sm:px-5"
-          >
-            <div className="flex items-center gap-3 sm:gap-4">
-              <span className="shrink-0">
-                <Mascot expression="shelf-happy" width={76} />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-ink-300">
-                  Shelf health
-                </p>
-                <p className="mt-0.5 truncate text-[15px] font-semibold tracking-[-0.01em] text-ink-900">
-                  {stats.readySlides} of {stats.slides} slides exam-ready
-                </p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-ink-500">
-                  {stats.readyQuizzes}{" "}
-                  {stats.readyQuizzes === 1 ? "quiz" : "quizzes"} ready ·{" "}
-                  {stats.points} pts · {stats.images}{" "}
-                  {stats.images === 1 ? "picture" : "pictures"}
-                </p>
-                <div
-                  className="mt-2 h-1.5 overflow-hidden rounded-full bg-blush-200"
-                  aria-hidden="true"
-                >
-                  <div
-                    className="h-full rounded-full bg-sage-500 transition-[width] duration-500"
-                    style={{ width: `${stats.percent}%` }}
-                  />
-                </div>
-              </div>
-              <div
-                aria-hidden="true"
-                className="relative hidden size-[68px] shrink-0 rounded-full sm:block"
-                style={{
-                  background: `conic-gradient(var(--color-sage-500) ${stats.percent}%, var(--color-blush-200) 0)`,
-                }}
-              >
-                <div className="absolute inset-[6px] flex items-center justify-center rounded-full bg-white">
-                  <span className="text-[15px] font-semibold tabular-nums tracking-tight text-ink-900">
-                    {stats.percent}%
-                  </span>
-                </div>
-              </div>
-            </div>
-          </section>
-
           {/* Search + portability. */}
-          <div className="mt-4">
+          <div>
             <label className="relative block">
               <span className="sr-only">Search saved quizzes</span>
               <MagnifyingGlass

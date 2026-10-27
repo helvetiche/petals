@@ -6,11 +6,10 @@ import type {
   QuizQuestion,
 } from "@/modules/core/types";
 import { uid } from "./quizIds";
+import { createMaterialId } from "./materialId";
 
 function blankOptions(): ChoiceOption[] {
   return [
-    { id: uid("opt"), text: "" },
-    { id: uid("opt"), text: "" },
     { id: uid("opt"), text: "" },
     { id: uid("opt"), text: "" },
   ];
@@ -40,7 +39,7 @@ export function createQuestion(type: QuestionType): QuizQuestion {
         ...base,
         type: "multiple-choice",
         options,
-        correctOptionId: null,
+        correctOptionIds: [],
       };
     }
     case "identification":
@@ -57,11 +56,13 @@ export function createQuestion(type: QuestionType): QuizQuestion {
   }
 }
 
-export function createQuizDraft(): QuizDraft {
+export function createQuizDraft(id?: string): QuizDraft {
   const now = Date.now();
   return {
-    id: uid("quiz"),
+    id: id ?? createMaterialId(),
     title: "Untitled garden quiz",
+    description: "",
+    coverImageId: "",
     questions: [createQuestion("multiple-choice")],
     createdAt: now,
     updatedAt: now,

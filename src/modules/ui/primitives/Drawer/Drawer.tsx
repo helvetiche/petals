@@ -6,6 +6,7 @@ import * as m from "motion/react-m";
 import { X } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
+import { Butterfly } from "@/modules/ui/primitives/Butterfly";
 import { Overlay } from "@/modules/ui/primitives/Overlay/Overlay";
 
 export type DrawerProps = {
@@ -18,11 +19,15 @@ export type DrawerProps = {
   children: ReactNode;
   /** Pinned below the scroll area, outside the body's overflow context. */
   footer?: ReactNode;
+  /** Optional decorative mascot in the header, left of the close button. */
+  mascot?: ReactNode;
   /** Edge the panel slides in from. */
   side?: "right" | "left";
   closeLabel?: string;
   /** Sit above another overlay (e.g. a drawer opened from the quiz builder). */
   elevated?: boolean;
+  /** `compact` is the default drawer title; `page` mirrors the app page headers. */
+  headerVariant?: "compact" | "page";
   className?: string;
   bodyClassName?: string;
 };
@@ -45,9 +50,11 @@ export function Drawer({
   description,
   children,
   footer,
+  mascot,
   side = "right",
   closeLabel = "Close panel",
   elevated = false,
+  headerVariant = "compact",
   className,
   bodyClassName,
 }: DrawerProps) {
@@ -57,6 +64,7 @@ export function Drawer({
   const panelRef = useRef<HTMLDivElement>(null);
   // Above the quiz builder's full-screen panel when opened from inside it.
   const layer = elevated ? "z-[80]" : "z-50";
+  const pageHeader = headerVariant === "page";
 
   useOverlayDismiss({
     open,
@@ -102,19 +110,34 @@ export function Drawer({
               <div className="min-w-0 flex-1">
                 <h2
                   id={titleId}
-                  className="text-[17px] font-semibold tracking-tight text-ink-900"
+                  className={cn(
+                    "text-[17px] font-semibold tracking-tight text-ink-900",
+                    pageHeader &&
+                      "relative inline-block pr-6 font-serif text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[32px]",
+                  )}
                 >
                   {title}
+                  {pageHeader ? (
+                    <span className="pointer-events-none absolute -right-6 -top-4">
+                      <Butterfly reduce={reduce} />
+                    </span>
+                  ) : null}
                 </h2>
                 {description && (
                   <p
                     id={descId}
-                    className="mt-1 text-[13px] leading-relaxed text-ink-500"
+                    className={cn(
+                      "mt-1 text-[13px] leading-relaxed text-ink-500",
+                      pageHeader && "mt-1.5 max-w-[42ch] text-[13px]",
+                    )}
                   >
                     {description}
                   </p>
                 )}
               </div>
+              {mascot ? (
+                <div className="shrink-0 self-center">{mascot}</div>
+              ) : null}
               <button
                 type="button"
                 onClick={onClose}

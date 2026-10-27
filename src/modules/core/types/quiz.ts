@@ -24,7 +24,8 @@ interface BaseQuestion {
 export interface MultipleChoiceQuestion extends BaseQuestion {
   type: "multiple-choice";
   options: ChoiceOption[];
-  correctOptionId: string | null;
+  /** One or more correct option ids — multi-answer is supported. */
+  correctOptionIds: string[];
 }
 
 export interface AcceptedAnswer {
@@ -57,6 +58,10 @@ export type QuizQuestion =
 export interface QuizDraft {
   id: string;
   title: string;
+  /** Short blurb shown with the cover in the learner preview. */
+  description: string;
+  /** Id of the quiz's background image in the asset store. Empty = none. */
+  coverImageId: string;
   questions: QuizQuestion[];
   createdAt: number;
   updatedAt: number;

@@ -1,4 +1,5 @@
 import {
+  Check,
   Copy,
   ListChecks,
   Plus,
@@ -25,7 +26,7 @@ export function MultipleChoiceEditor({
       <div className="mb-2 flex items-center justify-between">
         <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-500">
           <ListChecks size={13} weight="bold" aria-hidden="true" />
-          Options · tap to mark answer
+          Options · tap to mark answers
         </p>
         {q.options.length < 6 && (
           <button
@@ -44,16 +45,24 @@ export function MultipleChoiceEditor({
       </div>
       <ul className="grid grid-cols-2 gap-2 max-[420px]:grid-cols-1">
         {q.options.map((opt, i) => {
-          const correct = q.correctOptionId === opt.id;
+          const correct = q.correctOptionIds.includes(opt.id);
           return (
             <li
               key={opt.id}
               className={cn(
-                "flex items-center gap-2 rounded-2xl border p-2 transition",
+                "flex items-center gap-2 rounded-2xl border border-dashed p-2 transition",
                 correct
                   ? "border-sage-400 bg-sage-50"
                   : "border-blush-200 bg-white",
               )}
+              style={
+                correct
+                  ? {
+                      boxShadow:
+                        "0 0 0 1px color-mix(in srgb, var(--color-sage-300) 70%, transparent), 0 0 20px -6px color-mix(in srgb, var(--color-sage-500) 55%, transparent)",
+                    }
+                  : undefined
+              }
             >
               <span className="relative shrink-0">
                 <button
@@ -61,7 +70,9 @@ export function MultipleChoiceEditor({
                   onClick={() =>
                     onUpdate({
                       id: q.id,
-                      correctOptionId: opt.id,
+                      correctOptionIds: correct
+                        ? q.correctOptionIds.filter((id) => id !== opt.id)
+                        : [...q.correctOptionIds, opt.id],
                     } as Partial<MultipleChoiceQuestion> & {
                       id: string;
                     })
@@ -77,6 +88,7 @@ export function MultipleChoiceEditor({
                 >
                   {LETTERS[i] ?? i + 1}
                 </button>
+                {correct ? <OptionBadge tone="correct" /> : null}
                 {!opt.text.trim() ? (
                   <OptionBadge tone="empty" />
                 ) : duplicates.has(opt.id) ? (
@@ -109,8 +121,9 @@ export function MultipleChoiceEditor({
                     onUpdate({
                       id: q.id,
                       options: q.options.filter((o) => o.id !== opt.id),
-                      correctOptionId:
-                        q.correctOptionId === opt.id ? null : q.correctOptionId,
+                      correctOptionIds: q.correctOptionIds.filter(
+                        (id) => id !== opt.id,
+                      ),
                     } as Partial<MultipleChoiceQuestion> & { id: string })
                   }
                   className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-300 transition hover:bg-red-50 hover:text-red-600"
@@ -122,16 +135,17 @@ export function MultipleChoiceEditor({
           );
         })}
       </ul>
-      {q.correctOptionId === null && (
+      {q.correctOptionIds.length === 0 && (
         <p className="mt-2 text-[12px] text-ink-500">
-          Pick the correct option — learners see one right answer.
+          Pick at least one correct option — learners can see more than one
+          right answer.
         </p>
       )}
     </div>
   );
 }
 
-type BadgeTone = "empty" | "duplicate";
+type BadgeTone = "empty" | "duplicate" | "correct";
 
 const BADGE_COPY: Record<BadgeTone, { title: string; detail: string }> = {
   empty: {
@@ -142,28 +156,39 @@ const BADGE_COPY: Record<BadgeTone, { title: string; detail: string }> = {
     title: "Duplicate answer",
     detail: "Another option already says this. Keep each one unique.",
   },
+  correct: {
+    title: "Correct answer",
+    detail: "Learners can pick this one — mark more than one when it fits.",
+  },
 };
 
 /**
  * OptionBadge — status mark pinned to an option's letter circle. Red means the
- * option has no text yet; orange means it repeats another option. Hovering
- * pops a small explainer card; the same copy reaches assistive tech through the
- * badge's own label.
+ * option has no text yet; orange means it repeats another option; green means
+ * it is part of the answer key. Hovering pops a small explainer card; the same
+ * copy reaches assistive tech through the badge's own label.
  */
 function OptionBadge({ tone }: { tone: BadgeTone }) {
   const { title, detail } = BADGE_COPY[tone];
-  const Icon = tone === "duplicate" ? Copy : WarningCircle;
+  const Icon =
+    tone === "duplicate" ? Copy : tone === "correct" ? Check : WarningCircle;
+  const isCorrect = tone === "correct";
 
   return (
     <span
       role="img"
       aria-label={`${title}. ${detail}`}
       className={cn(
-        "group/badge absolute -bottom-1 -right-1 flex h-[15px] w-[15px] cursor-help items-center justify-center rounded-full text-[10px] font-bold leading-none text-white",
-        tone === "duplicate" ? "bg-orange-500" : "bg-red-500",
+        "group/badge absolute flex h-[15px] w-[15px] cursor-help items-center justify-center rounded-full text-[10px] font-bold leading-none text-white",
+        isCorrect ? "-right-1 -top-1 ring-2 ring-white" : "-bottom-1 -right-1",
+        tone === "duplicate"
+          ? "bg-orange-500"
+          : isCorrect
+            ? "bg-sage-600"
+            : "bg-red-500",
       )}
     >
-      !
+      {isCorrect ? <Check size={9} weight="bold" /> : "!"}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute left-full top-0 z-20 ml-2.5 w-max max-w-[180px] origin-left scale-90 opacity-0 transition-all duration-150 ease-out group-hover/badge:scale-100 group-hover/badge:opacity-100 sm:max-w-[232px] motion-reduce:transition-none"
@@ -175,7 +200,9 @@ function OptionBadge({ tone }: { tone: BadgeTone }) {
                 "flex h-5 w-5 shrink-0 items-center justify-center rounded-full",
                 tone === "duplicate"
                   ? "bg-orange-500/25 text-orange-200"
-                  : "bg-red-500/25 text-red-200",
+                  : isCorrect
+                    ? "bg-sage-500/25 text-sage-200"
+                    : "bg-red-500/25 text-red-200",
               )}
             >
               <Icon size={12} weight="fill" aria-hidden="true" />

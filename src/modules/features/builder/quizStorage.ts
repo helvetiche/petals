@@ -1,5 +1,6 @@
 import type { QuizDraft, QuizQuestion } from "@/modules/core/types";
 import { uid } from "./quizIds";
+import { createMaterialId } from "./materialId";
 import { QUIZ_LIMITS, truncateText } from "./quizValidation";
 
 /**
@@ -79,17 +80,37 @@ function sanitizeQuestion(raw: QuizQuestion): QuizQuestion {
         : 0,
   };
   switch (q.type) {
-    case "multiple-choice":
-      return {
-        ...q,
-        ...base,
-        options: Array.isArray(q.options)
-          ? q.options.slice(0, QUIZ_LIMITS.optionsPerQuestion).map((o) => ({
-              id: typeof o.id === "string" ? o.id.slice(0, 64) : uid("opt"),
-              text: truncateText(o.text, QUIZ_LIMITS.option),
-            }))
-          : [],
+    case "multiple-choice": {
+      const options = Array.isArray(q.options)
+        ? q.options.slice(0, QUIZ_LIMITS.optionsPerQuestion).map((o) => ({
+            id: typeof o.id === "string" ? o.id.slice(0, 64) : uid("opt"),
+            text: truncateText(o.text, QUIZ_LIMITS.option),
+          }))
+        : [];
+      // Multi-answer is the current shape; a single `correctOptionId` from an
+      // earlier session is lifted into a one-item list.
+      const legacy = q as {
+        correctOptionId?: unknown;
+        correctOptionIds?: unknown;
       };
+      const rawIds = Array.isArray(legacy.correctOptionIds)
+        ? legacy.correctOptionIds
+        : typeof legacy.correctOptionId === "string"
+          ? [legacy.correctOptionId]
+          : [];
+      const existing = new Set(options.map((o) => o.id));
+      const correctOptionIds = [
+        ...new Set(
+          rawIds.filter(
+            (id): id is string => typeof id === "string" && existing.has(id),
+          ),
+        ),
+      ];
+      const { correctOptionId: _legacy, ...rest } = q as typeof q & {
+        correctOptionId?: unknown;
+      };
+      return { ...rest, ...base, options, correctOptionIds };
+    }
     case "identification":
       return {
         ...q,
@@ -122,8 +143,15 @@ export function sanitizeDraft(draft: QuizDraft): QuizDraft {
     id:
       typeof draft.id === "string" && draft.id
         ? draft.id.slice(0, 64)
-        : uid("quiz"),
+        : createMaterialId(),
     title: truncateText(draft.title, QUIZ_LIMITS.title),
+    description: truncateText(
+      (draft as { description?: unknown }).description,
+      QUIZ_LIMITS.description,
+    ),
+    coverImageId: sanitizeImageId(
+      (draft as { coverImageId?: unknown }).coverImageId,
+    ),
     questions: Array.isArray(draft.questions)
       ? draft.questions
           .slice(0, QUIZ_LIMITS.questionsPerQuiz)

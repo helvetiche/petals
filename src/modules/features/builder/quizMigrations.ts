@@ -67,7 +67,18 @@ export async function adoptInlineImages(
         converted.push(rest);
       }
     }
-    prepared.push({ ...raw, questions: converted });
+
+    // A cover travels inline too (see `inlineDraftImages`).
+    const { cover, ...rest } = raw as { cover?: unknown };
+    const coverImageId =
+      typeof cover === "string" && cover.startsWith("data:image/")
+        ? await putAsset(dataUrlToBlob(cover))
+        : undefined;
+    prepared.push({
+      ...rest,
+      questions: converted,
+      ...(coverImageId ? { coverImageId } : {}),
+    });
   }
   return prepared;
 }

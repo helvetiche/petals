@@ -35,7 +35,7 @@ export function ErrorFallback({
 
   if (isPage) {
     return (
-      <div className="flex min-h-dvh flex-col items-center justify-center bg-[var(--background)] px-5 py-12 text-ink-900">
+      <div className="error-fallback flex min-h-dvh flex-col items-center justify-center bg-[var(--background)] px-5 py-12 text-ink-900">
         <div className="flex w-full max-w-[480px] flex-col items-center">
           <Mascot
             expression="shock"

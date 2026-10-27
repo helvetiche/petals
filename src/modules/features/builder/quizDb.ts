@@ -117,6 +117,7 @@ export async function deleteDraft(id: string): Promise<void> {
     for (const question of draft.questions) {
       if (question.imageId) await deleteAsset(question.imageId);
     }
+    if (draft.coverImageId) await deleteAsset(draft.coverImageId);
   }
   await removeOne(connection, DRAFTS, id);
 }

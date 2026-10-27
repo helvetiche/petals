@@ -2,7 +2,8 @@ import { StrictMode } from "react";
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { usePalette } from "@/modules/hooks/usePalette";
-import { applyThemeState, useStargaze } from "@/modules/hooks/useStargaze";
+import { useStargaze } from "@/modules/hooks/useStargaze";
+import { applyThemeState } from "@/modules/core/utils/theme";
 import { getPaletteById } from "@/modules/core/constants/palettes";
 import { applyPaletteVars } from "@/modules/core/utils/palette";
 import {
@@ -41,13 +42,29 @@ describe("theme fresh mount", () => {
     });
 
     const sky = getStargazeColors("lavender-dream", STARGAZE_DEFAULT_DEPTH);
+    const palette = getPaletteById("lavender-dream")!;
     expect(inline("--background")).toBe(sky.sky);
     expect(inline("--border")).toBe(sky.border);
     expect(inline("--color-blush-200")).toBe(sky.border);
     expect(inline("--color-sage-200")).toBe(sky.border);
     expect(inline("--card")).toBe(sky.card);
     expect(inline("--foreground")).toBe("#F3EFE7");
+    expect(inline("--color-ink-900")).toBe("#F3EFE7");
+    // Accent ramp stays the palette's own, so buttons follow the theme.
+    expect(inline("--color-sage-700")).toBe(palette.vars["--color-sage-700"]);
     expect(document.documentElement.classList.contains("stargaze")).toBe(true);
+  });
+
+  it("establishes the palette accent on a cold night boot (pre-render)", () => {
+    // Simulates main.tsx applying the stored theme before React mounts, so a
+    // crash during the first render still lands on a fully themed screen.
+    applyThemeState(true, "deep-violet", STARGAZE_DEFAULT_DEPTH);
+
+    const palette = getPaletteById("deep-violet")!;
+    const sky = getStargazeColors("deep-violet", STARGAZE_DEFAULT_DEPTH);
+    expect(inline("--background")).toBe(sky.sky);
+    expect(inline("--color-ink-900")).toBe("#F3EFE7");
+    expect(inline("--color-sage-700")).toBe(palette.vars["--color-sage-700"]);
   });
 
   it("mounts a clean day token set when stargaze is stored off", () => {

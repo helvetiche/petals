@@ -6,6 +6,29 @@ import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
 import { logger } from "@/modules/core/utils/logger";
 import { reportWebVitals } from "@/modules/core/utils/webVitals";
 import { getPlatform, isNative } from "@/modules/core/utils/platform";
+import { readStoredPaletteId } from "@/modules/core/utils/palette";
+import { applyThemeState } from "@/modules/core/utils/theme";
+import {
+  readStoredDepth,
+  readStoredStargaze,
+} from "@/modules/core/constants/stargaze";
+
+/**
+ * The theme used to be established only by the palette / Stargaze layout
+ * effects inside App. If App threw during its first render those effects never
+ * ran, so the root error screen rendered against a half-applied theme: the
+ * pre-paint night sky from index.html with the stylesheet's day ink scale and
+ * the default green accent (dark heading on a dark card, green buttons under a
+ * violet palette). Establish the full token set before React mounts so any
+ * crash screen is already on-theme.
+ */
+function applyStoredTheme(): void {
+  applyThemeState(
+    readStoredStargaze(),
+    readStoredPaletteId(),
+    readStoredDepth(),
+  );
+}
 
 function applyPlatformFlags(): void {
   if (typeof document === "undefined") return;
@@ -48,6 +71,7 @@ function installGlobalErrorHooks(): void {
 
 installGlobalErrorHooks();
 applyPlatformFlags();
+applyStoredTheme();
 installExternalLinkHook();
 const disposeWebVitals = reportWebVitals();
 window.addEventListener("pagehide", (event) => {
