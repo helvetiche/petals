@@ -67,6 +67,7 @@ export function BuilderMascotTip({ className }: { className?: string }) {
           <Mascot
             expression="happy-laying-down"
             width={84}
+            glow
             className="-scale-x-100"
           />
         </span>
@@ -74,6 +75,7 @@ export function BuilderMascotTip({ className }: { className?: string }) {
           <Mascot
             expression="happy-laying-down"
             width={104}
+            glow
             className="-scale-x-100"
           />
         </span>

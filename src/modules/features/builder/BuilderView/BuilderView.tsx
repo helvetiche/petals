@@ -37,6 +37,30 @@ type Props = {
   onSave?: (draft: QuizDraft) => void;
 };
 
+/**
+ * Resolve the draft for a `#/builder/<id>` address. An unknown id is still a
+ * material: adopt it rather than silently swapping the address for another
+ * one. Storage being unavailable keeps the address too, so the URL never
+ * points at a draft the editor refuses to open.
+ */
+async function draftForMaterial(id: string): Promise<QuizDraft> {
+  try {
+    return (await loadStoredDraft(id)) ?? createQuizDraft(id);
+  } catch {
+    return createQuizDraft(id);
+  }
+}
+
+/** Write an in-memory draft straight to a file. Returns false on failure. */
+async function downloadDraftCopy(draft: QuizDraft): Promise<boolean> {
+  try {
+    downloadTextFile(await buildDraftFile(draft), draftFilename(draft));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function BuilderView({
   open,
   initial,
@@ -121,18 +145,8 @@ export function BuilderView({
 
   const openMaterial = useCallback(async (id: string) => {
     resolvingRoute.current = true;
-    try {
-      const stored = await loadStoredDraft(id);
-      // An unknown id is still a material: adopt it rather than silently
-      // swapping the address for a different one.
-      builderRef.current.loadDraft(stored ?? createQuizDraft(id));
-    } catch {
-      // Storage unavailable — keep the address and start a draft under it so
-      // the URL never points somewhere the editor refuses to open.
-      builderRef.current.loadDraft(createQuizDraft(id));
-    } finally {
-      resolvingRoute.current = false;
-    }
+    builderRef.current.loadDraft(await draftForMaterial(id));
+    resolvingRoute.current = false;
   }, []);
 
   useEffect(() => {
@@ -197,17 +211,10 @@ export function BuilderView({
    */
   const handleEmergencyDownload = async () => {
     setDownloading(true);
-    try {
-      downloadTextFile(
-        await buildDraftFile(builder.draft),
-        draftFilename(builder.draft),
-      );
-      markBackedUp();
-    } catch {
-      // Nothing left to try — but never let this throw inside a render path.
-    } finally {
-      setDownloading(false);
-    }
+    // Nothing left to try if this fails — but never let it throw inside a
+    // render path.
+    if (await downloadDraftCopy(builder.draft)) markBackedUp();
+    setDownloading(false);
   };
 
   const storageAlert =

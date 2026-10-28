@@ -5,6 +5,21 @@ import { requestPersistence, saveDraft } from "./quizDb";
 
 const AUTOSAVE_DELAY_MS = 900;
 
+type SaveOutcome = { ok: true } | { ok: false; message: string };
+
+/** Persist one draft, reporting failure instead of throwing at the caller. */
+async function persistDraft(draft: QuizDraft): Promise<SaveOutcome> {
+  try {
+    await saveDraft(draft);
+    return { ok: true };
+  } catch (err) {
+    return {
+      ok: false,
+      message: err instanceof Error ? err.message : "Could not save this quiz.",
+    };
+  }
+}
+
 export type AutosaveState = {
   /** Wall-clock time of the last successful write, or null before the first. */
   savedAt: number | null;
@@ -81,20 +96,17 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
   const persist = useCallback(async () => {
     const current = latest.current;
     setSaving(true);
-    try {
-      await saveDraft(current);
+    const outcome = await persistDraft(current);
+    if (outcome.ok) {
       written.current = current.updatedAt;
       setSavedAt(Date.now());
       setError(null);
       setFailureCount(0);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not save this quiz.",
-      );
+    } else {
+      setError(outcome.message);
       setFailureCount((count) => count + 1);
-    } finally {
-      setSaving(false);
     }
+    setSaving(false);
   }, []);
 
   // The debounced save reaches the callback through a ref, so the effect above

@@ -217,6 +217,10 @@ function sanitizeQuestion(raw: QuizQuestion): QuizQuestion {
           ceiling,
           ceiling,
         ),
+        scoring:
+          (q as { scoring?: unknown }).scoring === "perfect"
+            ? "perfect"
+            : "partial",
       };
     }
     case "sequence":

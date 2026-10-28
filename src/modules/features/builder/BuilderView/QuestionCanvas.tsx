@@ -1,6 +1,11 @@
 import { useRef } from "react";
-import { Question as QuestionIcon } from "@phosphor-icons/react";
+import { Minus, Plus, Question as QuestionIcon } from "@phosphor-icons/react";
 import type { QuizQuestion } from "@/modules/core/types";
+import {
+  questionDifficulty,
+  type DifficultyLevel,
+  type QuestionDifficulty,
+} from "@/modules/features/builder/quizDifficulty";
 import { questionLabel } from "@/modules/features/builder/quizValidation";
 import { QuestionEditors } from "@/modules/features/builder/BuilderView/QuestionEditors";
 import { ImageCropDialog } from "@/modules/features/builder/BuilderView/ImageCropDialog";
@@ -39,6 +44,14 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
     applyCrop,
   } = useQuestionImage(question, onUpdate);
 
+  const difficulty = questionDifficulty(question);
+  const setPoints = (next: number) => {
+    const clamped = Math.min(1000, Math.max(1, Math.round(next)));
+    if (clamped !== question.points) {
+      onUpdate({ id: question.id, points: clamped });
+    }
+  };
+
   return (
     <div className="min-w-0 flex-1 overflow-y-auto bg-transparent p-3 sm:p-6">
       <div className="w-full">
@@ -58,15 +71,59 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
           className="relative overflow-hidden rounded-[20px] border border-blush-200 bg-white shadow-[0_8px_30px_rgba(90,112,96,0.10)]"
           {...dropHandlers}
         >
-          {/* Window chrome — three dots top-left, so the slide reads as a
-              desktop window rather than another form panel. Decorative only. */}
-          <div
-            aria-hidden="true"
-            className="flex h-8 items-center gap-1.5 border-b border-blush-100 bg-blush-50/60 px-4"
-          >
-            <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] ring-1 ring-black/5" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] ring-1 ring-black/5" />
-            <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] ring-1 ring-black/5" />
+          {/* Window chrome — the dots are decorative, the right side earns its
+              keep: computed difficulty and a direct points editor. */}
+          <div className="flex h-10 items-center gap-1.5 border-b border-blush-100 bg-blush-50/60 px-4">
+            <span aria-hidden="true" className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57] ring-1 ring-black/5" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e] ring-1 ring-black/5" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#28c840] ring-1 ring-black/5" />
+            </span>
+
+            <div className="ml-auto flex min-w-0 items-center gap-2.5">
+              <DifficultyMeter {...difficulty} />
+              <span
+                aria-hidden="true"
+                className="h-4 w-px shrink-0 bg-blush-200"
+              />
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-ink-500">
+                  Points
+                </span>
+                <div className="flex h-6 items-center overflow-hidden rounded-lg border border-blush-200 bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setPoints(question.points - 1)}
+                    disabled={question.points <= 1}
+                    aria-label="Decrease points"
+                    className="flex h-full w-6 items-center justify-center text-ink-500 transition hover:bg-blush-50 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <Minus size={10} weight="bold" />
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    max={1000}
+                    value={question.points}
+                    onChange={(e) => {
+                      const next = Number.parseInt(e.target.value, 10);
+                      if (Number.isFinite(next)) setPoints(next);
+                    }}
+                    aria-label="Points for this question"
+                    className="h-full w-9 border-x border-blush-100 bg-transparent text-center text-[11px] font-semibold tabular-nums text-ink-900 [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPoints(question.points + 1)}
+                    disabled={question.points >= 1000}
+                    aria-label="Increase points"
+                    className="flex h-full w-6 items-center justify-center text-ink-500 transition hover:bg-blush-50 hover:text-ink-900 disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <Plus size={10} weight="bold" />
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           {imageId ? (
@@ -79,7 +136,7 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
             />
           ) : null}
 
-          <div className="border-b border-blush-100 bg-white px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
+          <div className="bg-white px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
             <div className="flex items-center justify-between gap-3">
               <label
                 htmlFor="q-prompt"
@@ -142,5 +199,37 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
         />
       </div>
     </div>
+  );
+}
+
+const DIFFICULTY_TONE: Record<DifficultyLevel, string> = {
+  1: "bg-sage-500",
+  2: "bg-orange-400",
+  3: "bg-red-500",
+};
+
+function DifficultyMeter({ level, label, detail }: QuestionDifficulty) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1.5"
+      title={`Difficulty: ${label} — ${detail}`}
+    >
+      <span aria-hidden="true" className="flex items-end gap-0.5">
+        {[1, 2, 3].map((bar) => (
+          <span
+            key={bar}
+            className={cn(
+              "w-0.5 rounded-full",
+              bar === 1 ? "h-1.5" : bar === 2 ? "h-2.5" : "h-3.5",
+              bar <= level ? DIFFICULTY_TONE[level] : "bg-ink-100",
+            )}
+          />
+        ))}
+      </span>
+      <span className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-ink-500">
+        {label}
+      </span>
+      <span className="sr-only">: {detail}</span>
+    </span>
   );
 }

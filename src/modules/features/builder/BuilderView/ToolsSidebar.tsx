@@ -83,7 +83,7 @@ export function ToolsSidebar({ onAdd }: Props) {
   return (
     <nav
       aria-label="Question tools"
-      className="flex shrink-0 flex-row items-center gap-3 overflow-x-auto border-b border-blush-200 bg-white px-3 py-1.5"
+      className="flex shrink-0 flex-row items-center gap-3 overflow-x-auto px-3 py-1.5"
     >
       <ul className="flex flex-row items-center gap-1.5">
         {TOOLS.map((tool) => (
@@ -104,7 +104,7 @@ export function ToolsSidebar({ onAdd }: Props) {
               }}
               title={`${tool.hint} — click or drag into the seedlings`}
               aria-label={`Add ${tool.hint}`}
-              className="group inline-flex h-10 shrink-0 cursor-grab items-center gap-2 rounded-xl border border-blush-200 bg-white py-1 pl-1.5 pr-3.5 text-[12.5px] font-medium text-ink-700 shadow-[0_1px_2px_rgba(26,30,29,0.04)] transition hover:border-sage-300 hover:bg-sage-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-400 focus-visible:ring-offset-2 active:cursor-grabbing active:scale-[0.98]"
+              className="group inline-flex h-10 shrink-0 cursor-grab items-center gap-2 rounded-xl border border-dashed border-blush-200 bg-white py-1 pl-1.5 pr-3.5 text-[12.5px] font-medium text-ink-700 shadow-[0_1px_2px_rgba(26,30,29,0.04)] transition hover:border-sage-300 hover:bg-sage-50 hover:text-ink-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-400 focus-visible:ring-offset-2 active:cursor-grabbing active:scale-[0.98]"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blush-100 text-sage-700 transition group-hover:bg-sage-700 group-hover:text-white">
                 <tool.icon size={15} weight="bold" aria-hidden="true" />

@@ -90,6 +90,12 @@ export interface EnumerationQuestion extends BaseQuestion {
   items: EnumerationItem[];
   /** How many items a learner is expected to list. */
   requiredCount: number;
+  /**
+   * "partial" splits the points across the required items; "perfect" is
+   * all-or-nothing — only a complete enumeration earns the full score.
+   * Older drafts omit it, which reads as "partial".
+   */
+  scoring?: "partial" | "perfect";
 }
 
 export interface SequenceQuestion extends BaseQuestion {

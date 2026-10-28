@@ -12,6 +12,8 @@ export function EnumerationEditor({
   onUpdate: Update;
 }) {
   const maxItems = QUIZ_LIMITS.itemsPerQuestion;
+  const perfectOnly = q.scoring === "perfect";
+  const perItem = q.requiredCount > 0 ? q.points / q.requiredCount : q.points;
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -107,6 +109,30 @@ export function EnumerationEditor({
           <Plus size={12} weight="bold" /> Add item
         </button>
       )}
+
+      <label className="mt-3 flex cursor-pointer items-start gap-2.5 rounded-xl border border-blush-200 bg-white p-2.5 transition hover:border-blush-300">
+        <input
+          type="checkbox"
+          checked={perfectOnly}
+          onChange={(e) =>
+            onUpdate({
+              id: q.id,
+              scoring: e.target.checked ? "perfect" : "partial",
+            } as Partial<EnumerationQuestion> & { id: string })
+          }
+          className="mt-0.5 size-4 shrink-0 accent-sage-700"
+        />
+        <span className="min-w-0">
+          <span className="block text-[12px] font-medium text-ink-900">
+            Perfect answer only
+          </span>
+          <span className="mt-0.5 block text-[11px] leading-relaxed text-ink-500">
+            {perfectOnly
+              ? `All ${q.points} ${q.points === 1 ? "pt" : "pts"} only when all ${q.requiredCount} required items are listed — anything less earns 0.`
+              : `${q.points} ${q.points === 1 ? "pt" : "pts"} split across ${q.requiredCount} required ${q.requiredCount === 1 ? "item" : "items"} (${perItem.toFixed(2)} each).`}
+          </span>
+        </span>
+      </label>
     </div>
   );
 }

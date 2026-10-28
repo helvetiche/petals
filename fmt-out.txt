@@ -1,0 +1,4 @@
+Checking formatting...
+[[33mwarn[39m] src/modules/features/builder/BuilderView/BuilderPanels.test.tsx
+[[33mwarn[39m] src/modules/features/builder/BuilderView/BuilderPreview.tsx
+[[33mwarn[39m] Code style issues found in 2 files. Run Prettier with --write to fix.

@@ -84,6 +84,7 @@ export function createQuestion(type: QuestionType): QuizQuestion {
         type: "enumeration",
         items: blankItems(),
         requiredCount: 3,
+        scoring: "partial",
       };
     case "sequence":
       return { ...base, type: "sequence", steps: blankSteps() };
