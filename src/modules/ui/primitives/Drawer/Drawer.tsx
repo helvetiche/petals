@@ -191,9 +191,7 @@ function DrawerHeader({
           </p>
         )}
       </div>
-      {mascot ? (
-        <div className="shrink-0 self-center">{mascot}</div>
-      ) : null}
+      {mascot ? <div className="shrink-0 self-center">{mascot}</div> : null}
       <button
         type="button"
         onClick={onClose}

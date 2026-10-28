@@ -76,12 +76,18 @@ export interface EssayQuestion extends BaseQuestion {
   sampleAnswer: string;
 }
 
+/** One short prompt shown above a reflection response. */
+export interface ReflectionGuide {
+  id: string;
+  text: string;
+}
+
 export interface ReflectionQuestion extends BaseQuestion {
   type: "reflection";
   /** Soft target for the response, in words. 0 = no target. */
   minWords: number;
   /** Short prompts shown above the response box. */
-  guidingQuestions: string[];
+  guidingQuestions: ReflectionGuide[];
 }
 
 export interface EnumerationQuestion extends BaseQuestion {

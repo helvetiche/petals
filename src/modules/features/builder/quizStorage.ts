@@ -183,10 +183,31 @@ function sanitizeQuestion(raw: QuizQuestion): QuizQuestion {
     case "reflection": {
       const raw = (q as { guidingQuestions?: unknown }).guidingQuestions;
       const guidingQuestions = Array.isArray(raw)
-        ? raw
-            .filter((g): g is string => typeof g === "string")
-            .slice(0, QUIZ_LIMITS.guidingQuestions)
-            .map((g) => truncateText(g, QUIZ_LIMITS.option))
+        ? raw.slice(0, QUIZ_LIMITS.guidingQuestions).flatMap((guide) => {
+            // Older drafts stored bare strings; keep them readable and give
+            // each one an id so the editor can key rows stably.
+            if (typeof guide === "string") {
+              return [
+                {
+                  id: uid("guide"),
+                  text: truncateText(guide, QUIZ_LIMITS.option),
+                },
+              ];
+            }
+            if (guide && typeof guide === "object") {
+              const value = guide as { id?: unknown; text?: unknown };
+              return [
+                {
+                  id:
+                    typeof value.id === "string" && value.id
+                      ? value.id
+                      : uid("guide"),
+                  text: truncateText(value.text, QUIZ_LIMITS.option),
+                },
+              ];
+            }
+            return [];
+          })
         : [];
       return {
         ...q,

@@ -2,6 +2,7 @@ import {
   useEffect,
   useReducer,
   useRef,
+  type Dispatch,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from "react";
@@ -24,8 +25,7 @@ import {
 
 /** What the cropper should open with — a fresh file, or a stored image. */
 export type CropSource =
-  | { kind: "file"; file: File }
-  | { kind: "data"; src: string };
+  { kind: "file"; file: File } | { kind: "data"; src: string };
 
 type Props = {
   open: boolean;
@@ -125,39 +125,12 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
-/**
- * ImageCropDialog — frame a picture before it is stored.
- *
- * Nothing is written until "Apply": the pan/zoom/rotation shown here is baked
- * into a fresh canvas at the chosen output width, so the stored image is
- * exactly the crop — and no larger than it needs to be.
- */
-export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
-  const reduce = useReducedMotion();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{
-    x: number;
-    y: number;
-    ox: number;
-    oy: number;
-  } | null>(null);
-  const [state, dispatch] = useReducer(cropReducer, INITIAL_CROP);
-  const {
-    loaded,
-    error,
-    busy,
-    frame,
-    lock,
-    zoom,
-    offset,
-    rotation,
-  } = state;
-
-  useOverlayDismiss({ open, onClose: onCancel, panelRef });
-
-  // Decode the current source and reset the controls for it. Every update
-  // happens in an async continuation, so nothing cascades during the effect.
+/** Decode the source and reset the controls for it. */
+function useCropSource(
+  open: boolean,
+  source: CropSource | null,
+  dispatch: Dispatch<CropAction>,
+) {
   useEffect(() => {
     if (!open || !source) return;
     let cancelled = false;
@@ -183,16 +156,16 @@ export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [open, source]);
+  }, [open, source, dispatch]);
+}
 
-  const image = loaded && loaded.key === source ? loaded.image : null;
-  const natural: Size | null = image
-    ? { width: image.naturalWidth, height: image.naturalHeight }
-    : null;
-  const aspect = lock ?? (natural ? natural.width / natural.height : 1);
-
-  // The frame is fluid (it must fit the dialog), so measure it to drive the
-  // pan/zoom math in CSS pixels.
+/** Measure the fluid frame so pan/zoom math can use CSS pixels. */
+function useCropFrame(
+  open: boolean,
+  aspect: number,
+  frameRef: RefObject<HTMLDivElement | null>,
+  dispatch: Dispatch<CropAction>,
+) {
   useEffect(() => {
     if (!open) return;
     const el = frameRef.current;
@@ -211,7 +184,40 @@ export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [open, aspect]);
+  }, [open, aspect, frameRef, dispatch]);
+}
+
+/**
+ * ImageCropDialog — frame a picture before it is stored.
+ *
+ * Nothing is written until "Apply": the pan/zoom/rotation shown here is baked
+ * into a fresh canvas at the chosen output width, so the stored image is
+ * exactly the crop — and no larger than it needs to be.
+ */
+export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
+  const reduce = useReducedMotion();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{
+    x: number;
+    y: number;
+    ox: number;
+    oy: number;
+  } | null>(null);
+  const [state, dispatch] = useReducer(cropReducer, INITIAL_CROP);
+  const { loaded, error, busy, frame, lock, zoom, offset, rotation } = state;
+
+  useOverlayDismiss({ open, onClose: onCancel, panelRef });
+
+  useCropSource(open, source, dispatch);
+
+  const image = loaded && loaded.key === source ? loaded.image : null;
+  const natural: Size | null = image
+    ? { width: image.naturalWidth, height: image.naturalHeight }
+    : null;
+  const aspect = lock ?? (natural ? natural.width / natural.height : 1);
+
+  useCropFrame(open, aspect, frameRef, dispatch);
 
   const baseScale = natural && frame.width ? coverScale(natural, frame) : 0;
   const bounds =
@@ -266,7 +272,8 @@ export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
     } catch (err) {
       dispatch({
         type: "failed",
-        message: err instanceof Error ? err.message : "Couldn't save that crop.",
+        message:
+          err instanceof Error ? err.message : "Couldn't save that crop.",
       });
     }
     dispatch({ type: "busy", busy: false });
@@ -274,6 +281,91 @@ export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
 
   if (typeof document === "undefined") return null;
 
+  return (
+    <CropPortal
+      open={open}
+      reduce={reduce ?? false}
+      panelRef={panelRef}
+      frameRef={frameRef}
+      image={image}
+      natural={natural}
+      error={error}
+      busy={busy}
+      baseScale={baseScale}
+      aspect={aspect}
+      zoom={zoom}
+      lock={lock}
+      displayOffset={displayOffset}
+      rotation={rotation}
+      onCancel={onCancel}
+      onApply={handleApply}
+      onPointerDown={startPan}
+      onPan={panTo}
+      onPointerUp={endPan}
+      onPanCancel={() => {
+        dragRef.current = null;
+      }}
+      onLock={(value) => dispatch({ type: "lock", lock: value })}
+      onZoom={(value) => dispatch({ type: "zoom", zoom: value })}
+      onRotate={() => dispatch({ type: "rotate" })}
+      onReset={() => dispatch({ type: "reset" })}
+    />
+  );
+}
+
+type CropPortalProps = {
+  open: boolean;
+  reduce: boolean;
+  panelRef: RefObject<HTMLDivElement | null>;
+  frameRef: RefObject<HTMLDivElement | null>;
+  image: HTMLImageElement | null;
+  natural: Size | null;
+  error: string | null;
+  busy: boolean;
+  baseScale: number;
+  aspect: number;
+  zoom: number;
+  lock: number | null;
+  displayOffset: Offset;
+  rotation: number;
+  onCancel: () => void;
+  onApply: () => void;
+  onPointerDown: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onPan: (clientX: number, clientY: number) => void;
+  onPointerUp: (event: ReactPointerEvent<HTMLDivElement>) => void;
+  onPanCancel: () => void;
+  onLock: (value: number | null) => void;
+  onZoom: (value: number) => void;
+  onRotate: () => void;
+  onReset: () => void;
+};
+
+function CropPortal({
+  open,
+  reduce,
+  panelRef,
+  frameRef,
+  image,
+  natural,
+  error,
+  busy,
+  baseScale,
+  aspect,
+  zoom,
+  lock,
+  displayOffset,
+  rotation,
+  onCancel,
+  onApply,
+  onPointerDown,
+  onPan,
+  onPointerUp,
+  onPanCancel,
+  onLock,
+  onZoom,
+  onRotate,
+  onReset,
+}: CropPortalProps) {
   return createPortal(
     <AnimatePresence>
       {open && (
@@ -303,12 +395,10 @@ export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
                   offset={displayOffset}
                   rotation={rotation}
                   aspect={aspect}
-                  onPointerDown={startPan}
-                  onPointerMove={(event) => panTo(event.clientX, event.clientY)}
-                  onPointerUp={endPan}
-                  onPointerCancel={() => {
-                    dragRef.current = null;
-                  }}
+                  onPointerDown={onPointerDown}
+                  onPointerMove={(event) => onPan(event.clientX, event.clientY)}
+                  onPointerUp={onPointerUp}
+                  onPointerCancel={onPanCancel}
                 />
 
                 {!image && !error ? (
@@ -326,15 +416,15 @@ export function ImageCropDialog({ open, source, onCancel, onApply }: Props) {
                 <CropControls
                   lock={lock}
                   zoom={zoom}
-                  onLock={(value) => dispatch({ type: "lock", lock: value })}
-                  onZoom={(value) => dispatch({ type: "zoom", zoom: value })}
-                  onRotate={() => dispatch({ type: "rotate" })}
-                  onReset={() => dispatch({ type: "reset" })}
+                  onLock={onLock}
+                  onZoom={onZoom}
+                  onRotate={onRotate}
+                  onReset={onReset}
                 />
               </div>
               <CropFooter
                 onCancel={onCancel}
-                onApply={handleApply}
+                onApply={onApply}
                 disabled={!image || busy}
               />
             </m.div>

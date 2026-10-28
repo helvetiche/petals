@@ -97,11 +97,13 @@ export function draftFilename(
  */
 export async function buildShelfExport(): Promise<string> {
   const summaries = await listDraftSummaries();
-  const drafts: unknown[] = [];
-  for (const summary of summaries) {
-    const draft = await loadDraft(summary.id);
-    if (draft) drafts.push(await inlineDraftImages(draft));
-  }
+  const loaded = await Promise.all(
+    summaries.map(async (summary) => {
+      const draft = await loadDraft(summary.id);
+      return draft ? inlineDraftImages(draft) : null;
+    }),
+  );
+  const drafts = loaded.filter((draft) => draft !== null);
   const file: ShelfFile = {
     kind: FILE_KIND,
     version: FILE_VERSION,
@@ -112,23 +114,21 @@ export async function buildShelfExport(): Promise<string> {
 }
 
 async function inlineDraftImages(draft: QuizDraft): Promise<unknown> {
-  const questions: unknown[] = [];
-  for (const question of draft.questions) {
-    if (!question.imageId) {
-      questions.push(question);
-      continue;
-    }
-    let image = "";
-    try {
-      const asset = await readAsset(question.imageId);
-      if (asset) image = await blobToDataUrl(assetBlob(asset));
-    } catch {
-      // The store may be unavailable — export the draft without the picture
-      // rather than failing the whole copy.
-    }
-    const { imageId: _assetId, ...rest } = question;
-    questions.push({ ...rest, image });
-  }
+  const questions = await Promise.all(
+    draft.questions.map(async (question) => {
+      if (!question.imageId) return question;
+      let image = "";
+      try {
+        const asset = await readAsset(question.imageId);
+        if (asset) image = await blobToDataUrl(assetBlob(asset));
+      } catch {
+        // The store may be unavailable — export the draft without the picture
+        // rather than failing the whole copy.
+      }
+      const { imageId: _assetId, ...rest } = question;
+      return { ...rest, image };
+    }),
+  );
 
   // The cover follows the same rule: inline it so the file stands alone.
   const { coverImageId, ...rest } = draft;
@@ -185,15 +185,21 @@ export async function importShelf(json: string): Promise<ImportResult> {
 
   let imported = 0;
   let skipped = 0;
-  for (const draft of incoming) {
-    const existing = stored.get(draft.id);
-    if (existing !== undefined && existing >= draft.updatedAt) {
-      skipped += 1;
-      continue;
-    }
-    await saveDraft(draft, { touch: false });
-    imported += 1;
-  }
+  // Serial on purpose: saveDraft trims the shelf against the live draft count,
+  // so parallel writes could evict the wrong records or miscount the result.
+  await incoming.reduce<Promise<void>>(
+    (previous, draft) =>
+      previous.then(async () => {
+        const existing = stored.get(draft.id);
+        if (existing !== undefined && existing >= draft.updatedAt) {
+          skipped += 1;
+          return;
+        }
+        await saveDraft(draft, { touch: false });
+        imported += 1;
+      }),
+    Promise.resolve(),
+  );
 
   return { imported, skipped, total: incoming.length };
 }

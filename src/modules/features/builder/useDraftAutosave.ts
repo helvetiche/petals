@@ -113,7 +113,7 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
   // depends on the draft alone and never re-arms on an unrelated render.
   useEffect(() => {
     persistRef.current = persist;
-  }, [persist]);
+  });
 
   return { savedAt, saving, error, failureCount, saveNow: persist };
 }

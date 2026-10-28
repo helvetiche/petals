@@ -282,56 +282,56 @@ export function SeedlingStrip({
               }
             >
               <ol
-              ref={bedRef}
-              className="relative z-10 flex gap-2 overflow-x-auto pb-1 pt-2"
-              style={{
-                // Banner art anchors to the right so an empty bed still feels
-                // tended; cards paint over it as the row fills up. Day mode
-                // needs the dark-ink cut, night the white-ink one.
-                backgroundImage: `url("${bannerUrl}")`,
-                backgroundPosition: "right center",
-                backgroundRepeat: "no-repeat",
-                backgroundSize: "auto 130%",
-              }}
-            >
-              {questions.map((q, i) => {
-                const selected = q.id === activeId;
-                const dragging = dragId === q.id;
-                const dropTarget =
-                  overId === q.id && dragId !== null && !dragging;
-                return (
-                  <SeedlingCard
-                    key={q.id}
-                    q={q}
-                    index={i}
-                    total={questions.length}
-                    selected={selected}
-                    dragging={dragging}
-                    dropTarget={dropTarget}
-                    onSelect={() => onSelect(q.id)}
-                    onDuplicate={() => onDuplicate(q.id)}
-                    onDelete={() => onDelete(q.id)}
-                    onMove={(dir) => onMove(q.id, dir)}
-                    onDragStart={() => setDragId(q.id)}
-                    onDragOver={() => {
-                      if (dragId !== null && dragId !== q.id) setOverId(q.id);
-                    }}
-                    onDrop={() => {
-                      if (dragId !== null && dragId !== q.id) {
-                        onMoveTo(dragId, i);
-                        onSelect(dragId);
-                      }
-                      clearDrag();
-                    }}
-                    onDragEnd={clearDrag}
-                  />
-                );
-              })}
-              {onAddType && (
-                <li className="w-[220px] shrink-0">
-                  <AddSeedlingCard onAdd={onAddType} reduce={reduce} />
-                </li>
-              )}
+                ref={bedRef}
+                className="relative z-10 flex gap-2 overflow-x-auto pb-1 pt-2"
+                style={{
+                  // Banner art anchors to the right so an empty bed still feels
+                  // tended; cards paint over it as the row fills up. Day mode
+                  // needs the dark-ink cut, night the white-ink one.
+                  backgroundImage: `url("${bannerUrl}")`,
+                  backgroundPosition: "right center",
+                  backgroundRepeat: "no-repeat",
+                  backgroundSize: "auto 130%",
+                }}
+              >
+                {questions.map((q, i) => {
+                  const selected = q.id === activeId;
+                  const dragging = dragId === q.id;
+                  const dropTarget =
+                    overId === q.id && dragId !== null && !dragging;
+                  return (
+                    <SeedlingCard
+                      key={q.id}
+                      q={q}
+                      index={i}
+                      total={questions.length}
+                      selected={selected}
+                      dragging={dragging}
+                      dropTarget={dropTarget}
+                      onSelect={() => onSelect(q.id)}
+                      onDuplicate={() => onDuplicate(q.id)}
+                      onDelete={() => onDelete(q.id)}
+                      onMove={(dir) => onMove(q.id, dir)}
+                      onDragStart={() => setDragId(q.id)}
+                      onDragOver={() => {
+                        if (dragId !== null && dragId !== q.id) setOverId(q.id);
+                      }}
+                      onDrop={() => {
+                        if (dragId !== null && dragId !== q.id) {
+                          onMoveTo(dragId, i);
+                          onSelect(dragId);
+                        }
+                        clearDrag();
+                      }}
+                      onDragEnd={clearDrag}
+                    />
+                  );
+                })}
+                {onAddType && (
+                  <li className="w-[220px] shrink-0">
+                    <AddSeedlingCard onAdd={onAddType} reduce={reduce} />
+                  </li>
+                )}
               </ol>
             </m.div>
           )}
@@ -374,7 +374,6 @@ function SeedlingCard({
   onDrop,
   onDragEnd,
 }: SeedlingCardProps) {
-  const Icon = TYPE_ICON[q.type];
   const complete = isQuestionComplete(q);
 
   return (
@@ -431,98 +430,148 @@ function SeedlingCard({
         )}
       >
         {dropTarget ? (
-          <>
-            <Plant size={18} weight="bold" aria-hidden="true" />
-            <span className="text-[11px] font-medium">Drop here</span>
-          </>
+          <SeedlingDropTarget />
         ) : (
-          <>
-            <span className="flex items-center gap-1.5">
-              <span
-                className={cn(
-                  "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold",
-                  selected
-                    ? "bg-sage-700 text-white"
-                    : "bg-blush-100 text-ink-500",
-                )}
-              >
-                {index + 1}
-              </span>
-              <span className="flex min-w-0 flex-1 items-center gap-1 text-[10px] font-medium text-ink-500">
-                <Icon size={12} weight="bold" aria-hidden="true" />
-                <span className="truncate">{TYPE_SHORT[q.type]}</span>
-              </span>
-              {q.imageId ? (
-                <ImageSquare
-                  size={11}
-                  weight="bold"
-                  role="img"
-                  aria-label="Has an image"
-                  className="shrink-0 text-ink-400"
-                />
-              ) : null}
-              <span
-                aria-label={complete ? "Complete" : "Incomplete"}
-                className={cn(
-                  "h-1.5 w-1.5 shrink-0 rounded-full",
-                  complete ? "bg-sage-500" : "bg-blush-300",
-                )}
-              />
-            </span>
-            <span className="line-clamp-2 break-words text-[11.5px] font-medium leading-snug text-ink-900">
-              {q.prompt.trim() || (
-                <span className="font-sans text-[11px] font-normal italic text-ink-300">
-                  Untitled question…
-                </span>
-              )}
-            </span>
-
-            <QuestionMinimap q={q} selected={selected} />
-
-            <span className="mt-auto flex items-center gap-1 pt-0.5 text-[10px] font-medium text-ink-500">
-              {q.points} {q.points === 1 ? "pt" : "pts"}
-              <DotsSixVertical
-                size={14}
-                aria-hidden="true"
-                className="ml-auto shrink-0 text-ink-300"
-              />
-            </span>
-          </>
+          <SeedlingDetails
+            q={q}
+            index={index}
+            selected={selected}
+            complete={complete}
+          />
         )}
       </button>
-      {selected && !dropTarget && (
-        <div className="mt-1 flex items-center gap-1 px-1">
-          <StripMini
-            label={`Move seedling ${index + 1} earlier`}
-            disabled={index === 0}
-            onClick={() => onMove(-1)}
-          >
-            <CaretLeft size={13} weight="bold" />
-          </StripMini>
-          <StripMini
-            label={`Move seedling ${index + 1} later`}
-            disabled={index === total - 1}
-            onClick={() => onMove(1)}
-          >
-            <CaretRight size={13} weight="bold" />
-          </StripMini>
-          <StripMini
-            label={`Duplicate seedling ${index + 1}`}
-            onClick={onDuplicate}
-          >
-            <Copy size={13} />
-          </StripMini>
-          <StripMini
-            label={`Delete seedling ${index + 1}`}
-            disabled={total <= 1}
-            onClick={onDelete}
-            danger
-          >
-            <Trash size={13} />
-          </StripMini>
-        </div>
-      )}
+      {selected && !dropTarget ? (
+        <SeedlingTools
+          index={index}
+          total={total}
+          onMove={onMove}
+          onDuplicate={onDuplicate}
+          onDelete={onDelete}
+        />
+      ) : null}
     </li>
+  );
+}
+
+function SeedlingDropTarget() {
+  return (
+    <>
+      <Plant size={18} weight="bold" aria-hidden="true" />
+      <span className="text-[11px] font-medium">Drop here</span>
+    </>
+  );
+}
+
+function SeedlingDetails({
+  q,
+  index,
+  selected,
+  complete,
+}: {
+  q: QuizQuestion;
+  index: number;
+  selected: boolean;
+  complete: boolean;
+}) {
+  const Icon = TYPE_ICON[q.type];
+  return (
+    <>
+      <span className="flex items-center gap-1.5">
+        <span
+          className={cn(
+            "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-[11px] font-semibold",
+            selected ? "bg-sage-700 text-white" : "bg-blush-100 text-ink-500",
+          )}
+        >
+          {index + 1}
+        </span>
+        <span className="flex min-w-0 flex-1 items-center gap-1 text-[10px] font-medium text-ink-500">
+          <Icon size={12} weight="bold" aria-hidden="true" />
+          <span className="truncate">{TYPE_SHORT[q.type]}</span>
+        </span>
+        {q.imageId ? (
+          <ImageSquare
+            size={11}
+            weight="bold"
+            role="img"
+            aria-label="Has an image"
+            className="shrink-0 text-ink-400"
+          />
+        ) : null}
+        <span
+          aria-label={complete ? "Complete" : "Incomplete"}
+          className={cn(
+            "h-1.5 w-1.5 shrink-0 rounded-full",
+            complete ? "bg-sage-500" : "bg-blush-300",
+          )}
+        />
+      </span>
+      <span className="line-clamp-2 break-words text-[11.5px] font-medium leading-snug text-ink-900">
+        {q.prompt.trim() || (
+          <span className="font-sans text-[11px] font-normal italic text-ink-300">
+            Untitled question…
+          </span>
+        )}
+      </span>
+
+      <QuestionMinimap q={q} selected={selected} />
+
+      <span className="mt-auto flex items-center gap-1 pt-0.5 text-[10px] font-medium text-ink-500">
+        {q.points} {q.points === 1 ? "pt" : "pts"}
+        <DotsSixVertical
+          size={14}
+          aria-hidden="true"
+          className="ml-auto shrink-0 text-ink-300"
+        />
+      </span>
+    </>
+  );
+}
+
+function SeedlingTools({
+  index,
+  total,
+  onMove,
+  onDuplicate,
+  onDelete,
+}: {
+  index: number;
+  total: number;
+  onMove: (dir: -1 | 1) => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="mt-1 flex items-center gap-1 px-1">
+      <StripMini
+        label={`Move seedling ${index + 1} earlier`}
+        disabled={index === 0}
+        onClick={() => onMove(-1)}
+      >
+        <CaretLeft size={13} weight="bold" />
+      </StripMini>
+      <StripMini
+        label={`Move seedling ${index + 1} later`}
+        disabled={index === total - 1}
+        onClick={() => onMove(1)}
+      >
+        <CaretRight size={13} weight="bold" />
+      </StripMini>
+      <StripMini
+        label={`Duplicate seedling ${index + 1}`}
+        onClick={onDuplicate}
+      >
+        <Copy size={13} />
+      </StripMini>
+      <StripMini
+        label={`Delete seedling ${index + 1}`}
+        disabled={total <= 1}
+        onClick={onDelete}
+        danger
+      >
+        <Trash size={13} />
+      </StripMini>
+    </div>
   );
 }
 

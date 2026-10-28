@@ -1,6 +1,13 @@
 # Logs
 logs
 *.log
+# Local verification output
+/build-out.txt
+/doctor-out.txt
+/fmt-out.txt
+/lint-out.txt
+/test-out.txt
+/tsc-out.txt
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

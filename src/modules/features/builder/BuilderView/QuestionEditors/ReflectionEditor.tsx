@@ -1,6 +1,7 @@
 import { Feather, Plus, X } from "@phosphor-icons/react";
 import type { ReflectionQuestion } from "@/modules/core/types";
 import { QUIZ_LIMITS } from "@/modules/features/builder/quizValidation";
+import { uid } from "@/modules/features/builder/quizIds";
 import { fieldClass, type Update } from "./editorShared";
 
 export function ReflectionEditor({
@@ -43,16 +44,18 @@ export function ReflectionEditor({
       </div>
       <ul className="space-y-2">
         {q.guidingQuestions.map((guide, i) => (
-          <li key={i} className="flex items-center gap-2">
-            <label htmlFor={`guide-${q.id}-${i}`} className="sr-only">
+          <li key={guide.id} className="flex items-center gap-2">
+            <label htmlFor={`guide-${q.id}-${guide.id}`} className="sr-only">
               Guiding prompt {i + 1}
             </label>
             <input
-              id={`guide-${q.id}-${i}`}
-              value={guide}
+              id={`guide-${q.id}-${guide.id}`}
+              value={guide.text}
               onChange={(e) => {
-                const next = q.guidingQuestions.map((g, index) =>
-                  index === i ? e.target.value : g,
+                const next = q.guidingQuestions.map((entry) =>
+                  entry.id === guide.id
+                    ? { ...entry, text: e.target.value }
+                    : entry,
                 );
                 onUpdate({
                   id: q.id,
@@ -73,7 +76,7 @@ export function ReflectionEditor({
                   onUpdate({
                     id: q.id,
                     guidingQuestions: q.guidingQuestions.filter(
-                      (_, index) => index !== i,
+                      (entry) => entry.id !== guide.id,
                     ),
                   } as Partial<ReflectionQuestion> & { id: string })
                 }
@@ -91,7 +94,10 @@ export function ReflectionEditor({
           onClick={() =>
             onUpdate({
               id: q.id,
-              guidingQuestions: [...q.guidingQuestions, ""],
+              guidingQuestions: [
+                ...q.guidingQuestions,
+                { id: uid("guide"), text: "" },
+              ],
             } as Partial<ReflectionQuestion> & { id: string })
           }
           className="mt-2 inline-flex items-center gap-1 rounded-lg bg-sage-50 px-2.5 py-1.5 text-[12px] font-medium text-sage-700 ring-1 ring-sage-100 transition hover:bg-sage-100"

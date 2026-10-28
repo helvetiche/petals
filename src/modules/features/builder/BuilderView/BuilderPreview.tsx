@@ -23,14 +23,12 @@ import { Mascot, type MascotExpression } from "@/modules/ui/primitives/Mascot";
 import type {
   EssayQuestion,
   EnumerationQuestion,
-  IdentificationQuestion,
   MatchingQuestion,
   MultipleChoiceQuestion,
   QuizDraft,
   QuizQuestion,
   ReflectionQuestion,
   SequenceQuestion,
-  TrueFalseQuestion,
 } from "@/modules/core/types";
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -40,34 +38,36 @@ const SECONDS_PER_SLIDE = 45;
 const MIN_PREVIEW_SECONDS = 60;
 
 export function BuilderPreview({ draft }: { draft: QuizDraft }) {
+  if (!draft.questions[0]) return <EmptyPreview />;
+  return <PreviewExperience draft={draft} />;
+}
+
+function PreviewExperience({ draft }: { draft: QuizDraft }) {
   const reduce = useReducedMotion();
   const totalSeconds = Math.max(
     MIN_PREVIEW_SECONDS,
     draft.questions.length * SECONDS_PER_SLIDE,
   );
-  const [idx, setIdx] = useState(0);
-  const [picked, setPicked] = useState<Record<string, string[]>>({});
-  const [remaining, setRemaining] = useState(totalSeconds);
-  const [running, setRunning] = useState(true);
-  const [finished, setFinished] = useState(false);
+  const session = usePreviewSession(totalSeconds);
+  const {
+    idx,
+    picked,
+    remaining,
+    running,
+    finished,
+    timeUp,
+    resetSession,
+    resetTimer,
+    toggleTimer,
+    pick,
+    back,
+    next,
+    setIdx,
+  } = session;
 
   const q = draft.questions[idx];
-  // Called unconditionally, before the guard below — hooks can't be skipped.
   const imageUrl = useAssetUrl(q?.imageId ?? "");
   const coverUrl = useAssetUrl(draft.coverImageId ?? "");
-  const timeUp = remaining === 0;
-
-  // Tick only while the preview is live. Flipping `ticking` clears the
-  // interval at 0, on pause and on the results screen.
-  const ticking = running && !finished && remaining > 0;
-  useEffect(() => {
-    if (!ticking) return;
-    const timer = window.setInterval(
-      () => setRemaining((s) => Math.max(0, s - 1)),
-      1000,
-    );
-    return () => window.clearInterval(timer);
-  }, [ticking]);
 
   if (!q) return <EmptyPreview />;
 
@@ -84,25 +84,6 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
   const allAnswered = answerable > 0 && answered === answerable;
   const timeCritical = remaining > 0 && remaining <= 10;
   const last = idx === draft.questions.length - 1;
-
-  const resetSession = () => {
-    setIdx(0);
-    setPicked({});
-    setRemaining(totalSeconds);
-    setRunning(true);
-    setFinished(false);
-  };
-
-  const resetTimer = () => {
-    setRemaining(totalSeconds);
-    setRunning(true);
-  };
-
-  const toggleTimer = () => {
-    if (timeUp) resetTimer();
-    else setRunning((value) => !value);
-  };
-
   const expression: MascotExpression = timeUp
     ? "shock"
     : allAnswered
@@ -155,23 +136,84 @@ export function BuilderPreview({ draft }: { draft: QuizDraft }) {
               q={q}
               imageUrl={imageUrl}
               picked={picked[q.id] ?? []}
-              onPick={(value) =>
-                setPicked((previous) => ({ ...previous, [q.id]: value }))
-              }
+              onPick={(value) => pick(q.id, value)}
               reduce={reduce ?? false}
               idx={idx}
               last={last}
-              onBack={() => setIdx((index) => Math.max(0, index - 1))}
-              onNext={() => {
-                if (last) setFinished(true);
-                else setIdx((index) => index + 1);
-              }}
+              onBack={back}
+              onNext={() => next(last)}
             />
           </>
         )}
       </div>
     </div>
   );
+}
+
+function usePreviewSession(totalSeconds: number) {
+  const [idx, setIdx] = useState(0);
+  const [picked, setPicked] = useState<Record<string, string[]>>({});
+  const [remaining, setRemaining] = useState(totalSeconds);
+  const [running, setRunning] = useState(true);
+  const [finished, setFinished] = useState(false);
+
+  const timeUp = remaining === 0;
+  // Tick only while the preview is live. Flipping `ticking` clears the
+  // interval at 0, on pause and on the results screen.
+  const ticking = running && !finished && remaining > 0;
+  useEffect(() => {
+    if (!ticking) return;
+    const timer = window.setInterval(
+      () => setRemaining((seconds) => Math.max(0, seconds - 1)),
+      1000,
+    );
+    return () => window.clearInterval(timer);
+  }, [ticking]);
+
+  const resetSession = () => {
+    setIdx(0);
+    setPicked({});
+    setRemaining(totalSeconds);
+    setRunning(true);
+    setFinished(false);
+  };
+
+  const resetTimer = () => {
+    setRemaining(totalSeconds);
+    setRunning(true);
+  };
+
+  const toggleTimer = () => {
+    if (timeUp) resetTimer();
+    else setRunning((value) => !value);
+  };
+
+  const pick = (id: string, value: string[]) => {
+    setPicked((previous) => ({ ...previous, [id]: value }));
+  };
+
+  const back = () => setIdx((index) => Math.max(0, index - 1));
+
+  const next = (isLast: boolean) => {
+    if (isLast) setFinished(true);
+    else setIdx((index) => index + 1);
+  };
+
+  return {
+    idx,
+    picked,
+    remaining,
+    running,
+    finished,
+    timeUp,
+    resetSession,
+    resetTimer,
+    toggleTimer,
+    pick,
+    back,
+    next,
+    setIdx,
+  };
 }
 
 function PreviewHeading({ draft }: { draft: QuizDraft }) {
@@ -226,12 +268,7 @@ function PreviewSessionBar({
       className="mb-3 overflow-hidden rounded-[20px] border border-blush-200 bg-white shadow-[0_8px_30px_rgba(90,112,96,0.10)]"
     >
       <div className="flex items-center gap-3 px-4 py-3">
-        <Mascot
-          expression={expression}
-          width={44}
-          glow
-          className="shrink-0"
-        />
+        <Mascot expression={expression} width={44} glow className="shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-300">
             <Eye size={11} weight="bold" aria-hidden="true" />
@@ -294,9 +331,7 @@ function PreviewTimer({
           size={14}
           weight="bold"
           aria-hidden="true"
-          className={
-            timeUp || timeCritical ? "text-ink-500" : "text-sage-700"
-          }
+          className={timeUp || timeCritical ? "text-ink-500" : "text-sage-700"}
         />
         <span
           aria-hidden="true"
@@ -892,20 +927,20 @@ function ReflectionPreview({
 }) {
   const response = picked[0] ?? "";
   const words = countWords(response);
-  const guiding = keyedGuidingQuestions(q.guidingQuestions);
+  const guiding = q.guidingQuestions.filter((guide) => guide.text.trim());
   return (
     <div>
       {guiding.length > 0 ? (
         <ul className="mb-2 space-y-1 rounded-2xl bg-sage-50 px-3 py-2 ring-1 ring-sage-100">
-          {guiding.map(({ key, text }) => (
+          {guiding.map((guide) => (
             <li
-              key={key}
+              key={guide.id}
               className="flex gap-1.5 text-[12px] leading-snug text-ink-700"
             >
               <span aria-hidden="true" className="text-sage-700">
                 •
               </span>
-              {text}
+              {guide.text}
             </li>
           ))}
         </ul>
@@ -1016,23 +1051,4 @@ function SequencePreview({
       </p>
     </div>
   );
-}
-
-/**
- * Keys for read-only guiding text. Duplicate prompts gain a suffix instead of
- * falling back to the array index, so reordering cannot borrow another row's
- * identity.
- */
-function keyedGuidingQuestions(
-  questions: readonly string[],
-): { key: string; text: string }[] {
-  const seen = new Map<string, number>();
-  const keyed: { key: string; text: string }[] = [];
-  for (const text of questions) {
-    if (!text.trim()) continue;
-    const count = seen.get(text) ?? 0;
-    seen.set(text, count + 1);
-    keyed.push({ key: count === 0 ? text : `${text}#${count}`, text });
-  }
-  return keyed;
 }

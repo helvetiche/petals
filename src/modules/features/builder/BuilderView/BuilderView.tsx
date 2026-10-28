@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import type { QuizDraft, QuizQuestion } from "@/modules/core/types";
+import type { QuizDraft } from "@/modules/core/types";
 import { useQuizBuilder } from "@/modules/features/builder/useQuizBuilder";
 import { useDraftAutosave } from "@/modules/features/builder/useDraftAutosave";
 import { useStorageHealth } from "@/modules/features/builder/useStorageHealth";
@@ -107,7 +107,9 @@ function useMaterialRoute(
   };
   // Effects read the latest loader without re-subscribing on every render.
   const openMaterialRef = useRef(openMaterial);
-  openMaterialRef.current = openMaterial;
+  useEffect(() => {
+    openMaterialRef.current = openMaterial;
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -191,8 +193,6 @@ export function BuilderView({
     undoRef.current = undoDelete;
   });
 
-  const handleUndo = (deleteId: string) => undoRef.current(deleteId);
-
   // One toast per removed slide, up to the stack's four slots. Undo restores
   // that specific slide; letting the toast expire makes the removal final.
   useEffect(() => {
@@ -215,12 +215,12 @@ export function BuilderView({
         tone: "warning",
         mascot: "shock",
         duration: 7000,
-        action: { label: "Undo", onClick: () => handleUndo(entry.id) },
+        action: { label: "Undo", onClick: () => undoRef.current(entry.id) },
         onDismiss: () => dismissDelete(entry.id),
       });
       deletionToasts.current.set(entry.id, toastId);
     }
-  }, [deleted, toast, dismissToast, handleUndo, dismissDelete]);
+  }, [deleted, toast, dismissToast, dismissDelete]);
 
   useMaterialRoute(open, builder);
 

@@ -2,10 +2,7 @@ import { useRef, useState, type DragEvent } from "react";
 import type { QuizQuestion } from "@/modules/core/types";
 import type { CropSource } from "@/modules/features/builder/BuilderView/ImageCropDialog";
 import { deleteAsset, putAsset } from "@/modules/features/builder/quizAssets";
-import {
-  forgetAssetUrl,
-  resolveAssetUrl,
-} from "@/modules/features/builder/assetUrls";
+import { useAssetUrl } from "@/modules/features/builder/assetUrls";
 
 type Update = (patch: Partial<QuizQuestion> & { id: string }) => void;
 
@@ -35,6 +32,7 @@ export function useQuestionImage(question: QuizQuestion, onUpdate: Update) {
   const dragDepth = useRef(0);
 
   const imageId = question.imageId ?? "";
+  const imageUrl = useAssetUrl(imageId);
 
   const openPicker = () => inputRef.current?.click();
 
@@ -51,23 +49,18 @@ export function useQuestionImage(question: QuizQuestion, onUpdate: Update) {
     // Replacing a picture leaves the old bytes unreferenced; drop them here
     // rather than letting them linger.
     if (previous) {
-      forgetAssetUrl(previous);
       void deleteAsset(previous).catch(() => undefined);
     }
   };
 
   const editImage = () => {
-    void (async () => {
-      const url = await resolveAssetUrl(question.imageId);
-      if (url) setSource({ kind: "data", src: url });
-    })();
+    if (imageUrl) setSource({ kind: "data", src: imageUrl });
   };
 
   const removeImage = () => {
     const previous = question.imageId;
     onUpdate({ id: question.id, imageId: "" });
     if (previous) {
-      forgetAssetUrl(previous);
       void deleteAsset(previous).catch(() => undefined);
     }
   };

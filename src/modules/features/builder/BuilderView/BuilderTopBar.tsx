@@ -270,82 +270,130 @@ function BuilderMenu({
             }
             className="absolute left-0 top-full z-50 mt-2 w-[min(17rem,calc(100vw-1.5rem))] origin-top-left"
           >
-            <div
-              id="builder-menu"
-              role="menu"
-              aria-label="Builder actions"
-              className="rounded-2xl border border-blush-200 bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(26,30,29,0.45)]"
-            >
-              <MenuItem
-                icon={Books}
-                label="Open quizzes"
-                onClick={() => run(onOpenLibrary)}
-              />
-              <MenuItem
-                icon={previewing ? PencilSimple : Eye}
-                label={previewing ? "Back to editing" : "Preview"}
-                onClick={() => run(onTogglePreview)}
-              />
-              <MenuItem
-                icon={FloppyDisk}
-                label="Save draft"
-                onClick={() => run(onSave)}
-              />
-              <MenuItem
-                icon={ImageSquare}
-                label={
-                  coverImageId ? "Change cover image" : "Add cover image"
-                }
-                onClick={() => run(onPickCover)}
-              />
-
-              {coverImageId ? (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => run(onRemoveCover)}
-                  className={cn(MENU_ITEM_CLASS, "text-red-500")}
-                >
-                  <Trash
-                    size={16}
-                    weight="bold"
-                    aria-hidden="true"
-                    className="shrink-0 text-red-500"
-                  />
-                  Remove cover image
-                </button>
-              ) : null}
-
-              <div className="my-1 h-px bg-blush-100" aria-hidden="true" />
-
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => run(onClose)}
-                className={cn(MENU_ITEM_CLASS, "text-ink-500")}
-              >
-                <ArrowLeft
-                  size={16}
-                  weight="bold"
-                  aria-hidden="true"
-                  className="shrink-0 text-ink-400"
-                />
-                Back to Garden
-              </button>
-
-              {/* Autosave is the promise; this line is its receipt. */}
-              <div className="mt-1 border-t border-blush-100 px-2.5 pb-1 pt-2">
-                <SaveReceipt
-                  saveError={saveError}
-                  saving={saving}
-                  savedLabel={savedLabel}
-                  elapsed={elapsed}
-                />
-              </div>
-            </div>
+            <BuilderMenuPanel
+              previewing={previewing}
+              savedLabel={savedLabel}
+              saving={saving}
+              saveError={saveError}
+              coverImageId={coverImageId}
+              elapsed={elapsed}
+              onRun={run}
+              onOpenLibrary={onOpenLibrary}
+              onTogglePreview={onTogglePreview}
+              onSave={onSave}
+              onPickCover={onPickCover}
+              onRemoveCover={onRemoveCover}
+              onClose={onClose}
+            />
           </m.div>
         ) : null}
       </AnimatePresence>
+    </div>
+  );
+}
+
+type BuilderMenuPanelProps = {
+  previewing: boolean;
+  savedLabel: string;
+  saving: boolean;
+  saveError: string | null;
+  coverImageId: string;
+  elapsed: string | null;
+  onRun: (action: () => void) => void;
+  onOpenLibrary: () => void;
+  onTogglePreview: () => void;
+  onSave: () => void;
+  onPickCover: () => void;
+  onRemoveCover: () => void;
+  onClose: () => void;
+};
+
+function BuilderMenuPanel({
+  previewing,
+  savedLabel,
+  saving,
+  saveError,
+  coverImageId,
+  elapsed,
+  onRun,
+  onOpenLibrary,
+  onTogglePreview,
+  onSave,
+  onPickCover,
+  onRemoveCover,
+  onClose,
+}: BuilderMenuPanelProps) {
+  return (
+    <div
+      id="builder-menu"
+      role="menu"
+      aria-label="Builder actions"
+      className="rounded-2xl border border-blush-200 bg-white p-1.5 shadow-[0_24px_60px_-24px_rgba(26,30,29,0.45)]"
+    >
+      <MenuItem
+        icon={Books}
+        label="Open quizzes"
+        onClick={() => onRun(onOpenLibrary)}
+      />
+      <MenuItem
+        icon={previewing ? PencilSimple : Eye}
+        label={previewing ? "Back to editing" : "Preview"}
+        onClick={() => onRun(onTogglePreview)}
+      />
+      <MenuItem
+        icon={FloppyDisk}
+        label="Save draft"
+        onClick={() => onRun(onSave)}
+      />
+      <MenuItem
+        icon={ImageSquare}
+        label={coverImageId ? "Change cover image" : "Add cover image"}
+        onClick={() => onRun(onPickCover)}
+      />
+
+      {coverImageId ? (
+        <button
+          type="button"
+          role="menuitem"
+          onClick={() => onRun(onRemoveCover)}
+          className={cn(MENU_ITEM_CLASS, "text-red-500")}
+        >
+          <Trash
+            size={16}
+            weight="bold"
+            aria-hidden="true"
+            className="shrink-0 text-red-500"
+          />
+          Remove cover image
+        </button>
+      ) : null}
+
+      <div className="my-1 h-px bg-blush-100" aria-hidden="true" />
+
+      <button
+        type="button"
+        role="menuitem"
+        onClick={() => onRun(onClose)}
+        className={cn(MENU_ITEM_CLASS, "text-ink-500")}
+      >
+        <ArrowLeft
+          size={16}
+          weight="bold"
+          aria-hidden="true"
+          className="shrink-0 text-ink-400"
+        />
+        Back to Garden
+      </button>
+
+      {/* Autosave is the promise; this line is its receipt. */}
+      <div className="mt-1 border-t border-blush-100 px-2.5 pb-1 pt-2">
+        <SaveReceipt
+          saveError={saveError}
+          saving={saving}
+          savedLabel={savedLabel}
+          elapsed={elapsed}
+        />
+      </div>
     </div>
   );
 }

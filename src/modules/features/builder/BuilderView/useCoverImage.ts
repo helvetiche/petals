@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import type { CropSource } from "@/modules/features/builder/BuilderView/ImageCropDialog";
 import { deleteAsset, putAsset } from "@/modules/features/builder/quizAssets";
-import { forgetAssetUrl } from "@/modules/features/builder/assetUrls";
 
 /**
  * useCoverImage — the quiz's background picture.
@@ -31,7 +30,6 @@ export function useCoverImage(
     setSource(null);
     // Replacing a cover leaves the old bytes unreferenced; drop them here.
     if (previous) {
-      forgetAssetUrl(previous);
       void deleteAsset(previous).catch(() => undefined);
     }
   };
@@ -39,7 +37,6 @@ export function useCoverImage(
   const removeImage = () => {
     if (!coverImageId) return;
     onChange("");
-    forgetAssetUrl(coverImageId);
     void deleteAsset(coverImageId).catch(() => undefined);
   };
 

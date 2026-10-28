@@ -113,11 +113,13 @@ export default function App() {
               </Suspense>
             </ErrorBoundary>
           </AppShell>
-          <BuilderView
-            open={activeNav === "Builder"}
-            stargaze={stargaze}
-            onClose={closeBuilder}
-          />
+          <Suspense fallback={null}>
+            <BuilderView
+              open={activeNav === "Builder"}
+              stargaze={stargaze}
+              onClose={closeBuilder}
+            />
+          </Suspense>
         </ToastProvider>
       </LazyMotion>
     </MotionConfig>

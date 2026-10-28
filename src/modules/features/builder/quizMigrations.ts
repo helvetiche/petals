@@ -40,47 +40,39 @@ function hasInlineImage(draft: unknown): boolean {
 export async function adoptInlineImages(
   rawDrafts: readonly unknown[],
 ): Promise<unknown[]> {
-  const prepared: unknown[] = [];
-  for (const raw of rawDrafts) {
-    if (!raw || typeof raw !== "object") {
-      prepared.push(raw);
-      continue;
-    }
-    const questions = (raw as { questions?: unknown }).questions;
-    if (!Array.isArray(questions)) {
-      prepared.push(raw);
-      continue;
-    }
-    const converted: unknown[] = [];
-    for (const question of questions) {
-      if (!question || typeof question !== "object") {
-        converted.push(question);
-        continue;
-      }
-      const { image, ...rest } = question as { image?: unknown };
-      if (typeof image === "string" && image.startsWith("data:image/")) {
-        converted.push({
-          ...rest,
-          imageId: await putAsset(dataUrlToBlob(image)),
-        });
-      } else {
-        converted.push(rest);
-      }
-    }
+  return Promise.all(
+    rawDrafts.map(async (raw) => {
+      if (!raw || typeof raw !== "object") return raw;
+      const questions = (raw as { questions?: unknown }).questions;
+      if (!Array.isArray(questions)) return raw;
 
-    // A cover travels inline too (see `inlineDraftImages`).
-    const { cover, ...rest } = raw as { cover?: unknown };
-    const coverImageId =
-      typeof cover === "string" && cover.startsWith("data:image/")
-        ? await putAsset(dataUrlToBlob(cover))
-        : undefined;
-    prepared.push({
-      ...rest,
-      questions: converted,
-      ...(coverImageId ? { coverImageId } : {}),
-    });
-  }
-  return prepared;
+      const converted = await Promise.all(
+        questions.map(async (question) => {
+          if (!question || typeof question !== "object") return question;
+          const { image, ...rest } = question as { image?: unknown };
+          if (typeof image === "string" && image.startsWith("data:image/")) {
+            return {
+              ...rest,
+              imageId: await putAsset(dataUrlToBlob(image)),
+            };
+          }
+          return rest;
+        }),
+      );
+
+      // A cover travels inline too (see `inlineDraftImages`).
+      const { cover, ...rest } = raw as { cover?: unknown };
+      const coverImageId =
+        typeof cover === "string" && cover.startsWith("data:image/")
+          ? await putAsset(dataUrlToBlob(cover))
+          : undefined;
+      return {
+        ...rest,
+        questions: converted,
+        ...(coverImageId ? { coverImageId } : {}),
+      };
+    }),
+  );
 }
 
 /** Convert drafts carrying inline data URLs into draft + asset pairs. */
@@ -99,20 +91,21 @@ async function runInlineImageMigration(): Promise<number> {
   const stale = drafts.filter(hasInlineImage);
   if (stale.length === 0) return 0;
 
-  let migrated = 0;
-  for (const draft of stale) {
-    const id = (draft as { id?: unknown }).id;
-    if (typeof id !== "string") continue;
-    // Re-read: a concurrent run may have upgraded it already, and converting
-    // twice would leave an orphaned duplicate behind.
-    const current = await readOne<unknown>(connection, DRAFTS, id);
-    if (!hasInlineImage(current)) continue;
-    const [converted] = (await adoptInlineImages([current])) as QuizDraft[];
-    if (!converted) continue;
-    await writeOne(connection, DRAFTS, sanitizeDraft(converted));
-    migrated += 1;
-  }
-  return migrated;
+  const migrated = await Promise.all(
+    stale.map(async (draft) => {
+      const id = (draft as { id?: unknown }).id;
+      if (typeof id !== "string") return 0;
+      // Re-read: a concurrent run may have upgraded it already, and converting
+      // twice would leave an orphaned duplicate behind.
+      const current = await readOne<unknown>(connection, DRAFTS, id);
+      if (!hasInlineImage(current)) return 0;
+      const [converted] = (await adoptInlineImages([current])) as QuizDraft[];
+      if (!converted) return 0;
+      await writeOne(connection, DRAFTS, sanitizeDraft(converted));
+      return 1;
+    }),
+  );
+  return migrated.reduce<number>((sum, count) => sum + count, 0);
 }
 
 /**
@@ -134,9 +127,15 @@ async function runLegacyMigration(): Promise<number> {
   const adopted = (await adoptInlineImages(
     readLegacyDraftsRaw(),
   )) as QuizDraft[];
-  for (const draft of adopted) {
-    await saveDraft(draft);
-  }
+  // Serial on purpose: saveDraft trims the shelf against the live draft count,
+  // so writing these concurrently could evict the wrong records.
+  await adopted.reduce<Promise<void>>(
+    (previous, draft) =>
+      previous.then(async () => {
+        await saveDraft(draft);
+      }),
+    Promise.resolve(),
+  );
   clearLegacyDrafts();
   return adopted.length;
 }

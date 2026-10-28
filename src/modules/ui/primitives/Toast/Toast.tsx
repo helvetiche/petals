@@ -144,7 +144,10 @@ function ToastItem({
   useEffect(() => {
     if (duration <= 0 || paused) return;
     const startedAt = Date.now();
-    const timer = window.setTimeout(close, remaining.current);
+    const timer = window.setTimeout(
+      () => onDismiss(toast.id),
+      remaining.current,
+    );
     return () => {
       window.clearTimeout(timer);
       remaining.current = Math.max(
@@ -152,7 +155,7 @@ function ToastItem({
         remaining.current - (Date.now() - startedAt),
       );
     };
-  }, [paused, duration, close]);
+  }, [paused, duration, onDismiss, toast.id]);
 
   const titleId = `toast-title-${toast.id}`;
   const descriptionId = `toast-description-${toast.id}`;

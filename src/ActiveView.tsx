@@ -1,6 +1,13 @@
 import { lazy } from "react";
 import { DashboardView } from "@/modules/features/dashboard/DashboardView/DashboardView";
-import { BuilderView } from "@/modules/features/builder/BuilderView/BuilderView";
+
+// The builder is an on-demand page: keep its editor and crop/drawer stack out
+// of the initial bundle until someone actually opens it.
+const BuilderView = lazy(() =>
+  import("@/modules/features/builder/BuilderView/BuilderView").then((m) => ({
+    default: m.BuilderView,
+  })),
+);
 
 const CoursesView = lazy(() =>
   import("@/modules/features/courses/CoursesView/CoursesView").then((m) => ({

@@ -112,9 +112,7 @@ export async function saveDraft(
     const doomed = all
       .sort((a, b) => a.updatedAt - b.updatedAt)
       .slice(0, all.length - QUIZ_LIMITS.drafts);
-    for (const stale of doomed) {
-      await deleteDraft(stale.id);
-    }
+    await Promise.all(doomed.map((stale) => deleteDraft(stale.id)));
   }
   return next;
 }
@@ -124,10 +122,12 @@ export async function deleteDraft(id: string): Promise<void> {
   // Take the draft's images with it rather than leaving bytes behind.
   const draft = await readOne<QuizDraft>(connection, DRAFTS, id);
   if (draft) {
+    const assetIds: string[] = [];
     for (const question of draft.questions) {
-      if (question.imageId) await deleteAsset(question.imageId);
+      if (question.imageId) assetIds.push(question.imageId);
     }
-    if (draft.coverImageId) await deleteAsset(draft.coverImageId);
+    if (draft.coverImageId) assetIds.push(draft.coverImageId);
+    await Promise.all(assetIds.map((assetId) => deleteAsset(assetId)));
   }
   await removeOne(connection, DRAFTS, id);
 }

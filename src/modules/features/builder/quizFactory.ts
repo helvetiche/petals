@@ -76,7 +76,7 @@ export function createQuestion(type: QuestionType): QuizQuestion {
         ...base,
         type: "reflection",
         minWords: 40,
-        guidingQuestions: [""],
+        guidingQuestions: [{ id: uid("guide"), text: "" }],
       };
     case "enumeration":
       return {

@@ -3,25 +3,15 @@ import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import {
   ArrowRight,
-  ArrowsLeftRight,
   CheckCircle,
   Clock,
-  CloudArrowUp,
   CloudCheck,
   DownloadSimple,
-  Feather,
   HardDrive,
   ImageSquare,
-  ListChecks,
-  ListNumbers,
   MagnifyingGlass,
-  Notebook,
   PencilLine,
   PencilSimple,
-  Plant,
-  ShieldCheck,
-  SortAscending,
-  TextAa,
   Trash,
   UploadSimple,
   WarningCircle,
@@ -32,7 +22,7 @@ import { useAssetUrl } from "@/modules/features/builder/assetUrls";
 import { Drawer } from "@/modules/ui/primitives/Drawer/Drawer";
 import { Mascot } from "@/modules/ui/primitives/Mascot";
 import { useToast } from "@/modules/ui/primitives/Toast/toastContext";
-import type { QuestionType, QuizDraft } from "@/modules/core/types";
+import type { QuizDraft } from "@/modules/core/types";
 import {
   deleteDraft,
   listDraftSummaries,
@@ -63,21 +53,6 @@ type Props = {
 };
 
 type ShelfFilter = "all" | "in-progress" | "ready";
-
-const TYPE_META: Array<{
-  type: QuestionType;
-  label: string;
-  Icon: typeof ListChecks;
-}> = [
-  { type: "multiple-choice", label: "choice", Icon: ListChecks },
-  { type: "identification", label: "identify", Icon: TextAa },
-  { type: "true-false", label: "true or false", Icon: CheckCircle },
-  { type: "matching", label: "match", Icon: ArrowsLeftRight },
-  { type: "essay", label: "essay", Icon: Notebook },
-  { type: "reflection", label: "reflection", Icon: Feather },
-  { type: "enumeration", label: "list", Icon: ListNumbers },
-  { type: "sequence", label: "order", Icon: SortAscending },
-];
 
 /** A backup older than this earns a nudge. */
 const BACKUP_STALE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -130,39 +105,46 @@ const STATUS_META: Record<
   editing: {
     label: "Editing",
     icon: PencilSimple,
-    tone: "text-sage-700",
+    tone: "text-[#5a7060]",
   },
   cloud: {
     label: "Saved on Cloud",
     icon: CloudCheck,
-    tone: "text-sage-700",
+    tone: "text-[#5a7060]",
   },
   saved: {
     label: "Saved",
     icon: CheckCircle,
-    tone: "text-sage-700",
+    tone: "text-[#5a7060]",
   },
   draft: {
     label: "Draft",
     icon: PencilLine,
-    tone: "text-orange-500",
+    tone: "text-[#c2410c]",
   },
 };
 
-/** A quiz cover thumbnail, or nothing when the draft has no picture. */
+/** The quiz cover as a square anchor, with a quiet placeholder until one exists. */
 function DraftCover({ imageId }: { imageId: string }) {
   const url = useAssetUrl(imageId);
-  if (!url) return null;
   return (
-    <img
-      src={url}
-      alt=""
-      aria-hidden="true"
-      loading="lazy"
-      decoding="async"
-      draggable={false}
-      className="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-black/10"
-    />
+    <div className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-blush-50 ring-1 ring-blush-200/70 sm:w-28">
+      {url ? (
+        <img
+          src={url}
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        <span className="flex h-full w-full items-center justify-center text-[#8a9490]">
+          <ImageSquare size={22} weight="regular" aria-hidden="true" />
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -353,10 +335,6 @@ export function QuizLibraryDrawer({
       draft.preview.toLowerCase().includes(term)
     );
   });
-  const usagePercent =
-    status && status.quotaMB > 0
-      ? Math.min(100, (status.usageMB / status.quotaMB) * 100)
-      : 0;
 
   return (
     <Drawer
@@ -385,7 +363,6 @@ export function QuizLibraryDrawer({
           status={status}
           lastBackupAt={lastBackupAt}
           count={count}
-          usagePercent={usagePercent}
         />
       }
     >
@@ -401,20 +378,22 @@ export function QuizLibraryDrawer({
       {error ? <ShelfError message={error} /> : null}
       {drafts === null ? <ShelfLoading /> : null}
 
-      {drafts && count > 0 ? (
+      {drafts !== null ? (
         <>
-          <ShelfToolbar
-            query={query}
-            filter={filter}
-            filterCount={filterCount}
-            count={count}
-            onQueryChange={setQuery}
-            onFilterChange={setFilter}
-            onExport={() => void handleExport()}
-            onImport={() => fileInputRef.current?.click()}
-          />
+          {count > 0 ? (
+            <ShelfToolbar
+              query={query}
+              filter={filter}
+              filterCount={filterCount}
+              count={count}
+              onQueryChange={setQuery}
+              onFilterChange={setFilter}
+              onExport={() => void handleExport()}
+              onImport={() => fileInputRef.current?.click()}
+            />
+          ) : null}
 
-          {visible.length === 0 ? (
+          {count > 0 && visible.length === 0 ? (
             <ShelfEmptyMatch
               query={query}
               filter={filter}
@@ -425,7 +404,7 @@ export function QuizLibraryDrawer({
             />
           ) : null}
 
-          {/* Kept mounted so removing the last match still runs its exit
+          {/* Kept mounted so removing the last card still runs its exit
               animation instead of unmounting with AnimatePresence. */}
           <ul
             aria-label="Saved quizzes"
@@ -471,13 +450,11 @@ function ShelfFooter({
   status,
   lastBackupAt,
   count,
-  usagePercent,
 }: {
   saveError: string | null;
   status: StorageStatus | null;
   lastBackupAt: number | null;
   count: number;
-  usagePercent: number;
 }) {
   return (
     <div className="flex flex-col gap-2">
@@ -492,19 +469,13 @@ function ShelfFooter({
           Last save failed: {saveError}
         </p>
       ) : null}
-      <div
-        style={{
-          backgroundColor:
-            "color-mix(in srgb, var(--color-sage-500, #8fa98b) 6%, var(--card))",
-        }}
-        className="rounded-xl border border-blush-100 px-3 py-2.5"
-      >
-        <div className="flex items-center gap-2 text-[11px] font-medium text-ink-700">
+      <div className="px-1">
+        <div className="flex items-center gap-2 text-[10.5px] text-ink-500">
           <HardDrive
-            size={13}
+            size={12}
             weight="bold"
             aria-hidden="true"
-            className="shrink-0 text-ink-500"
+            className="shrink-0"
           />
           <span className="min-w-0 flex-1 truncate">
             {status
@@ -514,43 +485,13 @@ function ShelfFooter({
               : "Checking this device…"}
           </span>
           {status && status.quotaMB > 0 ? (
-            <span className="shrink-0 text-[10.5px] font-normal tabular-nums text-ink-300">
+            <span className="shrink-0 tabular-nums text-ink-300">
               {status.usageMB.toFixed(1)} / {Math.round(status.quotaMB)} MB
             </span>
           ) : null}
         </div>
-        {status && status.quotaMB > 0 ? (
-          <div
-            className="mt-2 h-1 overflow-hidden rounded-full bg-blush-100"
-            aria-hidden="true"
-          >
-            <div
-              className="h-full rounded-full bg-sage-400"
-              style={{ width: `${Math.max(2, usagePercent)}%` }}
-            />
-          </div>
-        ) : null}
-        <p className="mt-2 flex items-start gap-2 text-[10.5px] leading-relaxed text-ink-500">
-          <ShieldCheck
-            size={12}
-            weight="bold"
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-sage-600"
-          />
-          <span>
-            {status?.persisted
-              ? "The browser won't clear it without asking."
-              : "The browser may clear it when space runs out."}
-          </span>
-        </p>
-        <p className="mt-1 flex items-start gap-2 text-[10.5px] leading-relaxed text-ink-500">
-          <CloudArrowUp
-            size={12}
-            weight="bold"
-            aria-hidden="true"
-            className="mt-0.5 shrink-0 text-sage-600"
-          />
-          <span>{backupLine(lastBackupAt, count > 0)}</span>
+        <p className="mt-1 text-[10px] leading-relaxed text-ink-300">
+          {backupLine(lastBackupAt, count > 0)}
         </p>
       </div>
     </div>
@@ -812,32 +753,16 @@ function ShelfCard({
   onConfirm,
   onCancelConfirm,
 }: ShelfCardProps) {
-  const label = draft.title.trim() || "Untitled garden quiz";
-  const ready = isReady(draft);
-  const percent =
-    draft.questionCount > 0
-      ? Math.round((draft.readyCount / draft.questionCount) * 100)
-      : 0;
-  const types = TYPE_META.filter(({ type }) => draft.typeCounts[type] > 0);
-  const wash = CARD_WASH[active ? "active" : ready ? "ready" : "draft"];
-  const titleId = `quiz-${draft.id}-title`;
-  const backedUp = lastBackupAt !== null && draft.updatedAt <= lastBackupAt;
-  const statusKey: ShelfStatus = active
-    ? "editing"
-    : backedUp
-      ? "cloud"
-      : ready
-        ? "saved"
-        : "draft";
   const {
-    icon: StatusIcon,
-    label: statusLabel,
-    tone: statusTone,
-  } = STATUS_META[statusKey];
-  const blurb =
-    draft.description.trim() ||
-    draft.preview ||
-    "No description yet — open it and plant the first slide.";
+    label,
+    ready,
+    wash,
+    titleId,
+    StatusIcon,
+    statusLabel,
+    statusTone,
+    blurb,
+  } = summarizeCard(draft, active, lastBackupAt);
 
   return (
     <m.li
@@ -859,179 +784,179 @@ function ShelfCard({
         aria-labelledby={titleId}
         aria-current={active ? "true" : undefined}
         style={{
-          backgroundColor: `color-mix(in srgb, ${wash.tint} ${wash.percent}%, var(--card))`,
+          backgroundColor: `color-mix(in srgb, ${wash.tint} ${wash.percent}%, #ffffff)`,
+          color: "#1a1e1d",
         }}
         className={cn(
-          "group flex h-full flex-col rounded-2xl border p-3.5 transition",
+          "group flex h-full flex-col rounded-2xl p-3.5 shadow-[0_12px_30px_-24px_rgba(26,30,29,0.4)] transition",
           active
-            ? "border-sage-300 ring-1 ring-sage-200"
-            : "border-blush-200 hover:border-blush-300 hover:shadow-[0_12px_28px_-22px_rgba(26,30,29,0.4)]",
+            ? "shadow-[0_16px_34px_-22px_rgba(90,112,96,0.55)]"
+            : "hover:shadow-[0_16px_34px_-22px_rgba(26,30,29,0.45)]",
         )}
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1">
-            {types.length > 0 ? (
-              types.map(({ type, label: typeLabel, Icon }) => (
-                <span
-                  key={type}
-                  title={`${draft.typeCounts[type]} ${typeLabel}`}
-                  aria-label={`${draft.typeCounts[type]} ${typeLabel}`}
-                  className="inline-flex h-6 items-center gap-1 rounded-md border border-blush-100 bg-blush-50/70 px-1.5 text-[10px] font-medium tabular-nums text-ink-500"
-                >
-                  <Icon size={11} weight="bold" aria-hidden="true" />
-                  {draft.typeCounts[type]}
-                </span>
-              ))
-            ) : (
-              <span className="inline-flex h-6 items-center gap-1 rounded-md border border-dashed border-blush-200 px-1.5 text-[10px] font-medium text-ink-300">
-                <Plant size={11} aria-hidden="true" />
-                Empty
-              </span>
-            )}
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-ink-500">
-            <StatusIcon
-              size={11}
-              weight="bold"
-              aria-hidden="true"
-              className={statusTone}
-            />
-            {statusLabel}
-          </span>
-        </div>
-
-        <div className="mt-2 flex items-start gap-2.5">
+        <div className="flex items-start gap-3">
           <DraftCover imageId={draft.coverImageId} />
-          <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex min-w-0 items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#5c6562]">
+                <StatusIcon
+                  size={11}
+                  weight="bold"
+                  aria-hidden="true"
+                  className={cn("shrink-0", statusTone)}
+                />
+                <span className="truncate">{statusLabel}</span>
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-[#8a9490]">
+                <Clock size={10} aria-hidden="true" />
+                {relativeTime(draft.updatedAt)}
+              </span>
+            </div>
+
             <h3
               id={titleId}
-              className="line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-ink-900"
+              className="mt-1 line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-[#1a1e1d]"
             >
               {label}
             </h3>
-            <p className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-500">
+            <p className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-[#5c6562]">
               {blurb}
             </p>
           </div>
         </div>
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10.5px] text-ink-500">
-          <span className="inline-flex items-center gap-1">
-            <ListChecks
-              size={11}
-              weight="bold"
-              aria-hidden="true"
-              className="text-ink-300"
-            />
-            {draft.questionCount}{" "}
-            {draft.questionCount === 1 ? "slide" : "slides"}
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <CheckCircle
-              size={11}
-              weight="bold"
-              aria-hidden="true"
-              className="text-ink-300"
-            />
-            {draft.totalPoints} pts
-          </span>
-          {draft.imageCount > 0 ? (
-            <span className="inline-flex items-center gap-1">
-              <ImageSquare
-                size={11}
-                weight="bold"
-                aria-hidden="true"
-                className="text-ink-300"
-              />
-              {draft.imageCount}
-            </span>
-          ) : null}
-          <span className="ml-auto inline-flex items-center gap-1 text-ink-300">
-            <Clock size={11} aria-hidden="true" />
-            {relativeTime(draft.updatedAt)}
-          </span>
-        </div>
+        <ShelfCardActions
+          confirming={confirming}
+          busy={busy}
+          active={active}
+          ready={ready}
+          label={label}
+          onOpen={onOpen}
+          onDelete={onDelete}
+          onConfirm={onConfirm}
+          onCancelConfirm={onCancelConfirm}
+        />
+      </article>
+    </m.li>
+  );
+}
 
-        <div className="mt-2.5">
-          <div className="flex items-center justify-between text-[10px] font-medium text-ink-500">
-            <span>
-              {draft.readyCount}/{draft.questionCount} ready
-            </span>
-            <span className="tabular-nums text-ink-300">{percent}%</span>
-          </div>
-          <div
-            className="mt-1 h-1 overflow-hidden rounded-full bg-blush-100"
-            aria-hidden="true"
-          >
-            <div
-              className={cn(
-                "h-full rounded-full",
-                ready ? "bg-sage-500" : "bg-sage-400",
-              )}
-              style={{ width: `${percent}%` }}
-            />
-          </div>
-        </div>
+function summarizeCard(
+  draft: DraftSummary,
+  active: boolean,
+  lastBackupAt: number | null,
+) {
+  const ready = isReady(draft);
+  const wash = CARD_WASH[active ? "active" : ready ? "ready" : "draft"];
+  const backedUp = lastBackupAt !== null && draft.updatedAt <= lastBackupAt;
+  const statusKey: ShelfStatus = active
+    ? "editing"
+    : backedUp
+      ? "cloud"
+      : ready
+        ? "saved"
+        : "draft";
+  const {
+    icon: StatusIcon,
+    label: statusLabel,
+    tone: statusTone,
+  } = STATUS_META[statusKey];
+  return {
+    label: draft.title.trim() || "Untitled garden quiz",
+    ready,
+    wash,
+    titleId: `quiz-${draft.id}-title`,
+    StatusIcon,
+    statusLabel,
+    statusTone,
+    blurb:
+      draft.description.trim() ||
+      draft.preview ||
+      "No description yet — open it and plant the first slide.",
+  };
+}
 
-        {confirming ? (
-          <div className="mt-auto pt-2.5">
-            <div
-              style={{
-                backgroundColor:
-                  "color-mix(in srgb, var(--color-red-500, #ef4444) 8%, var(--card))",
-              }}
-              className="rounded-lg border border-red-500/25 p-2"
+function ShelfCardActions({
+  confirming,
+  busy,
+  active,
+  ready,
+  label,
+  onOpen,
+  onDelete,
+  onConfirm,
+  onCancelConfirm,
+}: {
+  confirming: boolean;
+  busy: boolean;
+  active: boolean;
+  ready: boolean;
+  label: string;
+  onOpen: () => void;
+  onDelete: () => void;
+  onConfirm: () => void;
+  onCancelConfirm: () => void;
+}) {
+  if (confirming) {
+    return (
+      <div className="mt-auto pt-2.5">
+        <div
+          style={{
+            backgroundColor:
+              "color-mix(in srgb, var(--color-red-500, #ef4444) 8%, var(--card))",
+          }}
+          className="rounded-lg border border-red-500/25 p-2"
+        >
+          <p className="flex items-start gap-1.5 text-[10.5px] leading-snug text-red-500">
+            <WarningCircle
+              size={12}
+              weight="fill"
+              aria-hidden="true"
+              className="mt-0.5 shrink-0"
+            />
+            Delete this quiz and its images? This can&apos;t be undone.
+          </p>
+          <div className="mt-1.5 flex gap-1.5">
+            <button
+              type="button"
+              onClick={onCancelConfirm}
+              className="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-[#ffffff] text-[10.5px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed]"
             >
-              <p className="flex items-start gap-1.5 text-[10.5px] leading-snug text-red-500">
-                <WarningCircle
-                  size={12}
-                  weight="fill"
-                  aria-hidden="true"
-                  className="mt-0.5 shrink-0"
-                />
-                Delete this quiz and its images? This can&apos;t be undone.
-              </p>
-              <div className="mt-1.5 flex gap-1.5">
-                <button
-                  type="button"
-                  onClick={onCancelConfirm}
-                  className="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-[#ffffff] text-[10.5px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed]"
-                >
-                  Keep
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={onDelete}
-                  className="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-red-600 text-[10.5px] font-semibold text-white transition hover:bg-red-700 disabled:opacity-40"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-auto flex items-center gap-1.5 pt-2.5">
+              Keep
+            </button>
             <button
               type="button"
               disabled={busy}
-              onClick={onOpen}
-              className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#ffffff] px-2 text-[11px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98] disabled:opacity-40"
+              onClick={onDelete}
+              className="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-red-600 text-[10.5px] font-semibold text-white transition hover:bg-red-700 disabled:opacity-40"
             >
-              {active ? "Resume" : ready ? "Review" : "Continue"}
-              <ArrowRight size={12} weight="bold" />
-            </button>
-            <button
-              type="button"
-              onClick={onConfirm}
-              aria-label={`Delete ${label}`}
-              className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-300 transition hover:bg-red-50 hover:text-red-600"
-            >
-              <Trash size={14} />
+              Delete
             </button>
           </div>
-        )}
-      </article>
-    </m.li>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-auto flex items-center gap-1.5 pt-2.5">
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onOpen}
+        className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#ffffff] px-2 text-[11px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98] disabled:opacity-40"
+      >
+        {active ? "Resume" : ready ? "Review" : "Continue"}
+        <ArrowRight size={12} weight="bold" />
+      </button>
+      <button
+        type="button"
+        onClick={onConfirm}
+        aria-label={`Delete ${label}`}
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-[#8a9490] transition hover:bg-red-50 hover:text-red-600"
+      >
+        <Trash size={14} />
+      </button>
+    </div>
   );
 }
