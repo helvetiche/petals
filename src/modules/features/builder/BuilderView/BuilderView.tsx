@@ -222,66 +222,7 @@ export function BuilderView({
     }
   }, [deleted, toast, dismissToast, handleUndo, dismissDelete]);
 
-  // ── Material route ──────────────────────────────────────────────────
-  // The hash owns which material is open: `#/builder/<id>`. Opening the
-  // builder without an id mints the current draft's id into the URL, and every
-  // shelf pick rewrites it, so each material has its own address.
-  const builderRef = useRef(builder);
-  const resolvingRoute = useRef(false);
-
-  useEffect(() => {
-    builderRef.current = builder;
-  });
-
-  const openMaterial = async (id: string) => {
-    resolvingRoute.current = true;
-    builderRef.current.loadDraft(await draftForMaterial(id));
-    resolvingRoute.current = false;
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    const requested = materialIdFromHash(window.location.hash);
-    if (!requested) {
-      window.history.replaceState(
-        null,
-        "",
-        hashForMaterial(builderRef.current.draft.id),
-      );
-      return;
-    }
-    if (requested !== builderRef.current.draft.id) {
-      void openMaterial(requested);
-    }
-  }, [open, openMaterial]);
-
-  // Keep the address on the draft that is actually open (new draft, shelf pick).
-  useEffect(() => {
-    if (!open || resolvingRoute.current) return;
-    const target = hashForMaterial(builder.draft.id);
-    if (window.location.hash !== target) {
-      window.history.replaceState(null, "", target);
-    }
-  }, [open, builder.draft.id]);
-
-  // A pasted link or back/forward that lands inside the builder.
-  useEffect(() => {
-    if (!open) return;
-    const onHashChange = () => {
-      const requested = materialIdFromHash(window.location.hash);
-      if (!requested || requested === builderRef.current.draft.id) return;
-      void openMaterial(requested);
-    };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
-  }, [open, openMaterial]);
-
-  // The tab names the material being written, not the generic page.
-  useEffect(() => {
-    if (!open) return;
-    const name = builder.draft.title.trim();
-    document.title = name ? `${name} · Garden` : "Builder · Garden";
-  }, [open, builder.draft.title]);
+  useMaterialRoute(open, builder);
 
   if (typeof document === "undefined") return null;
 
@@ -307,20 +248,7 @@ export function BuilderView({
     setDownloading(false);
   };
 
-  const storageAlert =
-    probe && !probe.available
-      ? {
-          kind: "unavailable" as const,
-          title: "Saving is unavailable on this device.",
-          detail: `${probe.reason ? `${probe.reason} ` : ""}Your work isn't being kept — download a copy before closing.`,
-        }
-      : autosave.error
-        ? {
-            kind: "failed" as const,
-            title: "Couldn't save your latest changes.",
-            detail: `${autosave.error}. Download a copy to keep it.`,
-          }
-        : null;
+  const storageAlert = storageAlertFor(probe, autosave.error);
 
   return createPortal(
     <AnimatePresence>
@@ -375,36 +303,15 @@ export function BuilderView({
               }
             />
           ) : null}
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="flex min-h-0 flex-1 flex-col">
-              {!previewing && <ToolsSidebar onAdd={builder.addQuestion} />}
-              {previewing ? (
-                <BuilderPreview draft={builder.draft} />
-              ) : builder.active ? (
-                <QuestionCanvas
-                  question={builder.active}
-                  index={builder.activeIndex}
-                  onUpdate={builder.updateQuestion}
-                />
-              ) : null}
-            </div>
-            {!previewing && (
-              <SeedlingStrip
-                questions={builder.draft.questions}
-                activeId={builder.activeId}
-                onSelect={(id) => {
-                  builder.setActiveId(id);
-                  setPreviewing(false);
-                }}
-                onDuplicate={builder.duplicateQuestion}
-                onDelete={builder.deleteQuestion}
-                onMove={builder.moveQuestion}
-                onMoveTo={builder.moveQuestionTo}
-                onAddType={builder.addQuestion}
-                stargaze={stargaze}
-              />
-            )}
-          </div>
+          <BuilderWorkspace
+            builder={builder}
+            previewing={previewing}
+            stargaze={stargaze}
+            onSelectSlide={(id) => {
+              builder.setActiveId(id);
+              setPreviewing(false);
+            }}
+          />
           <QuizLibraryDrawer
             open={libraryOpen}
             onClose={() => setLibraryOpen(false)}
@@ -417,5 +324,47 @@ export function BuilderView({
       )}
     </AnimatePresence>,
     document.body,
+  );
+}
+
+function BuilderWorkspace({
+  builder,
+  previewing,
+  stargaze,
+  onSelectSlide,
+}: {
+  builder: ReturnType<typeof useQuizBuilder>;
+  previewing: boolean;
+  stargaze: boolean;
+  onSelectSlide: (id: string) => void;
+}) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
+        {!previewing && <ToolsSidebar onAdd={builder.addQuestion} />}
+        {previewing ? (
+          <BuilderPreview draft={builder.draft} />
+        ) : builder.active ? (
+          <QuestionCanvas
+            question={builder.active}
+            index={builder.activeIndex}
+            onUpdate={builder.updateQuestion}
+          />
+        ) : null}
+      </div>
+      {!previewing && (
+        <SeedlingStrip
+          questions={builder.draft.questions}
+          activeId={builder.activeId}
+          onSelect={onSelectSlide}
+          onDuplicate={builder.duplicateQuestion}
+          onDelete={builder.deleteQuestion}
+          onMove={builder.moveQuestion}
+          onMoveTo={builder.moveQuestionTo}
+          onAddType={builder.addQuestion}
+          stargaze={stargaze}
+        />
+      )}
+    </div>
   );
 }
