@@ -106,47 +106,17 @@ export function Drawer({
               className,
             )}
           >
-            <header className="flex shrink-0 items-start gap-3 border-b border-blush-100 px-6 py-5">
-              <div className="min-w-0 flex-1">
-                <h2
-                  id={titleId}
-                  className={cn(
-                    "text-[17px] font-semibold tracking-tight text-ink-900",
-                    pageHeader &&
-                      "relative inline-block pr-6 font-serif text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[32px]",
-                  )}
-                >
-                  {title}
-                  {pageHeader ? (
-                    <span className="pointer-events-none absolute -right-6 -top-4">
-                      <Butterfly reduce={reduce} />
-                    </span>
-                  ) : null}
-                </h2>
-                {description && (
-                  <p
-                    id={descId}
-                    className={cn(
-                      "mt-1 text-[13px] leading-relaxed text-ink-500",
-                      pageHeader && "mt-1.5 max-w-[42ch] text-[13px]",
-                    )}
-                  >
-                    {description}
-                  </p>
-                )}
-              </div>
-              {mascot ? (
-                <div className="shrink-0 self-center">{mascot}</div>
-              ) : null}
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={closeLabel}
-                className="-mr-2 -mt-1 shrink-0 rounded-full p-2 text-ink-500 transition hover:bg-blush-50 hover:text-ink-900"
-              >
-                <X size={18} />
-              </button>
-            </header>
+            <DrawerHeader
+              titleId={titleId}
+              descId={descId}
+              title={title}
+              description={description}
+              pageHeader={pageHeader}
+              reduce={reduce ?? false}
+              mascot={mascot}
+              closeLabel={closeLabel}
+              onClose={onClose}
+            />
 
             <div
               className={cn(
@@ -167,5 +137,71 @@ export function Drawer({
       )}
     </AnimatePresence>,
     document.body,
+  );
+}
+
+function DrawerHeader({
+  titleId,
+  descId,
+  title,
+  description,
+  pageHeader,
+  reduce,
+  mascot,
+  closeLabel,
+  onClose,
+}: {
+  titleId: string;
+  descId: string;
+  title: string;
+  description?: string;
+  pageHeader: boolean;
+  reduce: boolean;
+  mascot?: ReactNode;
+  closeLabel: string;
+  onClose: () => void;
+}) {
+  return (
+    <header className="flex shrink-0 items-start gap-3 border-b border-blush-100 px-6 py-5">
+      <div className="min-w-0 flex-1">
+        <h2
+          id={titleId}
+          className={cn(
+            "text-[17px] font-semibold tracking-tight text-ink-900",
+            pageHeader &&
+              "relative inline-block pr-6 font-serif text-[28px] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[32px]",
+          )}
+        >
+          {title}
+          {pageHeader ? (
+            <span className="pointer-events-none absolute -right-6 -top-4">
+              <Butterfly reduce={reduce} />
+            </span>
+          ) : null}
+        </h2>
+        {description && (
+          <p
+            id={descId}
+            className={cn(
+              "mt-1 text-[13px] leading-relaxed text-ink-500",
+              pageHeader && "mt-1.5 max-w-[42ch] text-[13px]",
+            )}
+          >
+            {description}
+          </p>
+        )}
+      </div>
+      {mascot ? (
+        <div className="shrink-0 self-center">{mascot}</div>
+      ) : null}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label={closeLabel}
+        className="-mr-2 -mt-1 shrink-0 rounded-full p-2 text-ink-500 transition hover:bg-blush-50 hover:text-ink-900"
+      >
+        <X size={18} />
+      </button>
+    </header>
   );
 }
