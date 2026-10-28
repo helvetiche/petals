@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { CropSource } from "@/modules/features/builder/BuilderView/ImageCropDialog";
 import { deleteAsset, putAsset } from "@/modules/features/builder/quizAssets";
 import { forgetAssetUrl } from "@/modules/features/builder/assetUrls";
@@ -16,35 +16,32 @@ export function useCoverImage(
   const inputRef = useRef<HTMLInputElement>(null);
   const [source, setSource] = useState<CropSource | null>(null);
 
-  const openPicker = useCallback(() => inputRef.current?.click(), []);
+  const openPicker = () => inputRef.current?.click();
 
-  const acceptFile = useCallback((file: File | undefined) => {
+  const acceptFile = (file: File | undefined) => {
     if (file) setSource({ kind: "file", file });
-  }, []);
+  };
 
-  const cancelCrop = useCallback(() => setSource(null), []);
+  const cancelCrop = () => setSource(null);
 
-  const applyCrop = useCallback(
-    async (blob: Blob) => {
-      const previous = coverImageId;
-      const nextId = await putAsset(blob);
-      onChange(nextId);
-      setSource(null);
-      // Replacing a cover leaves the old bytes unreferenced; drop them here.
-      if (previous) {
-        forgetAssetUrl(previous);
-        void deleteAsset(previous).catch(() => undefined);
-      }
-    },
-    [coverImageId, onChange],
-  );
+  const applyCrop = async (blob: Blob) => {
+    const previous = coverImageId;
+    const nextId = await putAsset(blob);
+    onChange(nextId);
+    setSource(null);
+    // Replacing a cover leaves the old bytes unreferenced; drop them here.
+    if (previous) {
+      forgetAssetUrl(previous);
+      void deleteAsset(previous).catch(() => undefined);
+    }
+  };
 
-  const removeImage = useCallback(() => {
+  const removeImage = () => {
     if (!coverImageId) return;
     onChange("");
     forgetAssetUrl(coverImageId);
     void deleteAsset(coverImageId).catch(() => undefined);
-  }, [coverImageId, onChange]);
+  };
 
   return {
     inputRef,

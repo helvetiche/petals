@@ -29,9 +29,10 @@ const ORDER = [
 
 const byId = new Map(ALL.map((p) => [p.id, p]));
 
-export const PALETTES: Palette[] = ORDER.map((id) => byId.get(id)!).filter(
-  Boolean,
-) as unknown as Palette[];
+export const PALETTES: Palette[] = ORDER.flatMap((id) => {
+  const palette = byId.get(id);
+  return palette ? [palette] : [];
+});
 
 export const DEFAULT_PALETTE_ID = "blush-sage";
 

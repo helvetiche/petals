@@ -32,14 +32,16 @@ export function isQuestionComplete(q: QuizQuestion): boolean {
   if (!q.prompt.trim()) return false;
   switch (q.type) {
     case "multiple-choice": {
-      const filled = q.options.filter((o) => o.text.trim());
-      const correct = new Set(
-        q.options
-          .filter((o) => q.correctOptionIds.includes(o.id) && o.text.trim())
-          .map((o) => o.id),
-      );
+      const correctOptionIds = new Set(q.correctOptionIds);
+      const correct = new Set<string>();
+      let filled = 0;
+      for (const option of q.options) {
+        if (!option.text.trim()) continue;
+        filled += 1;
+        if (correctOptionIds.has(option.id)) correct.add(option.id);
+      }
       return (
-        filled.length >= 2 &&
+        filled >= 2 &&
         correct.size > 0 &&
         correct.size === q.correctOptionIds.length &&
         duplicateOptionIds(q.options).size === 0

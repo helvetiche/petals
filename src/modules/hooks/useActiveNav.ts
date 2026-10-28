@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   NAV_STORAGE_KEY,
   getStoredNav,
@@ -37,22 +37,19 @@ export function useActiveNav(
     activeNavRef.current = activeNav;
   }, [activeNav]);
 
-  const setActiveNav = useCallback(
-    (label: string) => {
-      if (!validLabels.includes(label)) return;
-      if (activeNavRef.current === label) return;
+  const setActiveNav = (label: string) => {
+    if (!validLabels.includes(label)) return;
+    if (activeNavRef.current === label) return;
 
-      activeNavRef.current = label;
-      persistNav(label);
-      if (typeof window !== "undefined") {
-        const target = hashForNav(label);
-        if (window.location.hash !== target) window.location.hash = target;
-        window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-      }
-      setActiveNavState(label);
-    },
-    [validLabels],
-  );
+    activeNavRef.current = label;
+    persistNav(label);
+    if (typeof window !== "undefined") {
+      const target = hashForNav(label);
+      if (window.location.hash !== target) window.location.hash = target;
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+    setActiveNavState(label);
+  };
 
   // On mount: make URL shareable when it arrived empty but storage had a page.
   useEffect(() => {

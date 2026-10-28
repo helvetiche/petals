@@ -15,9 +15,15 @@ import { getStored, persist } from "@/modules/core/utils/storage";
 const SAVED_KEY = "petals:library-saved";
 
 /** Resource ids the sample shelf starts with (everything but "currently reading"). */
-export const DEFAULT_SAVED_IDS: string[] = LIBRARY_RESOURCES.filter(
-  (resource) => resource.id !== CURRENT_LIBRARY_RESOURCE.id,
-).map((resource) => resource.id);
+function defaultSavedIds(): string[] {
+  const ids: string[] = [];
+  for (const resource of LIBRARY_RESOURCES) {
+    if (resource.id !== CURRENT_LIBRARY_RESOURCE.id) ids.push(resource.id);
+  }
+  return ids;
+}
+
+export const DEFAULT_SAVED_IDS = defaultSavedIds();
 
 const KNOWN_IDS = new Set(LIBRARY_RESOURCES.map((resource) => resource.id));
 

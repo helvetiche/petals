@@ -54,7 +54,8 @@ describe("QuestionEditors", () => {
   });
 });
 
-describe("QuizDetailsBar", () => {  it("edits the quiz description", () => {
+describe("QuizDetailsBar", () => {
+  it("edits the quiz description", () => {
     const onDescriptionChange = vi.fn();
     render(
       <QuizDetailsBar

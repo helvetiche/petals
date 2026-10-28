@@ -6,7 +6,6 @@ import {
   type DifficultyLevel,
   type QuestionDifficulty,
 } from "@/modules/features/builder/quizDifficulty";
-import { questionLabel } from "@/modules/features/builder/quizValidation";
 import { QuestionEditors } from "@/modules/features/builder/BuilderView/QuestionEditors";
 import { ImageCropDialog } from "@/modules/features/builder/BuilderView/ImageCropDialog";
 import { AiPromptButton } from "@/modules/features/builder/BuilderView/AiPromptMenu";
@@ -23,11 +22,10 @@ type Update = (patch: Partial<QuizQuestion> & { id: string }) => void;
 type Props = {
   question: QuizQuestion;
   index: number;
-  total: number;
   onUpdate: Update;
 };
 
-export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
+export function QuestionCanvas({ question, index, onUpdate }: Props) {
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const {
     imageId,
@@ -55,16 +53,6 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
   return (
     <div className="min-w-0 flex-1 overflow-y-auto bg-transparent p-3 sm:p-6">
       <div className="w-full">
-        <div className="mb-3 flex items-center gap-2 text-[12px] text-ink-500">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1 font-medium ring-1 ring-blush-200">
-            Slide {index + 1} / {total}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink-900 px-2.5 py-1 font-medium text-white">
-            {questionLabel(question.type)} · {question.points}{" "}
-            {question.points === 1 ? "pt" : "pts"}
-          </span>
-        </div>
-
         {/* Canva-style slide. Dropping an image anywhere on it adds/replaces it. */}
         <article
           aria-label={`Editing slide ${index + 1}`}
@@ -185,6 +173,7 @@ export function QuestionCanvas({ question, index, total, onUpdate }: Props) {
           ref={inputRef}
           type="file"
           accept="image/*"
+          aria-label="Upload question image"
           className="sr-only"
           onChange={(e) => {
             acceptFile(e.target.files?.[0]);

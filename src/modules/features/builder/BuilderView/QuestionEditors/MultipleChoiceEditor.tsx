@@ -20,6 +20,7 @@ export function MultipleChoiceEditor({
   onUpdate: Update;
 }) {
   const duplicates = duplicateOptionIds(q.options);
+  const correctOptionIds = new Set(q.correctOptionIds);
 
   return (
     <div>
@@ -45,7 +46,7 @@ export function MultipleChoiceEditor({
       </div>
       <ul className="grid grid-cols-2 gap-2 max-[420px]:grid-cols-1">
         {q.options.map((opt, i) => {
-          const correct = q.correctOptionIds.includes(opt.id);
+          const correct = correctOptionIds.has(opt.id);
           const toggleCorrect = () =>
             onUpdate({
               id: q.id,
@@ -201,7 +202,7 @@ function OptionBadge({ tone }: { tone: BadgeTone }) {
       {isCorrect ? <Check size={9} weight="bold" /> : "!"}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-full top-0 z-20 ml-2.5 w-max max-w-[180px] origin-left scale-90 opacity-0 transition-all duration-150 ease-out group-hover/badge:scale-100 group-hover/badge:opacity-100 sm:max-w-[232px] motion-reduce:transition-none"
+        className="pointer-events-none absolute left-full top-0 z-20 ml-2.5 w-max max-w-[180px] origin-left scale-90 opacity-0 transition duration-150 ease-out group-hover/badge:scale-100 group-hover/badge:opacity-100 sm:max-w-[232px] motion-reduce:transition-none"
       >
         <span className="flex flex-col rounded-2xl bg-ink-900 px-3 py-2 shadow-[0_18px_40px_-16px_rgba(26,30,29,0.7)] ring-1 ring-white/10">
           <span className="flex items-center gap-2">

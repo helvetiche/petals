@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { ArrowUpRight, UserCircle } from "@phosphor-icons/react";
 import * as m from "motion/react-m";
 import { cn } from "@/lib/utils";
@@ -148,4 +147,4 @@ function CourseCardInner({
   );
 }
 
-export const CourseCard = memo(CourseCardInner);
+export const CourseCard = CourseCardInner;

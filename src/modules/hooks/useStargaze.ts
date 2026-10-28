@@ -1,10 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   STARGAZE_DEFAULT_DEPTH,
   persistDepth,
@@ -30,10 +24,10 @@ export function useStargaze(paletteId: string) {
     typeof window === "undefined" ? STARGAZE_DEFAULT_DEPTH : readStoredDepth(),
   );
 
-  const toggle = useCallback(() => setStargaze((v) => !v), []);
-  const setDepth = useCallback((d: number) => {
+  const toggle = () => setStargaze((v) => !v);
+  const setDepth = (d: number) => {
     setDepthState(Math.min(100, Math.max(0, Math.round(d))));
-  }, []);
+  };
 
   const previousTheme = useRef<{
     stargaze: boolean;

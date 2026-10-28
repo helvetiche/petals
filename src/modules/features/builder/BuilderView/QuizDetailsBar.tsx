@@ -77,6 +77,7 @@ export function QuizDetailsBar({
           ref={inputRef}
           type="file"
           accept="image/*"
+          aria-label="Upload cover image"
           className="sr-only"
           onChange={(e) => {
             acceptFile(e.target.files?.[0]);

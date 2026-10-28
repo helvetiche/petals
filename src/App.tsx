@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useEffect, useMemo } from "react";
+import { Suspense, useEffect } from "react";
 import {
   LazyMotion,
   MotionConfig,
@@ -18,6 +18,13 @@ import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
 import { ToastProvider } from "@/modules/ui/primitives/Toast/Toast";
 import { ActiveView, BuilderView } from "@/ActiveView";
 
+// Hidden route: "Builder" is a page, not a sidebar entry.
+const VALID_LABELS = [
+  ...NAV_ITEMS.map((n) => n.label),
+  ...ACCOUNT_ITEMS.map((a) => a.label),
+  "Builder",
+];
+
 /**
  * App — thin orchestrator (reliability pattern: "smart shell, dumb features").
  *
@@ -30,31 +37,16 @@ import { ActiveView, BuilderView } from "@/ActiveView";
  * Each feature module is independently testable and replaceable.
  */
 export default function App() {
-  // Stable identity so hash/storage listeners don't resubscribe per render.
+  // Hash-routed nav: URL hash is source of truth, localStorage is fallback.
   // "Builder" is a hidden route (no sidebar entry): Create → Study Materials
   // navigates to #/builder so the builder is a real page with back-button
   // support, not just an overlay.
-  const validLabels = useMemo(
-    () => [
-      ...NAV_ITEMS.map((n) => n.label),
-      ...ACCOUNT_ITEMS.map((a) => a.label),
-      "Builder",
-    ],
-    [],
-  );
-  // Hash-routed nav: URL hash is source of truth, localStorage is fallback.
-  const [activeNav, setActiveNav] = useActiveNav(validLabels, "Garden");
+  const [activeNav, setActiveNav] = useActiveNav(VALID_LABELS, "Garden");
 
   // Quiz Builder (Canva-style) is a real page: Create → "Create Study
   // Materials" navigates to #/builder, back returns to Garden.
-  const openBuilder = useCallback(
-    () => setActiveNav("Builder"),
-    [setActiveNav],
-  );
-  const closeBuilder = useCallback(
-    () => setActiveNav("Garden"),
-    [setActiveNav],
-  );
+  const openBuilder = () => setActiveNav("Builder");
+  const closeBuilder = () => setActiveNav("Garden");
 
   // Move focus to content on route change for screen-reader users.
   // Skipped on the Builder page: it traps focus in its own full-screen

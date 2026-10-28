@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type DragEvent } from "react";
+import { useRef, useState, type DragEvent } from "react";
 import type { QuizQuestion } from "@/modules/core/types";
 import type { CropSource } from "@/modules/features/builder/BuilderView/ImageCropDialog";
 import { deleteAsset, putAsset } from "@/modules/features/builder/quizAssets";
@@ -36,44 +36,41 @@ export function useQuestionImage(question: QuizQuestion, onUpdate: Update) {
 
   const imageId = question.imageId ?? "";
 
-  const openPicker = useCallback(() => inputRef.current?.click(), []);
+  const openPicker = () => inputRef.current?.click();
 
-  const acceptFile = useCallback((file: File | undefined) => {
+  const acceptFile = (file: File | undefined) => {
     if (file) setSource({ kind: "file", file });
-  }, []);
+  };
 
-  const cancelCrop = useCallback(() => setSource(null), []);
+  const cancelCrop = () => setSource(null);
 
-  const applyCrop = useCallback(
-    async (blob: Blob) => {
-      const previous = question.imageId;
-      const imageId = await putAsset(blob);
-      onUpdate({ id: question.id, imageId });
-      // Replacing a picture leaves the old bytes unreferenced; drop them here
-      // rather than letting them linger.
-      if (previous) {
-        forgetAssetUrl(previous);
-        void deleteAsset(previous).catch(() => undefined);
-      }
-    },
-    [onUpdate, question.id, question.imageId],
-  );
+  const applyCrop = async (blob: Blob) => {
+    const previous = question.imageId;
+    const imageId = await putAsset(blob);
+    onUpdate({ id: question.id, imageId });
+    // Replacing a picture leaves the old bytes unreferenced; drop them here
+    // rather than letting them linger.
+    if (previous) {
+      forgetAssetUrl(previous);
+      void deleteAsset(previous).catch(() => undefined);
+    }
+  };
 
-  const editImage = useCallback(() => {
+  const editImage = () => {
     void (async () => {
       const url = await resolveAssetUrl(question.imageId);
       if (url) setSource({ kind: "data", src: url });
     })();
-  }, [question.imageId]);
+  };
 
-  const removeImage = useCallback(() => {
+  const removeImage = () => {
     const previous = question.imageId;
     onUpdate({ id: question.id, imageId: "" });
     if (previous) {
       forgetAssetUrl(previous);
       void deleteAsset(previous).catch(() => undefined);
     }
-  }, [onUpdate, question.id, question.imageId]);
+  };
 
   const dropHandlers = {
     onDragEnter: (event: DragEvent<HTMLElement>) => {

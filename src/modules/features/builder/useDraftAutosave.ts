@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { QuizDraft } from "@/modules/core/types";
 import { migrateInlineImages, migrateLegacyDrafts } from "./quizMigrations";
 import { requestPersistence, saveDraft } from "./quizDb";
@@ -93,7 +93,7 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
     })();
   }, []);
 
-  const persist = useCallback(async () => {
+  const persist = async () => {
     const current = latest.current;
     setSaving(true);
     const outcome = await persistDraft(current);
@@ -107,7 +107,7 @@ export function useDraftAutosave(draft: QuizDraft): AutosaveState {
       setFailureCount((count) => count + 1);
     }
     setSaving(false);
-  }, []);
+  };
 
   // The debounced save reaches the callback through a ref, so the effect above
   // depends on the draft alone and never re-arms on an unrelated render.

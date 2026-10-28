@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
@@ -67,19 +60,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     toastsRef.current = toasts;
   }, [toasts]);
 
-  const dismiss = useCallback((id: string) => {
+  const dismiss = (id: string) => {
     const target = toastsRef.current.find((t) => t.id === id);
     setToasts((prev) => prev.filter((t) => t.id !== id));
     target?.onDismiss?.();
-  }, []);
+  };
 
-  const dismissAll = useCallback(() => {
+  const dismissAll = () => {
     const all = toastsRef.current;
     setToasts([]);
     all.forEach((t) => t.onDismiss?.());
-  }, []);
+  };
 
-  const toast = useCallback((options: ToastOptions) => {
+  const toast = (options: ToastOptions) => {
     seq.current += 1;
     const id = `toast-${seq.current}`;
     setToasts((prev) => {
@@ -90,12 +83,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         : next;
     });
     return id;
-  }, []);
+  };
 
-  const value = useMemo(
-    () => ({ toast, dismiss, dismissAll }),
-    [toast, dismiss, dismissAll],
-  );
+  const value = { toast, dismiss, dismissAll };
 
   return (
     <ToastContext.Provider value={value}>
@@ -118,7 +108,7 @@ function ToastViewport({
   onDismiss: (id: string) => void;
 }) {
   // Newest first: the freshest event lands nearest the corner.
-  const ordered = useMemo(() => [...toasts].reverse(), [toasts]);
+  const ordered = [...toasts].reverse();
 
   return (
     <div
@@ -149,7 +139,7 @@ function ToastItem({
   // Remaining time survives a hover: pausing keeps what was left, not a reset.
   const remaining = useRef(duration);
 
-  const close = useCallback(() => onDismiss(toast.id), [onDismiss, toast.id]);
+  const close = () => onDismiss(toast.id);
 
   useEffect(() => {
     if (duration <= 0 || paused) return;

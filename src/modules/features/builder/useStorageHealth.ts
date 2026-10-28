@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { probeStorage, type StorageProbe } from "./quizConnection";
 
 /**
@@ -26,7 +26,7 @@ export function useStorageHealth(): {
     };
   }, [attempt]);
 
-  const recheck = useCallback(() => setAttempt((n) => n + 1), []);
+  const recheck = () => setAttempt((n) => n + 1);
 
   return { probe, recheck };
 }

@@ -1,4 +1,3 @@
-import { memo } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -188,11 +187,7 @@ function DayBackground() {
   );
 }
 
-export const Background = memo(function Background({
-  stargaze = false,
-}: {
-  stargaze?: boolean;
-}) {
+export function Background({ stargaze = false }: { stargaze?: boolean }) {
   return (
     <div
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
@@ -201,4 +196,4 @@ export const Background = memo(function Background({
       {stargaze ? <StargazeSky /> : <DayBackground />}
     </div>
   );
-});
+}

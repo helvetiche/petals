@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
-import type { QuizDraft } from "@/modules/core/types";
+import type { QuizDraft, QuizQuestion } from "@/modules/core/types";
 import { useQuizBuilder } from "@/modules/features/builder/useQuizBuilder";
 import { useDraftAutosave } from "@/modules/features/builder/useDraftAutosave";
 import { useStorageHealth } from "@/modules/features/builder/useStorageHealth";
@@ -61,6 +61,99 @@ async function downloadDraftCopy(draft: QuizDraft): Promise<boolean> {
   }
 }
 
+function storageAlertFor(
+  probe: ReturnType<typeof useStorageHealth>["probe"],
+  saveError: string | null,
+) {
+  if (probe && !probe.available) {
+    return {
+      kind: "unavailable" as const,
+      title: "Saving is unavailable on this device.",
+      detail: `${probe.reason ? `${probe.reason} ` : ""}Your work isn't being kept — download a copy before closing.`,
+    };
+  }
+  if (saveError) {
+    return {
+      kind: "failed" as const,
+      title: "Couldn't save your latest changes.",
+      detail: `${saveError}. Download a copy to keep it.`,
+    };
+  }
+  return null;
+}
+
+/**
+ * The hash owns which material is open: `#/builder/<id>`. Opening the builder
+ * without an id mints the current draft's id into the URL, and every shelf pick
+ * rewrites it, so each material has its own address.
+ */
+function useMaterialRoute(
+  open: boolean,
+  builder: ReturnType<typeof useQuizBuilder>,
+) {
+  const builderRef = useRef(builder);
+  const resolvingRoute = useRef(false);
+
+  useEffect(() => {
+    builderRef.current = builder;
+  });
+
+  const openMaterial = (id: string) => {
+    resolvingRoute.current = true;
+    void draftForMaterial(id).then((draft) => {
+      builderRef.current.loadDraft(draft);
+      resolvingRoute.current = false;
+    });
+  };
+  // Effects read the latest loader without re-subscribing on every render.
+  const openMaterialRef = useRef(openMaterial);
+  openMaterialRef.current = openMaterial;
+
+  useEffect(() => {
+    if (!open) return;
+    const requested = materialIdFromHash(window.location.hash);
+    if (!requested) {
+      window.history.replaceState(
+        null,
+        "",
+        hashForMaterial(builderRef.current.draft.id),
+      );
+      return;
+    }
+    if (requested !== builderRef.current.draft.id) {
+      openMaterialRef.current(requested);
+    }
+  }, [open]);
+
+  // Keep the address on the draft that is actually open (new draft, shelf pick).
+  useEffect(() => {
+    if (!open || resolvingRoute.current) return;
+    const target = hashForMaterial(builder.draft.id);
+    if (window.location.hash !== target) {
+      window.history.replaceState(null, "", target);
+    }
+  }, [open, builder.draft.id]);
+
+  // A pasted link or back/forward that lands inside the builder.
+  useEffect(() => {
+    if (!open) return;
+    const onHashChange = () => {
+      const requested = materialIdFromHash(window.location.hash);
+      if (!requested || requested === builderRef.current.draft.id) return;
+      openMaterialRef.current(requested);
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [open]);
+
+  // The tab names the material being written, not the generic page.
+  useEffect(() => {
+    if (!open) return;
+    const name = builder.draft.title.trim();
+    document.title = name ? `${name} · Garden` : "Builder · Garden";
+  }, [open, builder.draft.title]);
+}
+
 export function BuilderView({
   open,
   initial,
@@ -98,10 +191,7 @@ export function BuilderView({
     undoRef.current = undoDelete;
   });
 
-  const handleUndo = useCallback(
-    (deleteId: string) => undoRef.current(deleteId),
-    [],
-  );
+  const handleUndo = (deleteId: string) => undoRef.current(deleteId);
 
   // One toast per removed slide, up to the stack's four slots. Undo restores
   // that specific slide; letting the toast expire makes the removal final.
@@ -143,11 +233,11 @@ export function BuilderView({
     builderRef.current = builder;
   });
 
-  const openMaterial = useCallback(async (id: string) => {
+  const openMaterial = async (id: string) => {
     resolvingRoute.current = true;
     builderRef.current.loadDraft(await draftForMaterial(id));
     resolvingRoute.current = false;
-  }, []);
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -294,7 +384,6 @@ export function BuilderView({
                 <QuestionCanvas
                   question={builder.active}
                   index={builder.activeIndex}
-                  total={builder.draft.questions.length}
                   onUpdate={builder.updateQuestion}
                 />
               ) : null}
