@@ -6,6 +6,7 @@ import {
   CaretDown,
   CaretLeft,
   CaretRight,
+  ChartBar,
   CheckCircle,
   Copy,
   DotsSixVertical,
@@ -30,6 +31,7 @@ import {
   questionLabel,
 } from "@/modules/features/builder/quizValidation";
 import { QUESTION_DRAG_TYPE } from "@/modules/features/builder/questionDrag";
+import { SeedlingAnalytics } from "@/modules/features/builder/BuilderView/SeedlingAnalytics";
 
 const TYPE_ICON: Record<QuestionType, typeof ListChecks> = {
   "multiple-choice": ListChecks,
@@ -157,7 +159,7 @@ function QuestionMinimap({
 const BANNER_DAY_URL = `${import.meta.env.BASE_URL}mascots/banner-bottom-dark.webp`;
 const BANNER_NIGHT_URL = `${import.meta.env.BASE_URL}mascots/banner-bottom.webp`;
 
-export type SeedlingView = "bed" | "grid" | "kanban";
+export type SeedlingView = "bed" | "grid" | "kanban" | "analytics";
 
 type Props = {
   questions: QuizQuestion[];
@@ -420,7 +422,7 @@ export function SeedlingStrip({
                   )}
                 </ul>
               </div>
-            ) : (
+            ) : activeView === "kanban" ? (
               <div className="mt-2 min-h-0 flex-1 overflow-x-auto pb-1">
                 <div className="flex h-full gap-3">
                   {ADD_TYPES.map((type) => {
@@ -473,6 +475,10 @@ export function SeedlingStrip({
                     );
                   })}
                 </div>
+              </div>
+            ) : (
+              <div className="mt-2 min-h-0 flex-1 overflow-y-auto pb-1">
+                <SeedlingAnalytics questions={questions} />
               </div>
             )}
           </m.section>
@@ -535,6 +541,12 @@ function SeedlingHeader({
           icon={Kanban}
           label="Kanban view"
           onClick={() => onChangeView("kanban")}
+        />
+        <ViewButton
+          active={view === "analytics"}
+          icon={ChartBar}
+          label="Analytics view"
+          onClick={() => onChangeView("analytics")}
         />
       </div>
     </div>

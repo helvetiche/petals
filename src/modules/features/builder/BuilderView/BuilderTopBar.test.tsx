@@ -48,7 +48,6 @@ describe("BuilderTopBar", () => {
     const savedAt = Date.now() - 65_000;
     render(<BuilderTopBar {...baseProps} savedAt={savedAt} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Builder menu" }));
     expect(screen.getByText(/last saved 1m 05s ago/i)).toBeTruthy();
 
     act(() => vi.advanceTimersByTime(2_000));
