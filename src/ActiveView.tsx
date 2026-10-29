@@ -91,7 +91,14 @@ export function ActiveView({
     );
   }
   if (activeNav === "Garden" || activeNav === "Builder") {
-    return <DashboardView isDark={night} reduce={reduce} />;
+    return (
+      <DashboardView
+        isDark={night}
+        reduce={reduce}
+        setActiveNav={setActiveNav}
+        refreshKey={activeNav}
+      />
+    );
   }
   return <PlaceholderView activeNav={activeNav} setActiveNav={setActiveNav} />;
 }

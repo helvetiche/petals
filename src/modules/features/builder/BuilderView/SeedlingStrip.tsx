@@ -478,7 +478,7 @@ export function SeedlingStrip({
               </div>
             ) : (
               <div className="mt-2 min-h-0 flex-1 overflow-y-auto pb-1">
-                <SeedlingAnalytics questions={questions} />
+                <SeedlingAnalytics questions={questions} reduce={reduce} />
               </div>
             )}
           </m.section>
@@ -903,7 +903,7 @@ function AddSeedlingCard({
         aria-expanded={open}
         aria-label="Add a seedling"
         className={cn(
-          "flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-blush-300 bg-white/40 text-ink-300 transition hover:border-sage-300 hover:bg-sage-50/60 hover:text-sage-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-300 focus-visible:ring-offset-2",
+          "flex h-full w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sage-300/60 bg-sage-50/30 text-sage-700 transition hover:border-sage-300 hover:bg-sage-50/70 hover:text-sage-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sage-300 focus-visible:ring-offset-2",
           open && "opacity-0",
         )}
       >

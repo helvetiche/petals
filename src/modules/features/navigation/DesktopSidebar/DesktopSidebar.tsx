@@ -107,7 +107,7 @@ export function DesktopSidebar({
       id="app-sidebar"
       aria-label="App sidebar"
       className={cn(
-        "fixed left-0 top-0 z-30 hidden h-dvh flex-col border-r border-black/[0.06] bg-white transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:flex",
+        "fixed left-0 top-0 z-30 hidden h-dvh flex-col bg-white transition-[width] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] lg:flex",
         collapsed ? "w-[88px]" : "w-[300px]",
       )}
     >
@@ -239,9 +239,6 @@ function ProfileCard({
               >
                 {profile.name}
               </h2>
-              <span className="shrink-0 rounded-full bg-sage-800 px-2 py-1 font-mono text-[10px] font-medium leading-none text-white ring-1 ring-white/40">
-                {profile.shared} SHARED
-              </span>
             </>
           )}
         </header>

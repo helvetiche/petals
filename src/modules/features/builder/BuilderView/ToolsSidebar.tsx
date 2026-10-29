@@ -83,7 +83,7 @@ export function ToolsSidebar({ onAdd }: Props) {
   return (
     <nav
       aria-label="Question tools"
-      className="flex shrink-0 flex-row items-center gap-3 overflow-x-auto px-3 py-1.5"
+      className="order-last flex shrink-0 flex-row items-center gap-3 overflow-x-auto px-3 py-1.5 max-lg:border-t max-lg:border-blush-100 max-lg:bg-white/90 max-lg:backdrop-blur-sm lg:order-first lg:bg-transparent"
     >
       <ul className="flex flex-row items-center gap-1.5">
         {TOOLS.map((tool) => (
