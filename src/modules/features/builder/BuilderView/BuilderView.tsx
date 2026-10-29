@@ -22,7 +22,10 @@ import { useOverlayDismiss } from "@/modules/hooks/useOverlayDismiss";
 import { BuilderTopBar } from "@/modules/features/builder/BuilderView/BuilderTopBar";
 import { Background } from "@/modules/layout/Background/Background";
 import { ToolsSidebar } from "@/modules/features/builder/BuilderView/ToolsSidebar";
-import { SeedlingStrip } from "@/modules/features/builder/BuilderView/SeedlingStrip";
+import {
+  SeedlingStrip,
+  type SeedlingView,
+} from "@/modules/features/builder/BuilderView/SeedlingStrip";
 import { QuestionCanvas } from "@/modules/features/builder/BuilderView/QuestionCanvas";
 import { BuilderPreview } from "@/modules/features/builder/BuilderView/BuilderPreview";
 import { QuizLibraryDrawer } from "@/modules/features/builder/BuilderView/QuizLibraryDrawer";
@@ -338,9 +341,18 @@ function BuilderWorkspace({
   stargaze: boolean;
   onSelectSlide: (id: string) => void;
 }) {
+  const [view, setView] = useState<SeedlingView>("bed");
+  // Grid and kanban slide over the workspace — from the top banner down — so
+  // the canvas stays behind the sheet instead of jumping out of the layout.
+  const expanded = !previewing && view !== "bed";
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 flex-1 flex-col">
+      <div
+        className="flex min-h-0 flex-1 flex-col"
+        aria-hidden={expanded || undefined}
+        inert={expanded}
+      >
         {!previewing && <ToolsSidebar onAdd={builder.addQuestion} />}
         {previewing ? (
           <BuilderPreview draft={builder.draft} />
@@ -356,13 +368,18 @@ function BuilderWorkspace({
         <SeedlingStrip
           questions={builder.draft.questions}
           activeId={builder.activeId}
-          onSelect={onSelectSlide}
+          onSelect={(id) => {
+            onSelectSlide(id);
+            setView("bed");
+          }}
           onDuplicate={builder.duplicateQuestion}
           onDelete={builder.deleteQuestion}
           onMove={builder.moveQuestion}
           onMoveTo={builder.moveQuestionTo}
           onAddType={builder.addQuestion}
           stargaze={stargaze}
+          view={view}
+          onViewChange={setView}
         />
       )}
     </div>

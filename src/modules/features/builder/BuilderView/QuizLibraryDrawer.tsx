@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import {
-  ArrowRight,
+  CaretDown,
+  Check,
   CheckCircle,
   Clock,
   CloudCheck,
-  DownloadSimple,
+  FunnelSimple,
+  Hammer,
   HardDrive,
   ImageSquare,
   MagnifyingGlass,
@@ -21,6 +23,7 @@ import { cn } from "@/lib/utils";
 import { useAssetUrl } from "@/modules/features/builder/assetUrls";
 import { Drawer } from "@/modules/ui/primitives/Drawer/Drawer";
 import { Mascot } from "@/modules/ui/primitives/Mascot";
+import { usePopoverDismiss } from "@/modules/hooks/usePopoverDismiss";
 import { useToast } from "@/modules/ui/primitives/Toast/toastContext";
 import type { QuizDraft } from "@/modules/core/types";
 import {
@@ -32,10 +35,7 @@ import {
   type StorageStatus,
 } from "@/modules/features/builder/quizDb";
 import {
-  buildShelfExport,
-  downloadTextFile,
   importShelf,
-  markBackedUp,
   readLastBackupAt,
 } from "@/modules/features/builder/quizTransfer";
 
@@ -88,13 +88,6 @@ async function readSnapshot(): Promise<{
   return { list, storage };
 }
 
-/** Muted status wash for a shelf card — the same colour logic as the toaster. */
-const CARD_WASH = {
-  active: { tint: "var(--color-sage-500, #8fa98b)", percent: 14 },
-  ready: { tint: "var(--color-sage-500, #8fa98b)", percent: 8 },
-  draft: { tint: "var(--color-orange-400, #fb923c)", percent: 7 },
-} as const;
-
 type ShelfStatus = "editing" | "cloud" | "saved" | "draft";
 
 /** Status reads as icon + word, not a coloured pill. */
@@ -105,22 +98,22 @@ const STATUS_META: Record<
   editing: {
     label: "Editing",
     icon: PencilSimple,
-    tone: "text-[#5a7060]",
+    tone: "text-sage-700",
   },
   cloud: {
     label: "Saved on Cloud",
     icon: CloudCheck,
-    tone: "text-[#5a7060]",
+    tone: "text-sage-700",
   },
   saved: {
     label: "Saved",
     icon: CheckCircle,
-    tone: "text-[#5a7060]",
+    tone: "text-sage-700",
   },
   draft: {
     label: "Draft",
     icon: PencilLine,
-    tone: "text-[#c2410c]",
+    tone: "text-orange-600",
   },
 };
 
@@ -128,7 +121,7 @@ const STATUS_META: Record<
 function DraftCover({ imageId }: { imageId: string }) {
   const url = useAssetUrl(imageId);
   return (
-    <div className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl bg-blush-50 ring-1 ring-blush-200/70 sm:w-28">
+    <div className="aspect-square w-24 shrink-0 overflow-hidden rounded-xl border-2 border-dashed border-sage-300 bg-blush-100 sm:w-28">
       {url ? (
         <img
           src={url}
@@ -140,7 +133,7 @@ function DraftCover({ imageId }: { imageId: string }) {
           className="h-full w-full object-cover"
         />
       ) : (
-        <span className="flex h-full w-full items-center justify-center text-[#8a9490]">
+        <span className="flex h-full w-full items-center justify-center text-ink-300">
           <ImageSquare size={22} weight="regular" aria-hidden="true" />
         </span>
       )}
@@ -273,21 +266,6 @@ export function QuizLibraryDrawer({
     setBusyId(null);
   };
 
-  const handleExport = async () => {
-    try {
-      downloadTextFile(await buildShelfExport());
-      markBackedUp();
-      setLastBackupAt(Date.now());
-      notifySuccess("Shelf exported", "Every saved quiz is in the file.");
-    } catch (err) {
-      notifyError(
-        "Couldn't export your quizzes",
-        err,
-        "Could not export your quizzes.",
-      );
-    }
-  };
-
   const handleImportFile = async (file: File | undefined) => {
     if (!file) return;
     try {
@@ -385,11 +363,8 @@ export function QuizLibraryDrawer({
               query={query}
               filter={filter}
               filterCount={filterCount}
-              count={count}
               onQueryChange={setQuery}
               onFilterChange={setFilter}
-              onExport={() => void handleExport()}
-              onImport={() => fileInputRef.current?.click()}
             />
           ) : null}
 
@@ -538,104 +513,136 @@ function ShelfToolbar({
   query,
   filter,
   filterCount,
-  count,
   onQueryChange,
   onFilterChange,
-  onExport,
-  onImport,
 }: {
   query: string;
   filter: ShelfFilter;
   filterCount: Record<ShelfFilter, number>;
-  count: number;
   onQueryChange: (value: string) => void;
   onFilterChange: (value: ShelfFilter) => void;
-  onExport: () => void;
-  onImport: () => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+  usePopoverDismiss({ open, onClose: () => setOpen(false), ref: filterRef });
+  const activeFilter = FILTERS.find((option) => option.id === filter);
+
   return (
-    <>
-      {/* Search + portability. */}
-      <div>
-        <label className="relative block">
-          <span className="sr-only">Search saved quizzes</span>
-          <MagnifyingGlass
-            size={14}
+    <div className="flex flex-wrap items-center gap-1.5">
+      <label className="relative block min-w-[180px] flex-1">
+        <span className="sr-only">Search saved quizzes</span>
+        <MagnifyingGlass
+          size={14}
+          weight="bold"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-300"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          placeholder="Search titles and prompts…"
+          className="h-9 w-full rounded-xl border border-blush-200 bg-white pl-9 pr-9 text-[12px] text-ink-900 placeholder:text-ink-300 focus:border-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-200/70 [&::-webkit-search-cancel-button]:hidden"
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={() => onQueryChange("")}
+            aria-label="Clear search"
+            className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-ink-300 transition hover:bg-blush-50 hover:text-ink-700"
+          >
+            <X size={11} weight="bold" />
+          </button>
+        ) : null}
+      </label>
+
+      <div ref={filterRef} className="relative ml-auto">
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-expanded={open}
+          aria-haspopup="menu"
+          aria-controls="shelf-filter-menu"
+          className={cn(
+            "inline-flex h-9 items-center gap-1.5 rounded-xl border bg-white px-2.5 text-[11px] font-medium transition active:scale-[0.98]",
+            open || filter !== "all"
+              ? "border-sage-300 text-ink-900"
+              : "border-blush-200 text-ink-500 hover:bg-blush-50 hover:text-ink-900",
+          )}
+        >
+          <FunnelSimple size={13} weight="bold" aria-hidden="true" />
+          {filter === "all" ? "Filter" : activeFilter?.label}
+          {filter !== "all" ? (
+            <span className="rounded-full bg-sage-800 px-1.5 py-0.5 text-[9.5px] font-semibold tabular-nums text-white">
+              {filterCount[filter]}
+            </span>
+          ) : null}
+          <CaretDown
+            size={10}
             weight="bold"
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-300"
+            className={cn(
+              "transition-transform",
+              open ? "rotate-180" : "rotate-0",
+            )}
           />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-            placeholder="Search titles and prompts…"
-            className="h-9 w-full rounded-xl border border-blush-200 bg-white pl-9 pr-9 text-[12px] text-ink-900 placeholder:text-ink-300 focus:border-sage-300 focus:outline-none focus:ring-2 focus:ring-sage-200/70 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query ? (
-            <button
-              type="button"
-              onClick={() => onQueryChange("")}
-              aria-label="Clear search"
-              className="absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-ink-300 transition hover:bg-blush-50 hover:text-ink-700"
-            >
-              <X size={11} weight="bold" />
-            </button>
-          ) : null}
-        </label>
-      </div>
+        </button>
 
-      <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {FILTERS.map((option) => {
-          const selected = filter === option.id;
-          return (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => onFilterChange(option.id)}
-              aria-pressed={selected}
-              className={cn(
-                "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium transition active:scale-[0.98]",
-                selected
-                  ? "bg-sage-800 text-white"
-                  : "border border-blush-200 bg-white text-ink-500 hover:bg-blush-50 hover:text-ink-900",
-              )}
+        <AnimatePresence>
+          {open ? (
+            <m.div
+              initial={{ opacity: 0, y: -4, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -4, scale: 0.97 }}
+              transition={{ duration: 0.15, ease: "easeOut" }}
+              className="absolute right-0 top-full z-50 mt-1.5 w-52 origin-top-right"
             >
-              {option.label}
-              <span
-                className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[9.5px] font-semibold tabular-nums",
-                  selected
-                    ? "bg-white/20 text-white"
-                    : "bg-blush-50 text-ink-500",
-                )}
+              <div
+                id="shelf-filter-menu"
+                role="menu"
+                aria-label="Filter saved quizzes"
+                className="rounded-xl border border-blush-200 bg-white p-1 shadow-[0_16px_40px_-16px_rgba(26,30,29,0.35)]"
               >
-                {filterCount[option.id]}
-              </span>
-            </button>
-          );
-        })}
-        <div className="ml-auto flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onExport}
-            disabled={count === 0}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-blush-200 bg-white px-2.5 text-[11px] font-medium text-ink-700 transition hover:bg-blush-50 active:scale-[0.98] disabled:opacity-40"
-          >
-            <DownloadSimple size={13} weight="bold" aria-hidden="true" />
-            Export all
-          </button>
-          <button
-            type="button"
-            onClick={onImport}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-blush-200 bg-white px-2.5 text-[11px] font-medium text-ink-700 transition hover:bg-blush-50 active:scale-[0.98]"
-          >
-            <UploadSimple size={13} weight="bold" aria-hidden="true" />
-            Import
-          </button>
-        </div>
+                {FILTERS.map((option) => {
+                  const selected = filter === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={selected}
+                      onClick={() => {
+                        onFilterChange(option.id);
+                        setOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12px] transition",
+                        selected
+                          ? "bg-sage-800 font-medium text-white"
+                          : "text-ink-500 hover:bg-blush-50 hover:text-ink-900",
+                      )}
+                    >
+                      <span className="min-w-0 flex-1">{option.label}</span>
+                      <span
+                        className={cn(
+                          "text-[10px] font-semibold tabular-nums",
+                          selected ? "text-white/70" : "text-ink-300",
+                        )}
+                      >
+                        {filterCount[option.id]}
+                      </span>
+                      {selected ? (
+                        <Check size={12} weight="bold" aria-hidden="true" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+              </div>
+            </m.div>
+          ) : null}
+        </AnimatePresence>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -674,7 +681,7 @@ function ShelfEmptyMatch({
       <button
         type="button"
         onClick={onClear}
-        className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#ffffff] px-3 text-[11px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98]"
+        className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-white px-3 text-[11px] font-semibold text-ink-900 ring-1 ring-blush-200 transition hover:bg-blush-50 active:scale-[0.98]"
       >
         Show all quizzes
       </button>
@@ -709,7 +716,7 @@ function ShelfEmpty({
         <button
           type="button"
           onClick={onImport}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#ffffff] px-3.5 text-[12px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98]"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-white px-3.5 text-[12px] font-semibold text-ink-900 ring-1 ring-blush-200 transition hover:bg-blush-50 active:scale-[0.98]"
         >
           <UploadSimple size={14} weight="bold" aria-hidden="true" />
           Import a backup
@@ -753,16 +760,8 @@ function ShelfCard({
   onConfirm,
   onCancelConfirm,
 }: ShelfCardProps) {
-  const {
-    label,
-    ready,
-    wash,
-    titleId,
-    StatusIcon,
-    statusLabel,
-    statusTone,
-    blurb,
-  } = summarizeCard(draft, active, lastBackupAt);
+  const { label, ready, titleId, StatusIcon, statusLabel, statusTone, blurb } =
+    summarizeCard(draft, active, lastBackupAt);
 
   return (
     <m.li
@@ -783,22 +782,13 @@ function ShelfCard({
       <article
         aria-labelledby={titleId}
         aria-current={active ? "true" : undefined}
-        style={{
-          backgroundColor: `color-mix(in srgb, ${wash.tint} ${wash.percent}%, #ffffff)`,
-          color: "#1a1e1d",
-        }}
-        className={cn(
-          "group flex h-full flex-col rounded-2xl p-3.5 shadow-[0_12px_30px_-24px_rgba(26,30,29,0.4)] transition",
-          active
-            ? "shadow-[0_16px_34px_-22px_rgba(90,112,96,0.55)]"
-            : "hover:shadow-[0_16px_34px_-22px_rgba(26,30,29,0.45)]",
-        )}
+        className="shelf-card group flex h-full flex-col rounded-2xl bg-white p-3.5 text-ink-900 transition"
       >
         <div className="flex items-start gap-3">
           <DraftCover imageId={draft.coverImageId} />
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex min-w-0 items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#5c6562]">
+              <span className="inline-flex min-w-0 items-center gap-1 text-[9.5px] font-semibold uppercase tracking-[0.06em] text-ink-500">
                 <StatusIcon
                   size={11}
                   weight="bold"
@@ -807,7 +797,7 @@ function ShelfCard({
                 />
                 <span className="truncate">{statusLabel}</span>
               </span>
-              <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-[#8a9490]">
+              <span className="inline-flex shrink-0 items-center gap-1 text-[10px] text-ink-300">
                 <Clock size={10} aria-hidden="true" />
                 {relativeTime(draft.updatedAt)}
               </span>
@@ -815,11 +805,11 @@ function ShelfCard({
 
             <h3
               id={titleId}
-              className="mt-1 line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-[#1a1e1d]"
+              className="mt-1 line-clamp-1 text-[13.5px] font-semibold tracking-[-0.01em] text-ink-900"
             >
               {label}
             </h3>
-            <p className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-[#5c6562]">
+            <p className="mt-0.5 line-clamp-2 min-h-[2.5em] text-[11px] leading-relaxed text-ink-500">
               {blurb}
             </p>
           </div>
@@ -847,7 +837,6 @@ function summarizeCard(
   lastBackupAt: number | null,
 ) {
   const ready = isReady(draft);
-  const wash = CARD_WASH[active ? "active" : ready ? "ready" : "draft"];
   const backedUp = lastBackupAt !== null && draft.updatedAt <= lastBackupAt;
   const statusKey: ShelfStatus = active
     ? "editing"
@@ -864,7 +853,6 @@ function summarizeCard(
   return {
     label: draft.title.trim() || "Untitled garden quiz",
     ready,
-    wash,
     titleId: `quiz-${draft.id}-title`,
     StatusIcon,
     statusLabel,
@@ -920,7 +908,7 @@ function ShelfCardActions({
             <button
               type="button"
               onClick={onCancelConfirm}
-              className="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-[#ffffff] text-[10.5px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed]"
+              className="inline-flex h-7 flex-1 items-center justify-center rounded-md bg-white text-[10.5px] font-semibold text-ink-900 ring-1 ring-blush-200 transition hover:bg-blush-50"
             >
               Keep
             </button>
@@ -944,16 +932,16 @@ function ShelfCardActions({
         type="button"
         disabled={busy}
         onClick={onOpen}
-        className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#ffffff] px-2 text-[11px] font-semibold text-[#1a1e1d] ring-1 ring-black/10 transition hover:bg-[#fff7ed] active:scale-[0.98] disabled:opacity-40"
+        className="inline-flex h-8 flex-1 items-center justify-center gap-1.5 rounded-lg bg-sage-700 px-2 text-[11px] font-semibold text-white shadow-[0_6px_14px_-8px_rgba(26,30,29,0.45)] transition hover:bg-sage-800 active:scale-[0.98] disabled:opacity-40"
       >
-        {active ? "Resume" : ready ? "Review" : "Continue"}
-        <ArrowRight size={12} weight="bold" />
+        {active || !ready ? "Continue" : "Review"}
+        <Hammer size={12} weight="bold" />
       </button>
       <button
         type="button"
         onClick={onConfirm}
         aria-label={`Delete ${label}`}
-        className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-[#8a9490] transition hover:bg-red-50 hover:text-red-600"
+        className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-ink-300 transition hover:bg-red-50 hover:text-red-600"
       >
         <Trash size={14} />
       </button>

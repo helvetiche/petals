@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import {
   LazyMotion,
   MotionConfig,
@@ -15,8 +15,9 @@ import { NAV_ITEMS, ACCOUNT_ITEMS } from "@/modules/core/data/navigation";
 import { AppShell } from "@/modules/layout/AppShell/AppShell";
 import { ErrorBoundary } from "@/modules/ui/primitives/ErrorBoundary";
 import { ViewSkeleton } from "@/modules/ui/primitives/ViewSkeleton";
+import { MascotLoader } from "@/modules/ui/primitives/MascotLoader/MascotLoader";
 import { ToastProvider } from "@/modules/ui/primitives/Toast/Toast";
-import { ActiveView, BuilderView } from "@/ActiveView";
+import { ActiveView, BuilderView, preloadBuilder } from "@/ActiveView";
 
 // Hidden route: "Builder" is a page, not a sidebar entry.
 const VALID_LABELS = [
@@ -24,6 +25,12 @@ const VALID_LABELS = [
   ...ACCOUNT_ITEMS.map((a) => a.label),
   "Builder",
 ];
+
+/** Shared copy so the App overlay and the lazy fallback read as one screen. */
+const CREATE_LOADER = {
+  label: "Planting your workspace…",
+  detail: "A fresh page, a few seeds, and off we grow.",
+} as const;
 
 /**
  * App — thin orchestrator (reliability pattern: "smart shell, dumb features").
@@ -42,11 +49,11 @@ export default function App() {
   // navigates to #/builder so the builder is a real page with back-button
   // support, not just an overlay.
   const [activeNav, setActiveNav] = useActiveNav(VALID_LABELS, "Garden");
-
-  // Quiz Builder (Canva-style) is a real page: Create → "Create Study
-  // Materials" navigates to #/builder, back returns to Garden.
-  const openBuilder = () => setActiveNav("Builder");
-  const closeBuilder = () => setActiveNav("Garden");
+  // Load the builder chunk only when it is actually needed; keep it mounted
+  // after the first open so its close animation can finish.
+  const [builderMounted, setBuilderMounted] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const shouldMountBuilder = builderMounted || activeNav === "Builder";
 
   // Move focus to content on route change for screen-reader users.
   // Skipped on the Builder page: it traps focus in its own full-screen
@@ -69,6 +76,45 @@ export default function App() {
   } = useStargaze(paletteId);
   const reduce = useReducedMotion();
   const night = isDark || stargaze;
+  const createTransition = useRef(false);
+
+  /**
+   * Create transition — loader first, builder second.
+   *
+   * 1. Show the loader on the page the learner is leaving.
+   * 2. Prefetch the builder chunk while the mascot animation plays.
+   * 3. After the hold, mount the builder under the still-opaque loader.
+   * 4. Let the builder settle, then fade the loader away.
+   */
+  const openBuilder = () => {
+    if (createTransition.current) return;
+    createTransition.current = true;
+    setCreating(true);
+
+    const startedAt = Date.now();
+    const minHold = reduce ? 320 : 620;
+    const settle = reduce ? 0 : 260;
+
+    void preloadBuilder()
+      .catch(() => undefined)
+      .then(() => {
+        const wait = Math.max(0, minHold - (Date.now() - startedAt));
+        window.setTimeout(() => {
+          setBuilderMounted(true);
+          setActiveNav("Builder");
+          window.setTimeout(() => {
+            setCreating(false);
+            createTransition.current = false;
+          }, settle);
+        }, wait);
+      });
+  };
+
+  const closeBuilder = () => {
+    setCreating(false);
+    createTransition.current = false;
+    setActiveNav("Garden");
+  };
 
   // Tab icon follows the theme: petal = primary / night glow.
   useEffect(() => {
@@ -113,13 +159,16 @@ export default function App() {
               </Suspense>
             </ErrorBoundary>
           </AppShell>
-          <Suspense fallback={null}>
-            <BuilderView
-              open={activeNav === "Builder"}
-              stargaze={stargaze}
-              onClose={closeBuilder}
-            />
-          </Suspense>
+          {shouldMountBuilder ? (
+            <Suspense fallback={<MascotLoader {...CREATE_LOADER} />}>
+              <BuilderView
+                open={activeNav === "Builder"}
+                stargaze={stargaze}
+                onClose={closeBuilder}
+              />
+            </Suspense>
+          ) : null}
+          <MascotLoader open={creating} {...CREATE_LOADER} />
         </ToastProvider>
       </LazyMotion>
     </MotionConfig>

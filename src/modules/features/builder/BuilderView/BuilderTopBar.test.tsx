@@ -91,4 +91,27 @@ describe("BuilderTopBar", () => {
       screen.getByRole("menuitem", { name: "Remove cover image" }),
     ).toBeTruthy();
   });
+
+  it("edits the description from the menu dialog", () => {
+    const onDescriptionChange = vi.fn();
+    render(
+      <BuilderTopBar
+        {...baseProps}
+        onDescriptionChange={onDescriptionChange}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Builder menu" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Add description" }));
+
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Quiz description" }),
+      {
+        target: { value: "A short blurb" },
+      },
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onDescriptionChange).toHaveBeenCalledWith("A short blurb");
+  });
 });

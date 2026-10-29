@@ -3,10 +3,12 @@ import { DashboardView } from "@/modules/features/dashboard/DashboardView/Dashbo
 
 // The builder is an on-demand page: keep its editor and crop/drawer stack out
 // of the initial bundle until someone actually opens it.
+export function preloadBuilder() {
+  return import("@/modules/features/builder/BuilderView/BuilderView");
+}
+
 const BuilderView = lazy(() =>
-  import("@/modules/features/builder/BuilderView/BuilderView").then((m) => ({
-    default: m.BuilderView,
-  })),
+  preloadBuilder().then((m) => ({ default: m.BuilderView })),
 );
 
 const CoursesView = lazy(() =>

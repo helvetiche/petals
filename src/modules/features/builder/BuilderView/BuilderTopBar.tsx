@@ -11,8 +11,10 @@ import {
   ImageSquare,
   List,
   PencilSimple,
+  TextAa,
   Trash,
   WarningCircle,
+  X,
 } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { useAssetUrl } from "@/modules/features/builder/assetUrls";
@@ -104,6 +106,26 @@ export function BuilderTopBar({
   // reads as one image rather than a white strip with a thumbnail.
   const hasCover = Boolean(coverUrl);
 
+  const [descriptionOpen, setDescriptionOpen] = useState(false);
+  const [descriptionDraft, setDescriptionDraft] = useState("");
+  const descriptionRef = useRef<HTMLDivElement>(null);
+
+  usePopoverDismiss({
+    open: descriptionOpen,
+    onClose: () => setDescriptionOpen(false),
+    ref: descriptionRef,
+  });
+
+  const openDescription = () => {
+    setDescriptionDraft(description);
+    setDescriptionOpen(true);
+  };
+
+  const saveDescription = () => {
+    onDescriptionChange(descriptionDraft.trim());
+    setDescriptionOpen(false);
+  };
+
   return (
     <div
       className={cn(
@@ -135,18 +157,18 @@ export function BuilderTopBar({
           saving={saving}
           saveError={saveError}
           coverImageId={coverImageId}
+          description={description}
+          onEditDescription={openDescription}
           onPickCover={openPicker}
           onRemoveCover={removeImage}
           onOpenLibrary={onOpenLibrary}
           onClose={onClose}
         />
-        <CoverMark url={coverUrl} />
         <BuilderIdentity
           title={title}
           onTitleChange={onTitleChange}
-          description={description}
-          onDescriptionChange={onDescriptionChange}
           savedLabel={savedLabel}
+          savedAt={savedAt}
           saving={saving}
           saveError={saveError}
         />
@@ -154,6 +176,71 @@ export function BuilderTopBar({
             mascot, same tips, but out of the seedling bed's way. */}
         <BuilderMascotTip className="-my-1" />
       </div>
+
+      {descriptionOpen ? (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-[#1a1e1d]/45 p-4">
+          <div
+            ref={descriptionRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="builder-description-title"
+            className="w-full max-w-md rounded-2xl border border-blush-200 bg-white p-4 shadow-[0_24px_60px_-24px_rgba(26,30,29,0.5)] sm:p-5"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2
+                  id="builder-description-title"
+                  className="font-serif text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink-900"
+                >
+                  Quiz description
+                </h2>
+                <p className="mt-0.5 text-[11.5px] leading-snug text-ink-500">
+                  Shown on the shelf card and with the learner preview.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDescriptionOpen(false)}
+                aria-label="Close description"
+                className="-mr-1 -mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-300 transition hover:bg-blush-50 hover:text-ink-700"
+              >
+                <X size={14} weight="bold" />
+              </button>
+            </div>
+            <textarea
+              autoFocus
+              value={descriptionDraft}
+              onChange={(e) => setDescriptionDraft(e.target.value)}
+              maxLength={QUIZ_LIMITS.description}
+              rows={3}
+              placeholder="What is this material about?"
+              aria-label="Quiz description"
+              className="mt-3 w-full resize-none rounded-xl border border-blush-200 bg-white px-3 py-2.5 text-sm leading-relaxed text-ink-900 placeholder:text-ink-300 focus:border-sage-400 focus:outline-none focus:ring-2 focus:ring-sage-200"
+            />
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <span className="text-[10px] tabular-nums text-ink-300">
+                {descriptionDraft.length}/{QUIZ_LIMITS.description}
+              </span>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setDescriptionOpen(false)}
+                  className="inline-flex h-8 items-center rounded-lg px-3 text-[12px] font-medium text-ink-500 transition hover:bg-blush-50 hover:text-ink-900"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={saveDescription}
+                  className="inline-flex h-8 items-center rounded-lg bg-sage-700 px-3 text-[12px] font-semibold text-white transition hover:bg-sage-800 active:scale-[0.98]"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Kept mounted outside the menu so the picker survives its exit. */}
       <input
@@ -187,6 +274,8 @@ type BuilderMenuProps = {
   saving: boolean;
   saveError: string | null;
   coverImageId: string;
+  description: string;
+  onEditDescription: () => void;
   onPickCover: () => void;
   onRemoveCover: () => void;
   onOpenLibrary: () => void;
@@ -202,6 +291,8 @@ function BuilderMenu({
   saving,
   saveError,
   coverImageId,
+  description,
+  onEditDescription,
   onPickCover,
   onRemoveCover,
   onOpenLibrary,
@@ -276,11 +367,13 @@ function BuilderMenu({
               saving={saving}
               saveError={saveError}
               coverImageId={coverImageId}
+              description={description}
               elapsed={elapsed}
               onRun={run}
               onOpenLibrary={onOpenLibrary}
               onTogglePreview={onTogglePreview}
               onSave={onSave}
+              onEditDescription={onEditDescription}
               onPickCover={onPickCover}
               onRemoveCover={onRemoveCover}
               onClose={onClose}
@@ -298,11 +391,13 @@ type BuilderMenuPanelProps = {
   saving: boolean;
   saveError: string | null;
   coverImageId: string;
+  description: string;
   elapsed: string | null;
   onRun: (action: () => void) => void;
   onOpenLibrary: () => void;
   onTogglePreview: () => void;
   onSave: () => void;
+  onEditDescription: () => void;
   onPickCover: () => void;
   onRemoveCover: () => void;
   onClose: () => void;
@@ -314,11 +409,13 @@ function BuilderMenuPanel({
   saving,
   saveError,
   coverImageId,
+  description,
   elapsed,
   onRun,
   onOpenLibrary,
   onTogglePreview,
   onSave,
+  onEditDescription,
   onPickCover,
   onRemoveCover,
   onClose,
@@ -344,6 +441,11 @@ function BuilderMenuPanel({
         icon={FloppyDisk}
         label="Save draft"
         onClick={() => onRun(onSave)}
+      />
+      <MenuItem
+        icon={TextAa}
+        label={description.trim() ? "Edit description" : "Add description"}
+        onClick={() => onRun(onEditDescription)}
       />
       <MenuItem
         icon={ImageSquare}
@@ -482,40 +584,32 @@ function SaveReceipt({
   );
 }
 
-function CoverMark({ url }: { url: string | null }) {
-  if (!url) return null;
-  return (
-    <div
-      aria-hidden="true"
-      className="relative flex h-12 w-12 shrink-0 items-center justify-center text-white [corner-shape:squircle] sm:h-14 sm:w-14"
-    >
-      <img
-        src={url}
-        alt=""
-        className="h-full w-full rounded-[30%] object-cover"
-        draggable={false}
-      />
-    </div>
-  );
-}
-
 function BuilderIdentity({
   title,
   onTitleChange,
-  description,
-  onDescriptionChange,
   savedLabel,
+  savedAt,
   saving,
   saveError,
 }: {
   title: string;
   onTitleChange: (value: string) => void;
-  description: string;
-  onDescriptionChange: (value: string) => void;
   savedLabel: string;
+  savedAt: number | null;
   saving: boolean;
   saveError: string | null;
 }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  // A quiet heartbeat under the title: the receipt stays visible, but the tick
+  // is never announced to assistive tech.
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const elapsed = savedAt === null ? null : formatElapsed(now - savedAt);
+
   return (
     <div className="min-w-0 flex-1">
       <label htmlFor="builder-title" className="sr-only">
@@ -529,45 +623,44 @@ function BuilderIdentity({
         maxLength={80}
         className="w-full min-w-0 truncate bg-transparent font-serif text-[18px] font-semibold leading-tight tracking-[-0.015em] text-ink-900 placeholder:text-ink-300 focus:outline-none sm:text-[21px]"
       />
-      <label htmlFor="builder-description" className="sr-only">
-        Quiz description
-      </label>
-      <input
-        id="builder-description"
-        value={description}
-        onChange={(e) => onDescriptionChange(e.target.value)}
-        placeholder="Add a short description…"
-        maxLength={QUIZ_LIMITS.description}
-        className="mt-0.5 w-full min-w-0 truncate bg-transparent text-[12px] leading-tight text-ink-500 placeholder:text-ink-300 focus:outline-none"
-      />
-      {/* Quiet by default: the status only surfaces while it has news. */}
-      {saving || saveError ? (
-        <div
-          className={cn(
-            "mt-0.5 flex min-w-0 items-center gap-1 text-[11px]",
-            saveError ? "text-red-500" : "text-ink-500",
-          )}
-        >
-          {saveError ? (
-            <WarningCircle
-              size={11}
-              weight="fill"
-              aria-hidden="true"
-              className="shrink-0"
-            />
-          ) : (
-            <CircleNotch
-              size={11}
-              weight="bold"
-              aria-hidden="true"
-              className="shrink-0 animate-spin motion-reduce:animate-none"
-            />
-          )}
-          <p role="status" className="truncate">
-            {saveError ? savedLabel : "Saving…"}
-          </p>
-        </div>
-      ) : null}
+      <div
+        className={cn(
+          "mt-0.5 flex min-w-0 items-center gap-1 text-[11px]",
+          saveError ? "text-red-500" : "text-ink-500",
+        )}
+      >
+        {saveError ? (
+          <WarningCircle
+            size={11}
+            weight="fill"
+            aria-hidden="true"
+            className="shrink-0"
+          />
+        ) : saving ? (
+          <CircleNotch
+            size={11}
+            weight="bold"
+            aria-hidden="true"
+            className="shrink-0 animate-spin motion-reduce:animate-none"
+          />
+        ) : (
+          <CheckCircle
+            size={11}
+            weight="fill"
+            aria-hidden="true"
+            className="shrink-0 text-sage-600"
+          />
+        )}
+        <p className="truncate">
+          {saveError
+            ? savedLabel || "Not saved"
+            : saving
+              ? "Saving…"
+              : elapsed
+                ? `Last saved ${elapsed} ago`
+                : "Autosave on"}
+        </p>
+      </div>
     </div>
   );
 }

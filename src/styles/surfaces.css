@@ -145,3 +145,34 @@
     transparent 100%
   );
 }
+
+/* ── Shelf card ──
+   Daylight reads as a quiet drop shadow. Stargaze swaps it for the palette's
+   own glow, so a white card feels lit by the night rather than pasted on it. */
+.shelf-card {
+  box-shadow: 0 10px 26px -20px rgba(26, 30, 29, 0.35);
+}
+
+.shelf-card:hover {
+  box-shadow: 0 14px 30px -20px rgba(26, 30, 29, 0.45);
+}
+
+.shelf-card[aria-current="true"] {
+  box-shadow: 0 16px 34px -22px
+    color-mix(in srgb, var(--primary, #8fa98b) 55%, transparent);
+}
+
+.stargaze .shelf-card {
+  box-shadow: 0 0 24px -9px
+    color-mix(in srgb, var(--stargaze-glow, #8fa98b) 28%, transparent);
+}
+
+.stargaze .shelf-card:hover {
+  box-shadow: 0 0 32px -7px
+    color-mix(in srgb, var(--stargaze-glow, #8fa98b) 38%, transparent);
+}
+
+.stargaze .shelf-card[aria-current="true"] {
+  box-shadow: 0 0 36px -5px
+    color-mix(in srgb, var(--stargaze-glow, #8fa98b) 42%, transparent);
+}

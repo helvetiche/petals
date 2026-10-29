@@ -98,10 +98,10 @@ export function Drawer({
                 : { type: "spring", stiffness: 340, damping: 34 }
             }
             className={cn(
-              "fixed top-0 flex h-dvh w-full flex-col overscroll-contain border-blush-200 bg-white",
+              "fixed top-0 flex h-dvh w-full flex-col overscroll-contain bg-white",
               layer,
               SHADOW,
-              side === "right" ? "right-0 border-l" : "left-0 border-r",
+              side === "right" ? "right-0" : "left-0",
               "sm:w-[75vw] sm:max-w-[75vw]",
               className,
             )}
@@ -162,7 +162,7 @@ function DrawerHeader({
   onClose: () => void;
 }) {
   return (
-    <header className="flex shrink-0 items-start gap-3 border-b border-blush-100 px-6 py-5">
+    <header className="flex shrink-0 items-start gap-3 px-6 py-5">
       <div className="min-w-0 flex-1">
         <h2
           id={titleId}
