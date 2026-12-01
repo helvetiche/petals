@@ -3,7 +3,7 @@ name: daily-sync
 on:
   schedule:
     - cron: "30 8 * * *"
-  workflow_dispatch: {}
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,37 +19,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # A PAT is required so the commits count for your contribution graph.
-          token: ${{ secrets.PERSONAL_TOKEN || secrets.GITHUB_TOKEN }}
           fetch-depth: 0
+          token: ${{ secrets.PERSONAL_TOKEN || github.token }}
 
-      - name: Update log
+      - name: Update activity
         run: |
           set -euo pipefail
-          git config user.name "${{ github.actor }}"
-          git config user.email "${{ github.actor }}@users.noreply.github.com"
 
-          sleep $(( RANDOM % 600 ))
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           N=$(( RANDOM % 8 + 8 ))
           echo "Making $N commits today"
 
           touch ACTIVITY.md
           for i in $(seq 1 "$N"); do
+            git pull --rebase origin main
             echo "- $(date -u '+%Y-%m-%d %H:%M:%S UTC') log entry $RANDOM" >> ACTIVITY.md
             git add ACTIVITY.md
             git commit -m "docs: update log $i/$N"
-            sleep 2
           done
 
           for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
             if git push origin HEAD:main; then
               echo "Pushed on attempt $attempt"
               exit 0
             fi
-            echo "Push rejected, rebasing onto origin/main (attempt $attempt)"
-            git pull --rebase origin main
-            sleep $(( attempt * 15 ))
+            sleep $((attempt * 15))
           done
 
           echo "Push failed after 5 attempts" >&2
