@@ -35,8 +35,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "helvetiche"
+          git config user.email "helvetiche@gmail.com"
 
           N=$(( RANDOM % 8 + 8 ))
           echo "Making $N commits today"
