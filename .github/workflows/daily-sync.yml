@@ -1,3 +1,4 @@
+
 name: daily-sync
 
 on:
@@ -15,12 +16,20 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+
     steps:
+      - name: Verify Public Repository Access
+        run: |
+          set -euo pipefail
+          git ls-remote https://github.com/helvetiche/petals.git HEAD
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          repository: helvetiche/petals
+          ref: main
           fetch-depth: 0
-          token: ${{ secrets.PERSONAL_TOKEN || github.token }}
+          persist-credentials: true
 
       - name: Update activity
         run: |
@@ -33,19 +42,24 @@ jobs:
           echo "Making $N commits today"
 
           touch ACTIVITY.md
+
           for i in $(seq 1 "$N"); do
             git pull --rebase origin main
+
             echo "- $(date -u '+%Y-%m-%d %H:%M:%S UTC') log entry $RANDOM" >> ACTIVITY.md
+
             git add ACTIVITY.md
             git commit -m "docs: update log $i/$N"
           done
 
           for attempt in 1 2 3 4 5; do
             git pull --rebase origin main
+
             if git push origin HEAD:main; then
               echo "Pushed on attempt $attempt"
               exit 0
             fi
+
             sleep $((attempt * 15))
           done
 
